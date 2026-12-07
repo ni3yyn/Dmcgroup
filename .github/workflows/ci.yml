@@ -41,7 +41,7 @@ jobs:
       - name: Type-check and build
         run: npm run build
       - name: Prepare GitHub Pages route fallback
-        run: cp dist/index.html dist/404.html
+        run: cp dist/admin/index.html dist/404.html
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5

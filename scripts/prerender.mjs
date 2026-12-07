@@ -67,6 +67,19 @@ try {
     await writeFile(output, html);
     console.log(`Prerendered ${route}`);
   }
+  // Give the private admin app a dedicated HTML entry point. The public root
+  // intentionally redirects to /ar, so it must never be used as the admin fallback.
+  const adminHtml = template
+    .replace(/<html[^>]*>/i, '<html lang="ar" dir="rtl">')
+    .replace(/<title>[\\s\\S]*?<\\/title>/i, '<title>DMC Group | Admin</title>')
+    .replace(/<meta\\s+(?:name|property)="(?:description|robots|googlebot|theme-color|og:[^"]+|twitter:[^"]+)"[^>]*>/gi, '')
+    .replace(/<link\\s+rel="preload" as="image"[^>]*>/gi, '')
+    .replace('</head>', '<meta name="robots" content="noindex,nofollow,noarchive"><meta name="googlebot" content="noindex,nofollow,noarchive"></head>');
+  const adminOutput = join(root, "dist", "admin", "index.html");
+  await mkdir(dirname(adminOutput), { recursive: true });
+  await writeFile(adminOutput, adminHtml);
+  console.log("Generated dedicated /admin application entry point");
+
   const redirectTarget = `${basePath}/ar`;
   const rootHtml = template.replace(/<link rel="preload" as="image"[^>]*>/gi, "").replace('<div id="root"></div>', `<div id="root"></div><script>location.replace("${redirectTarget}" + location.search + location.hash)</script>`);
   await writeFile(join(root, "dist/index.html"), rootHtml);
