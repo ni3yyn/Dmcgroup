@@ -41,13 +41,11 @@ try {
       meta("googlebot", "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"),
       meta("theme-color", "#101f35"), meta("og:type", "website", true), meta("og:site_name", "DMC Group", true),
       meta("og:title", seo.title, true), meta("og:description", seo.description, true), meta("og:url", seo.url, true),
-      meta("og:image", seo.socialImage, true), meta("og:image:type", "image/png", true), meta("og:image:secure_url", seo.socialImage, true),
-      meta("og:image:width", "1200", true), meta("og:image:height", "630", true),
-      meta("og:image:alt", seo.socialImageAlt, true), meta("og:locale", seo.lang === "ar" ? "ar_DZ" : "fr_DZ", true),
-      meta("og:locale:alternate", seo.alternateLocale, true),
+      meta("og:image", seo.socialImage, true), meta("og:image:secure_url", seo.socialImage, true), meta("og:image:type", "image/svg+xml", true),
+      meta("og:image:width", "1200", true), meta("og:image:height", "630", true), meta("og:image:alt", seo.socialImageAlt, true),
+      meta("og:locale", seo.lang === "ar" ? "ar_DZ" : "fr_DZ", true), meta("og:locale:alternate", seo.alternateLocale, true),
       meta("twitter:card", "summary_large_image"), meta("twitter:title", seo.title), meta("twitter:description", seo.description),
-      meta("twitter:image", seo.socialImage), meta("twitter:image:alt", seo.socialImageAlt), `<link rel="canonical" href="${esc(seo.url)}">`, links,
-      `<script id="dmc-structured-data" type="application/ld+json">${graph}</script>`
+      meta("twitter:image", seo.socialImage), meta("twitter:image:alt", seo.socialImageAlt),      `<script id="dmc-structured-data" type="application/ld+json">${graph}</script>`
     ].join("");
   };
   for (const route of routes) {
