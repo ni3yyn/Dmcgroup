@@ -574,3 +574,27 @@ html[dir="rtl"] .text-link:hover span { transform: translate(-3px,-3px); }
 @media (max-width: 760px) {
   .hero-title-line-ar { font-size: .78em; }
 }
+
+
+/* Compact branded form labels: keep required markers beside their text. */
+.quote-form .form-label-text { display: block; line-height: 1.7; }
+.quote-form .form-label-text > span[aria-hidden="true"] { display: inline; margin-inline-start: 3px; color: #a0443d; }
+
+/* Reusable DMC select: quiet architectural frame, gold active detail, light motion. */
+.branded-select { position: relative; min-width: 0; }
+.branded-select-native { position: absolute; width: 1px !important; height: 1px !important; min-height: 1px !important; padding: 0 !important; border: 0 !important; opacity: 0; pointer-events: none; }
+.branded-select-trigger { width: 100%; min-height: 49px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 14px; border: 1px solid #e8e5de; border-radius: 0; background: #fbfaf8; color: var(--ink); text-align: start; font-size: 12px; font-weight: 400; transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+.branded-select-trigger:hover, .branded-select.is-open .branded-select-trigger { border-color: #b99c6b; background: #fff; }
+.branded-select-trigger:focus-visible { outline: 2px solid rgba(201,170,115,.7); outline-offset: 2px; }
+.branded-select-trigger .is-placeholder { color: #a2a5a7; }
+.branded-select-chevron { width: 17px; height: 17px; flex: 0 0 17px; color: #68717a; transition: transform .22s cubic-bezier(.2,.7,.2,1), color .2s ease; }
+.branded-select.is-open .branded-select-chevron { transform: rotate(180deg); color: #a18457; }
+.branded-select-menu { position: absolute; z-index: 30; inset-inline: 0; top: calc(100% + 7px); display: grid; gap: 2px; max-height: 0; overflow: hidden; padding: 0 7px; border: 1px solid transparent; background: #fff; box-shadow: 0 12px 28px rgba(16,31,53,0); opacity: 0; visibility: hidden; transform: translateY(-5px); transform-origin: top; transition: max-height .24s ease, padding .24s ease, opacity .16s ease, transform .2s ease, box-shadow .2s ease, border-color .2s ease, visibility 0s linear .24s; }
+.branded-select.is-open .branded-select-menu { max-height: 260px; overflow-y: auto; padding: 7px; border-color: #e8e2d7; box-shadow: 0 12px 28px rgba(16,31,53,.12); opacity: 1; visibility: visible; transform: translateY(0); transition-delay: 0s; }
+.branded-select-option { min-height: 43px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 11px; border: 0; background: transparent; color: var(--navy); text-align: start; font-size: 12px; transition: background .15s ease, color .15s ease; }
+.branded-select-option:hover, .branded-select-option.is-active { background: #f5f1e8; color: #8f7044; }
+.branded-select-option[aria-selected="true"] { font-weight: 700; }
+.branded-select-check { color: #a18457; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) {
+ .branded-select-trigger, .branded-select-chevron, .branded-select-menu, .branded-select-option { transition: none; }
+}

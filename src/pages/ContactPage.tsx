@@ -4,6 +4,7 @@ import { useSiteLanguage } from "../contexts/LanguageContext";
 import { contactInfo } from "../config/contactInfo";
 import { Eyebrow } from "../components/common/Eyebrow";
 import { PageIntro } from "../components/common/PageIntro";
+import { BrandedSelect } from "../components/common/BrandedSelect";
 
 const MAX_FILE_SIZE = 8 * 1024 * 1024;
 const MAX_FILES = 5;
@@ -56,23 +57,20 @@ export default function ContactPage() {
       </div>
       <form className="quote-form" onSubmit={handleSubmit} noValidate={false}>
         <div className="form-row">
-          <label>{t.form.name} <span aria-hidden="true">*</span><input name="name" autoComplete="name" autoCapitalize="words" maxLength={100} placeholder={t.form.namePlaceholder} required /></label>
-          <label>{t.form.company}<input name="company" autoComplete="organization" maxLength={120} placeholder={t.form.companyPlaceholder} /></label>
+          <label><span className="form-label-text">{t.form.name} <span aria-hidden="true">*</span></span><input name="name" autoComplete="name" autoCapitalize="words" maxLength={100} placeholder={t.form.namePlaceholder} required /></label>
+          <label><span className="form-label-text">{t.form.company}</span><input name="company" autoComplete="organization" maxLength={120} placeholder={t.form.companyPlaceholder} /></label>
         </div>
         <div className="form-row">
-          <label>{t.form.phone} <span aria-hidden="true">*</span><input name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={24} pattern="[+0-9() .-]{7,24}" title={lang === "ar" ? "أدخل رقم هاتف صحيحاً" : "Saisissez un numéro de téléphone valide"} placeholder={t.form.phonePlaceholder} required /></label>
-          <label>{t.form.email} <span aria-hidden="true">*</span><input name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder={t.form.emailPlaceholder} required /></label>
+          <label><span className="form-label-text">{t.form.phone} <span aria-hidden="true">*</span></span><input name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={24} pattern="[+0-9() .-]{7,24}" title={lang === "ar" ? "أدخل رقم هاتف صحيحاً" : "Saisissez un numéro de téléphone valide"} placeholder={t.form.phonePlaceholder} required /></label>
+          <label><span className="form-label-text">{t.form.email} <span aria-hidden="true">*</span></span><input name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder={t.form.emailPlaceholder} required /></label>
         </div>
         <div className="form-row">
-          <label>{t.form.service} <span aria-hidden="true">*</span><select name="service" required defaultValue="">
-            <option value="" disabled>{t.form.chooseService}</option>
-            {t.services.map((service) => <option value={service.id} key={service.id}>{service.title}</option>)}
-          </select></label>
-          <label>{t.form.location} <span aria-hidden="true">*</span><input name="location" autoComplete="street-address" maxLength={180} placeholder={t.form.locationPlaceholder} required /></label>
+          <label><span className="form-label-text">{t.form.service} <span aria-hidden="true">*</span></span><BrandedSelect name="service" required placeholder={t.form.chooseService} options={t.services.map((service) => ({ value: service.id, label: service.title }))} /></label>
+          <label><span className="form-label-text">{t.form.location} <span aria-hidden="true">*</span></span><input name="location" autoComplete="street-address" maxLength={180} placeholder={t.form.locationPlaceholder} required /></label>
         </div>
-        <label>{t.form.details} <span aria-hidden="true">*</span><textarea name="details" rows={5} minLength={10} maxLength={2000} onChange={(event) => setDetailLength(event.target.value.length)} placeholder={t.form.detailsPlaceholder} required /></label>
+        <label><span className="form-label-text">{t.form.details} <span aria-hidden="true">*</span></span><textarea name="details" rows={5} minLength={10} maxLength={2000} onChange={(event) => setDetailLength(event.target.value.length)} placeholder={t.form.detailsPlaceholder} required /></label>
         <span className="form-counter" aria-live="polite">{detailLength}/2000</span>
-        <label className="file-field">{t.form.attachments}<input name="attachments" type="file" accept="image/jpeg,image/png,image/webp,image/heic" multiple onChange={validateFiles} aria-describedby="attachment-hint attachment-error" /></label>
+        <label className="file-field"><span className="form-label-text">{t.form.attachments}</span><input name="attachments" type="file" accept="image/jpeg,image/png,image/webp,image/heic" multiple onChange={validateFiles} aria-describedby="attachment-hint attachment-error" /></label>
         <span id="attachment-hint" className="file-hint">{lang === "ar" ? "حتى 5 صور، بحد أقصى 8 ميغابايت للصورة." : "Jusqu'à 5 images, 8 Mo maximum par image."}</span>
         {fileError && <p id="attachment-error" className="form-validation" role="alert">{fileError}</p>}
         {!endpoint && <p className="form-note">{t.common.formPending}</p>}
