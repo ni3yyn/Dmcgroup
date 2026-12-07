@@ -107,7 +107,7 @@ The admin lives at `/admin` and contains only four modules: Overview, Enquiries,
    - `VITE_FIREBASE_APP_ID`
 4. The CI workflow deploys `firestore.rules` before deploying Hosting. The existing `FIREBASE_SERVICE_ACCOUNT` secret must have permission to deploy Firestore Security Rules as well as Hosting. For CI rules deployment, grant it the Firebase Rules Admin role and the required Service Usage permissions; the workflow waits for the Firebase web project ID variable before attempting this step.
 5. The public quote form writes only validated enquiry fields to Firestore. Public visitors can submit an enquiry but cannot read or modify enquiries; only approved administrators can access them.
-5. Create the first administrator in Authentication (email/password), copy that user's UID, then create a Firestore document at `adminUsers/{UID}` with:
+6. Create the first administrator in Authentication (email/password), copy that user's UID, then create a Firestore document at `adminUsers/{UID}` with:
    ```json
    { "active": true, "role": "admin" }
    ```
