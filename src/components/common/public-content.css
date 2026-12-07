@@ -1,0 +1,82 @@
+/* Public-facing project and gallery content populated by published admin records. */
+.form-honeypot {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0,0,0,0) !important;
+  white-space: nowrap !important;
+  clip-path: inset(50%) !important;
+}
+.public-content-loading {
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.public-project-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 24px;
+}
+.public-project-card {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #e5e1d8;
+}
+.public-project-image {
+  height: clamp(210px,25vw,330px);
+  overflow: hidden;
+  background: #efede7;
+}
+.public-project-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .6s cubic-bezier(.2,.7,.2,1);
+}
+.public-project-card:hover .public-project-image img { transform: scale(1.025); }
+.public-project-copy { padding: 22px 23px 25px; }
+.public-project-meta { display: flex; justify-content: space-between; gap: 12px; color: #a18761; font-size: 10px; }
+.public-project-meta time { color: #969da3; }
+.public-project-copy h2 { margin: 14px 0 8px; color: var(--navy); font-size: 20px; font-weight: 600; line-height: 1.6; }
+.public-project-copy p { margin: 0; color: var(--muted); font-size: 12px; line-height: 2; }
+.public-project-location { display: inline-block; margin-top: 16px; color: #a18761; font-size: 10px; }
+.public-media-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 18px;
+}
+.public-media-card {
+  min-width: 0;
+  margin: 0;
+  background: #fff;
+  border: 1px solid #e5e1d8;
+}
+.public-media-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: #efede7;
+}
+.public-media-card figcaption {
+  padding: 12px 14px;
+  color: var(--navy);
+  font-size: 11px;
+  line-height: 1.8;
+}
+@media (max-width: 760px) {
+  .public-project-grid { grid-template-columns: 1fr; gap: 15px; }
+  .public-project-image { height: 230px; }
+  .public-project-copy { padding: 17px; }
+  .public-project-copy h2 { font-size: 18px; }
+  .public-media-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+  .public-media-card figcaption { padding: 9px; font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-project-image img { transition: none; }
+  .public-project-card:hover .public-project-image img { transform: none; }
+}

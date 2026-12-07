@@ -7,6 +7,7 @@ import "./components/common/ux-enhancements.css";
 import "./components/common/ux-polish.css";
 import "./components/common/typography.css";
 import "./components/common/gallery-services.css";
+import "./components/common/public-content.css";
 
 hydrateRoot(
   document.getElementById("root")!,

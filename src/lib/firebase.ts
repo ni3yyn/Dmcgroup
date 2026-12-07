@@ -19,9 +19,9 @@ export const firebaseApp = isFirebaseConfigured
   ? (getApps().length ? getApp() : initializeApp(firebaseConfig))
   : null;
 
-// Firebase services are not initialized during the static server-side prerender.
+// Browser-only SDK services are deliberately unavailable during static prerendering.
 export const auth = firebaseApp && typeof window !== "undefined" ? getAuth(firebaseApp) : null;
-export const db = firebaseApp ? getFirestore(firebaseApp) : null;
+export const db = firebaseApp && typeof window !== "undefined" ? getFirestore(firebaseApp) : null;
 
 const appCheckKey = import.meta.env.VITE_FIREBASE_APPCHECK_KEY as string | undefined;
 if (firebaseApp && typeof window !== "undefined" && appCheckKey) {

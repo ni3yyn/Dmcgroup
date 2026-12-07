@@ -1,0 +1,74 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.active == true;
+    }
+
+    function validPublicEnquiry() {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'name', 'company', 'phone', 'email', 'service',
+          'location', 'details', 'locale', 'status', 'source',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'company', 'phone', 'email', 'service',
+          'location', 'details', 'locale', 'status', 'source',
+          'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.company is string && data.company.size() <= 120
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 24
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.service in ['cleaning', 'construction', 'maintenance', 'real-estate']
+        && data.location is string && data.location.size() >= 2 && data.location.size() <= 180
+        && data.details is string && data.details.size() >= 10 && data.details.size() <= 2000
+        && data.locale in ['ar', 'fr']
+        && data.status == 'new'
+        && data.source == 'website'
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    match /adminUsers/{userId} {
+      // An authenticated user can read only their own active-state document.
+      // Documents are provisioned manually by the project owner in the console.
+      allow get: if signedIn() && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /enquiries/{enquiryId} {
+      allow create: if validPublicEnquiry();
+      allow get, list, update, delete: if isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow get, list: if isAdmin() || resource.data.status == 'published';
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /media/{mediaId} {
+      allow get, list: if isAdmin() || resource.data.status == 'published';
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /adminActivity/{activityId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'action', 'entityType', 'entityId', 'summary', 'actor', 'createdAt'
+        ])
+        && request.resource.data.actor == request.auth.token.email
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

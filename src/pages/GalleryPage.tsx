@@ -26,7 +26,7 @@ export default function GalleryPage() {
   return <>
     <PageIntro eyebrow={page.eyebrow} title={page.title} text={page.intro} />
     <section className="section gallery-section"><div className="container">
-      <div className="gallery-intro-row"><p>{media.length ? galleryText : (lang === "ar" ? "ستظهر الصور الفعلية هنا بعد إضافتها واعتماد نشرها من لوحة الإدارة." : "Les photos apparaîtront ici après leur ajout et leur validation dans l'administration.")}< /p><span>{String(media.length || 0).padStart(2,"0")} <i>/ {String(media.length).padStart(2,"0")}</i></span></div>
+      <div className="gallery-intro-row"><p>{media.length ? galleryText : (lang === "ar" ? "ستظهر الصور الفعلية هنا بعد إضافتها واعتماد نشرها من لوحة الإدارة." : "Les photos apparaîtront ici après leur ajout et leur validation dans l'administration.")}</p><span>{String(media.length || 0).padStart(2,"0")} <i>/ {String(media.length).padStart(2,"0")}</i></span></div>
       {loading ? <div className="public-content-loading" aria-live="polite">{lang === "ar" ? "جارٍ تحميل الصور..." : "Chargement des photos..."}</div> :
         media.length ? <div className="public-media-grid">{media.map((item) => <figure className="public-media-card" key={item.id}>
           <img src={item.downloadURL} alt={lang === "ar" ? item.altAr : item.altFr} loading="lazy"/>
