@@ -558,3 +558,67 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
   .service-card:hover .service-card-frame path { transition: none; }
   .service-card:hover .art-draw, .service-detail:hover .art-draw { animation: none; }
 }
+
+
+/* Service cards: compact artwork header and an unmistakable action */
+.service-card {
+  padding-top: 18px;
+}
+.service-card .service-art-wrap {
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+.service-card .card-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  min-height: 43px;
+  margin-top: auto;
+  padding: 0 13px;
+  border: 1px solid rgba(179,148,98,.55);
+  background: rgba(201,170,115,.13);
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: background .28s ease, border-color .28s ease, color .28s ease;
+}
+.service-card .card-link-arrow {
+  flex: 0 0 auto;
+  color: #a98a56;
+  font: 18px/1 "DM Sans",sans-serif;
+  transition: color .28s ease, transform .28s ease;
+}
+.service-card:hover .card-link {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+.service-card:hover .card-link-arrow {
+  color: var(--gold-light);
+  transform: translate(2px,-2px);
+}
+@media (max-width: 760px) {
+  .service-card {
+    padding-top: 15px;
+  }
+  .service-card .service-art-wrap {
+    margin-top: 0;
+  }
+  .service-card .card-link {
+    min-height: 40px;
+    padding-inline: 10px;
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .service-card .card-link,
+  .service-card .card-link-arrow {
+    transition: none;
+  }
+  .service-card:hover .card-link-arrow {
+    transform: none;
+  }
+}
