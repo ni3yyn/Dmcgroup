@@ -14,7 +14,7 @@ const routes = ["/ar","/ar/about","/ar/services","/ar/services/cleaning","/ar/se
 const missing = routes.filter((route) => !sitemap.includes(`${siteUrl}${route}</loc>`));
 if (missing.length) throw new Error(`Missing sitemap URLs: ${missing.join(", ")}`);
 if (!robots.includes(`Sitemap: ${siteUrl}/sitemap.xml`)) throw new Error("robots.txt does not reference the sitemap");
-for (const asset of ["public/assets/dmc-social-card.svg","public/assets/dmc-group-mark.png"]) if (!existsSync(join(root, asset))) throw new Error(`Missing SEO asset: ${asset}`);
+for (const asset of ["public/favicon.svg","public/favicon-48.png","public/apple-touch-icon.png","public/assets/dmc-social-card.svg","public/assets/dmc-social-card.png","public/assets/dmc-group-mark.png"]) if (!existsSync(join(root, asset))) throw new Error(`Missing SEO asset: ${asset}`);
 for (const route of routes) {
   const file = join(root, "dist", route.slice(1), "index.html");
   if (!existsSync(file)) throw new Error(`Missing prerendered route: ${route}`);
@@ -23,10 +23,19 @@ for (const route of routes) {
   if (!html.includes(`<html lang="${lang}"`)) throw new Error(`Incorrect document language: ${route}`);
   if (!html.includes('id="root">') || !html.includes("<h1")) throw new Error(`Missing server-rendered page content: ${route}`);
   if (!html.includes(`rel="canonical" href="${siteUrl}${route}"`)) throw new Error(`Missing or incorrect canonical: ${route}`);
+  if (!html.includes(`href="${basePath}/favicon.svg"`) || !html.includes(`href="${basePath}/favicon-48.png"`) || !html.includes(`href="${basePath}/apple-touch-icon.png"`)) throw new Error(`Missing favicon links: ${route}`);
   if (!html.includes('hreflang="ar-DZ"') || !html.includes('hreflang="fr-DZ"') || !html.includes('hreflang="x-default"')) throw new Error(`Missing language alternates: ${route}`);
   if (!html.includes('type="application/ld+json"') || !html.includes('"@type":"Organization"')) throw new Error(`Missing structured data: ${route}`);
   if (!html.includes('property="og:title"') || !html.includes('name="twitter:card"')) throw new Error(`Missing social metadata: ${route}`);
+  if (!html.includes(`property="og:image" content="${siteUrl}/assets/dmc-social-card.png"`) || !html.includes('property="og:image:type" content="image/png"') || !html.includes('name="twitter:image:alt"')) throw new Error(`Missing share image metadata: ${route}`);
+  const jsonLd = html.match(/<script id="dmc-structured-data" type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
+  if (!jsonLd) throw new Error(`Missing JSON-LD: ${route}`);
+  const graph = JSON.parse(jsonLd[1])["@graph"] || [];
+  const hasType = (type) => graph.some((node) => (Array.isArray(node["@type"]) ? node["@type"] : [node["@type"]]).includes(type));
+  if (!hasType("Organization") || !hasType("WebSite") || !hasType("WebPage")) throw new Error(`Missing Organization, WebSite, or WebPage schema: ${route}`);
+  if (route.includes("/services/") && !hasType("Service")) throw new Error(`Missing Service schema: ${route}`);
+  if (route !== "/ar" && route !== "/fr" && !hasType("BreadcrumbList")) throw new Error(`Missing breadcrumb schema: ${route}`);
   if (route.endsWith("/ar") || route.endsWith("/fr")) { if (!html.includes('rel="preload" as="image"')) throw new Error(`Missing critical hero image preload: ${route}`); }
   else if (html.includes('rel="preload" as="image"')) throw new Error(`Non-critical hero image preloaded on inner route: ${route}`);
 }
-console.log(`Production SEO checks passed: ${routes.length} prerendered routes, deployment-specific canonical/hreflang, JSON-LD, sitemap, robots and social assets.`);
+console.log(`Production SEO checks passed: ${routes.length} prerendered routes, favicon assets, deployment-specific canonical/hreflang, share metadata, Organization/WebSite/WebPage/Service/Breadcrumb JSON-LD, sitemap and robots.`);
