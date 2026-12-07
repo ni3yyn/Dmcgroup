@@ -418,3 +418,113 @@ html, body, #root { -webkit-tap-highlight-color: transparent; }
     }
   }
 }
+
+
+/* Thirty frequently-missed interface refinements: clarity, resilience and fine interaction. */
+
+/* 01 — Give the logo a predictable, non-collapsing hit area. */
+.site-header .brand { min-height: 48px; }
+
+/* 02 — Keep header controls aligned when labels differ by language. */
+.header-actions { flex: 0 0 auto; }
+
+/* 03 — Make the menu toggle a stable touch target. */
+.menu-toggle { min-width: 44px; min-height: 44px; }
+
+/* 04 — Give keyboard users a visible boundary around the menu toggle. */
+.menu-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* 05 — Avoid navigation labels breaking into awkward fragments. */
+.main-nav a { white-space: nowrap; }
+
+/* 06 — Make navigation underline transitions less abrupt. */
+.main-nav a::after { transform-origin: center; }
+
+/* 07 — Keep page content from causing horizontal overflow in grid children. */
+.container, .section-heading, .section-heading-main, .hero-copy { min-width: 0; }
+
+/* 08 — Improve long Arabic and French heading wrapping. */
+.page-intro h1, .section-heading h2, .closing-inner h2 { hyphens: none; overflow-wrap: normal; }
+
+/* 09 — Align page-intro copy to a readable measure. */
+.page-intro .container { max-width: 1180px; }
+
+/* 10 — Give inline text links a clearer non-colour hover cue. */
+.text-link { text-underline-offset: 5px; text-decoration-color: transparent; transition: color .2s ease, text-decoration-color .2s ease; }
+.text-link:hover { text-decoration: underline; text-decoration-color: var(--gold); }
+
+/* 11 — Prevent decorative arrows from being selected as text. */
+.card-link-arrow, .text-link span, .button span { user-select: none; }
+
+/* 12 — Respect direction when animating directional link arrows. */
+html[dir="rtl"] .text-link:hover span { transform: translate(-3px,-3px); }
+
+/* 13 — Give hero actions a consistent minimum hit size. */
+.hero-actions .button, .hero-actions .text-link { min-height: 48px; }
+
+/* 14 — Prevent the hero illustration from intercepting interaction. */
+.hero-artwork { pointer-events: none; }
+
+/* 15 — Make service cards easier to focus without relying on hover. */
+.service-card:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
+
+/* 16 — Keep service card content from colliding with the corner arrow. */
+.service-card h3 { padding-inline-end: 24px; }
+
+/* 17 — Make service-card descriptions use a consistent reading rhythm. */
+.service-card p { line-height: 2; }
+
+/* 18 — Improve section-link visibility on touch and keyboard. */
+.section-link-row .text-link { min-height: 44px; }
+
+/* 19 — Avoid sector content compressing its index column. */
+.sector-item .sector-index { flex: 0 0 auto; }
+
+/* 20 — Keep about-page emblem artwork centered in narrow containers. */
+.about-emblem { min-width: 0; overflow: hidden; }
+
+/* 21 — Improve long service-detail lists on narrow screens. */
+.service-detail li { line-height: 1.85; }
+
+/* 22 — Keep contact links comfortable to tap and easy to scan. */
+.contact-details a { min-height: 52px; padding-block: 10px; }
+
+/* 23 — Make form labels and controls visually distinct. */
+.quote-form label { display: flex; flex-direction: column; gap: 9px; }
+
+/* 24 — Normalize form control heights without constraining the textarea. */
+.quote-form :where(input:not([type="file"]),select) { min-height: 48px; }
+
+/* 25 — Make the textarea resize affordance predictable. */
+.quote-form textarea { resize: vertical; }
+
+/* 26 — Ensure native select menus still communicate interactivity. */
+.quote-form select { cursor: pointer; }
+
+/* 27 — Prevent file-picker names from stretching the form grid. */
+.quote-form input[type="file"] { min-width: 0; font-size: 12px; }
+
+/* 28 — Keep validation and status messages readable at all widths. */
+.form-validation, .form-status, .form-note, .file-hint { line-height: 1.8; overflow-wrap: anywhere; }
+
+/* 29 — Improve footer hierarchy and prevent long contact data overflow. */
+.footer-links h3 { line-height: 1.5; }
+.footer-links :where(a,span) { overflow-wrap: anywhere; }
+
+/* 30 — Make the back-to-top control safer around mobile system gestures. */
+.back-to-top { inset-block-end: max(22px, env(safe-area-inset-bottom)); touch-action: manipulation; }
+
+@media (max-width: 760px) {
+  .header-actions { gap: 9px; }
+  .main-nav a { white-space: normal; }
+  .service-card h3 { padding-inline-end: 20px; }
+  .quote-form :where(input:not([type="file"]),select) { min-height: 50px; }
+  .contact-details a { min-height: 56px; }
+}
+@media (hover: none) {
+  .text-link:hover { text-decoration: none; }
+  .main-nav a:hover::after { transform: scaleX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .main-nav a::after, .text-link { transition: none; }
+}

@@ -18,7 +18,8 @@ export default function SiteUtilities() {
         const progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
         root.style.setProperty("--reading-progress", String(progress));
         document.querySelector(".site-header")?.classList.toggle("is-scrolled", y > 12);
-        setShowTop(y > 520);
+        const shouldShowTop = y > 520;
+        setShowTop((current) => current === shouldShowTop ? current : shouldShowTop);
       });
     };
     update();
