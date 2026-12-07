@@ -55,3 +55,81 @@
  .service-photo-grid { gap: 14px; }
  .service-photo-grid .photo-slot-art { min-height: 190px; }
 }
+
+
+/* Service rows: use the full container width; keep the index artwork out of the content grid. */
+.section-services-detail .service-detail {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding-block: 48px 54px;
+}
+.section-services-detail .service-detail-aside {
+  position: absolute;
+  inset-block-start: 48px;
+  inset-inline-end: 0;
+  width: 112px;
+  align-items: center;
+  gap: 13px;
+}
+.section-services-detail .service-detail-illustration {
+  width: 82px;
+  height: 82px;
+}
+.section-services-detail .service-detail-aside i { width: 48px; }
+.section-services-detail .service-detail-body {
+  width: 100%;
+  min-width: 0;
+  padding-inline-end: 145px;
+}
+.section-services-detail .service-detail-body h2 {
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  margin: 0 0 14px;
+  font-size: clamp(25px, 2.8vw, 34px);
+}
+.section-services-detail .service-detail-summary {
+  max-width: none;
+  font-size: 15px;
+  line-height: 2;
+}
+.section-services-detail .service-detail ul {
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 42px;
+  margin-top: 30px;
+}
+.section-services-detail .service-detail li {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.85;
+}
+.section-services-detail .service-detail-link { margin-top: 34px; }
+@media (max-width: 760px) {
+  .section-services-detail .service-detail { padding-block: 30px 36px; }
+  .section-services-detail .service-detail-aside {
+    inset-block-start: 30px;
+    width: 68px;
+    gap: 9px;
+  }
+  .section-services-detail .service-detail-illustration { width: 58px; height: 58px; }
+  .section-services-detail .service-detail-body { padding-inline-end: 82px; }
+  .section-services-detail .service-detail-body h2 {
+    min-height: 58px;
+    font-size: clamp(21px, 5vw, 27px);
+  }
+  .section-services-detail .service-detail-summary { font-size: 14px; }
+  .section-services-detail .service-detail ul {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 13px 22px;
+    margin-top: 22px;
+  }
+  .section-services-detail .service-detail li { font-size: 13px; }
+}
+@media (max-width: 420px) {
+  .section-services-detail .service-detail-aside { width: 54px; }
+  .section-services-detail .service-detail-illustration { width: 48px; height: 48px; }
+  .section-services-detail .service-detail-body { padding-inline-end: 66px; }
+  .section-services-detail .service-detail ul { grid-template-columns: minmax(0,1fr); }
+}
