@@ -386,7 +386,8 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
   isolation: isolate;
   overflow: hidden;
 }
-.service-card > :not(.service-card-frame) { position: relative; z-index: 1; }
+.service-card > :not(.service-card-frame):not(.card-arrow) { position: relative; z-index: 1; }
+.service-card .card-number, .service-card .card-arrow { z-index: 1; }
 .service-card-frame {
   position: absolute;
   z-index: 0;
@@ -404,6 +405,7 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
   stroke-dashoffset: 1;
   opacity: 0;
   vector-effect: non-scaling-stroke;
+  transition: stroke-dashoffset .65s cubic-bezier(.2,.7,.2,1), opacity .25s ease;
 }
 .service-card:hover .service-card-frame path {
   opacity: .72;
@@ -482,6 +484,7 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
 }
 .art-accent-fill { fill: #c9aa73; }
 .art-dot { fill: #c9aa73; }
+.art-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
 .service-card:hover .art-object { transform: translateY(-1.5px); }
 .service-card .art-object { transform-box: fill-box; transform-origin: center; transition: transform .45s ease; }
 .service-card:hover .art-draw, .service-detail:hover .art-draw {
