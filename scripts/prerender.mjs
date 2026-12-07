@@ -1,11 +1,11 @@
 import { createServer } from "vite";
+import React from "react";
 import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom/server";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 const root = process.cwd();
-const basePath = "/Dmcgroup";
 const routes = [
   "/ar", "/ar/about", "/ar/services", "/ar/services/cleaning", "/ar/services/construction",
   "/ar/services/maintenance", "/ar/services/real-estate", "/ar/gallery", "/ar/sectors",
@@ -23,6 +23,8 @@ try {
     server.ssrLoadModule("/src/seo.ts")
   ]);
   const template = await readFile(join(root, "dist/index.html"), "utf8");
+  const baseUrl = new URL(template.match(/(?:src|href)="([^"]+\.js)"/)?.[1] || "/Dmcgroup/", "https://placeholder.invalid");
+  const basePath = baseUrl.pathname.startsWith("/Dmcgroup/") ? "/Dmcgroup" : baseUrl.pathname.replace(/\/$/, "");
   const esc = (value) => String(value).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
   const headMarkup = (seo) => {
     const meta = (name, value, property = false) => `<meta ${property ? "property" : "name"}="${esc(name)}" content="${esc(value)}">`;
@@ -44,11 +46,9 @@ try {
   for (const route of routes) {
     const lang = route.startsWith("/fr") ? "fr" : "ar";
     const pagePath = route.replace(/^\/(?:ar|fr)(?=\/|$)/, "") || "/";
-    const appHtml = renderToString(
-      <StaticRouter location={route}><App /></StaticRouter>
-    );
+    const appHtml = renderToString(React.createElement(StaticRouter, { location: route }, React.createElement(App)));
     const seo = getPageSEO({ lang, path: pagePath, services: content[lang].services });
-    const head = template
+    const html = template
       .replace(/<html[^>]*>/i, `<html lang="${seo.lang}" dir="${seo.dir}">`)
       .replace(/<title>[\s\S]*?<\/title>/i, "")
       .replace(/<meta\s+(?:name|property)="(?:description|robots|googlebot|theme-color|og:[^"]+|twitter:[^"]+)"[^>]*>/gi, "")
@@ -57,11 +57,12 @@ try {
       .replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
     const output = join(root, "dist", route.slice(1), "index.html");
     await mkdir(dirname(output), { recursive: true });
-    await writeFile(output, head);
+    await writeFile(output, html);
     console.log(`Prerendered ${route}`);
   }
-  const rootRedirect = template.replace('<div id="root"></div>', '<div id="root"></div><script>location.replace("/Dmcgroup/ar" + location.search + location.hash)</script>');
-  await writeFile(join(root, "dist/index.html"), rootRedirect);
+  const redirectTarget = `${basePath}/ar`;
+  const rootHtml = template.replace('<div id="root"></div>', `<div id="root"></div><script>location.replace("${redirectTarget}" + location.search + location.hash)</script>`);
+  await writeFile(join(root, "dist/index.html"), rootHtml);
 } finally {
   await server.close();
 }
