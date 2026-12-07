@@ -1,0 +1,75 @@
+import { useEffect, useState } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
+import { auth, db, isFirebaseConfigured } from "../lib/firebase";
+import AdminShell from "./components/AdminShell";
+import LoginPage from "./pages/LoginPage";
+import OverviewPage from "./pages/OverviewPage";
+import EnquiriesPage from "./pages/EnquiriesPage";
+import ProjectsPage from "./pages/ProjectsPage";
+import MediaPage from "./pages/MediaPage";
+import "./admin.css";
+
+type SessionState = "loading" | "signed-out" | "admin" | "denied" | "unconfigured" | "error";
+
+export default function AdminApp() {
+  const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<SessionState>("loading");
+  const [checkingAdmin, setCheckingAdmin] = useState(false);
+
+  useEffect(() => {
+    if (!auth || !db) { setSession("unconfigured"); return; }
+    return onAuthStateChanged(auth, async (nextUser) => {
+      setUser(nextUser);
+      if (!nextUser) { setSession("signed-out"); return; }
+      setCheckingAdmin(true);
+      try {
+        const profile = await getDoc(doc(db, "adminUsers", nextUser.uid));
+        setSession(profile.exists() && profile.data().active === true ? "admin" : "denied");
+      } catch {
+        setSession("error");
+      } finally {
+        setCheckingAdmin(false);
+      }
+    }, () => setSession("error"));
+  }, []);
+
+  async function login(email: string, password: string) {
+    if (!auth) throw new Error("Firebase Authentication is not configured.");
+    await signInWithEmailAndPassword(auth, email, password);
+  }
+
+  async function resetPassword(email: string) {
+    if (!auth) throw new Error("Firebase Authentication is not configured.");
+    await sendPasswordResetEmail(auth, email);
+  }
+
+  async function logout() {
+    if (auth) await signOut(auth);
+  }
+
+  if (!isFirebaseConfigured || session === "unconfigured") {
+    return <main className="admin-system-state" dir="rtl"><h1>إعداد لوحة الإدارة غير مكتمل</h1><p>أضف إعدادات تطبيق Firebase للويب، ثم فعّل Authentication وFirestore وStorage في مشروع DMC.</p></main>;
+  }
+  if (session === "loading" || checkingAdmin) {
+    return <main className="admin-system-state" dir="rtl"><span className="admin-loader"/><p>جارٍ التحقق من صلاحية الوصول...</p></main>;
+  }
+  if (session === "error") {
+    return <main className="admin-system-state" dir="rtl"><h1>تعذر التحقق من الحساب</h1><p>تحقق من اتصال الخدمة وقواعد Firestore ثم أعد تحميل الصفحة.</p></main>;
+  }
+  if (session === "denied") {
+    return <main className="admin-system-state" dir="rtl"><h1>هذا الحساب غير معتمد للإدارة</h1><p>تسجيل الدخول وحده لا يمنح صلاحية الوصول. يجب اعتماد الحساب من مسؤول النظام.</p><button className="admin-primary-button" onClick={logout}>تسجيل الخروج</button></main>;
+  }
+  if (session === "signed-out" || !user) return <LoginPage onLogin={login} onResetPassword={resetPassword}/>;
+
+  return <AdminShell email={user.email || "Administrator"} onSignOut={logout}>
+    <Routes>
+      <Route index element={<OverviewPage/>}/>
+      <Route path="enquiries" element={<EnquiriesPage/>}/>
+      <Route path="projects" element={<ProjectsPage/>}/>
+      <Route path="media" element={<MediaPage/>}/>
+      <Route path="*" element={<Navigate to="/admin" replace/>}/>
+    </Routes>
+  </AdminShell>;
+}

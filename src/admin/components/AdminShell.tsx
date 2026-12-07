@@ -1,0 +1,71 @@
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+
+type AdminShellProps = {
+  email: string;
+  onSignOut: () => void;
+};
+
+const navigation = [
+  { to: "/admin", label: "نظرة عامة", icon: "grid", end: true },
+  { to: "/admin/enquiries", label: "الطلبات والاستفسارات", icon: "inbox", end: false },
+  { to: "/admin/projects", label: "المشاريع", icon: "building", end: false },
+  { to: "/admin/media", label: "مكتبة الوسائط", icon: "image", end: false },
+];
+
+const titles: Record<string, string> = {
+  "/admin": "نظرة عامة",
+  "/admin/enquiries": "الطلبات والاستفسارات",
+  "/admin/projects": "إدارة المشاريع",
+  "/admin/media": "مكتبة الوسائط",
+};
+
+function NavIcon({ name }: { name: string }) {
+  const paths: Record<string, string> = {
+    grid: "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+    inbox: "M4 5h16v14H4z M4 13h4l2 3h4l2-3h4",
+    building: "M4 20V5l8-2 8 2v15 M8 8h2 M14 8h2 M8 12h2 M14 12h2 M10 20v-4h4v4",
+    image: "M4 4h16v16H4z M7 15l3-3 3 3 2-2 5 5 M9 9h.01",
+  };
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={paths[name] || paths.grid}/></svg>;
+}
+
+export default function AdminShell({ email, onSignOut }: AdminShellProps) {
+  const location = useLocation();
+  const title = titles[location.pathname.replace(/\/$/, "")] || "لوحة الإدارة";
+
+  return <div className="admin-app" dir="rtl" lang="ar">
+    <aside className="admin-sidebar">
+      <div className="admin-side-brand">
+        <span className="admin-brand-house">⌂</span>
+        <span><strong>DMC GROUP</strong><small>ADMINISTRATION</small></span>
+      </div>
+      <div className="admin-side-label">إدارة الموقع</div>
+      <nav className="admin-side-nav" aria-label="القائمة الرئيسية">
+        {navigation.map((item) => <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => isActive ? "is-active" : ""}>
+          <NavIcon name={item.icon}/><span>{item.label}</span>
+        </NavLink>)}
+      </nav>
+      <div className="admin-side-bottom">
+        <span className="admin-live-dot"/>
+        <span>مساحة إدارة خاصة</span>
+      </div>
+    </aside>
+    <div className="admin-main-column">
+      <header className="admin-topbar">
+        <div className="admin-breadcrumb"><span>DMC GROUP</span><i>/</i><strong>{title}</strong></div>
+        <div className="admin-account">
+          <span className="admin-avatar">{(email[0] || "A").toUpperCase()}</span>
+          <span className="admin-account-email">{email}</span>
+          <button type="button" onClick={onSignOut}>تسجيل الخروج</button>
+        </div>
+      </header>
+      <main className="admin-content"><Outlet/></main>
+      <footer className="admin-footer"><span>DMC GROUP</span><span>PRIVATE ADMINISTRATION · {new Date().getFullYear()}</span></footer>
+    </div>
+    <nav className="admin-mobile-nav" aria-label="التنقل">
+      {navigation.map((item) => <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => isActive ? "is-active" : ""}>
+        <NavIcon name={item.icon}/><span>{item.label}</span>
+      </NavLink>)}
+    </nav>
+  </div>;
+}
