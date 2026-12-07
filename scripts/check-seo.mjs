@@ -27,6 +27,7 @@ for (const route of routes) {
   if (!html.includes('hreflang="ar-DZ"') || !html.includes('hreflang="fr-DZ"') || !html.includes('hreflang="x-default"')) throw new Error(`Missing language alternates: ${route}`);
   if (!html.includes('type="application/ld+json"') || !html.includes('"@type":"Organization"')) throw new Error(`Missing structured data: ${route}`);
   if (!html.includes('property="og:title"') || !html.includes('name="twitter:card"')) throw new Error(`Missing social metadata: ${route}`);
+  if (!html.includes('"@type":"WebPage"') && !html.includes('"@type": "WebPage"')) throw new Error(`Missing WebPage JSON-LD: ${route}`);
   if (!html.includes(`property="og:image" content="${siteUrl}/assets/dmc-social-card.png"`) || !html.includes('property="og:image:type" content="image/png"') || !html.includes('name="twitter:image:alt"')) throw new Error(`Missing share image metadata: ${route}`);
   const jsonLd = html.match(/<script id="dmc-structured-data" type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
   if (!jsonLd) throw new Error(`Missing JSON-LD: ${route}`);
