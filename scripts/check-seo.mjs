@@ -55,6 +55,24 @@ for (const asset of requiredAssets) {
   if (!existsSync(join(root, asset))) throw new Error("Missing SEO asset: " + asset);
 }
 
+const faviconSvg = readFileSync(join(root, "public/favicon.svg"), "utf8");
+if (faviconSvg.includes("<rect") || faviconSvg.includes("<text") ||
+    !faviconSvg.includes('stroke="#B39462"') || !faviconSvg.includes('stroke="#18283D"')) {
+  throw new Error("The SVG favicon must be the transparent house mark only, without a background or lettering.");
+}
+function verifyTransparentPng(path, expectedSize) {
+  const png = readFileSync(join(root, path));
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  if (!png.subarray(0, 8).equals(signature) ||
+      png.readUInt32BE(16) !== expectedSize ||
+      png.readUInt32BE(20) !== expectedSize ||
+      png[25] !== 6) {
+    throw new Error("Invalid transparent " + expectedSize + "px PNG favicon: " + path);
+  }
+}
+verifyTransparentPng("public/favicon-48.png", 48);
+verifyTransparentPng("public/apple-touch-icon.png", 180);
+
 const schemaScriptStart = '<script id="dmc-structured-data" type="application/ld+json">';
 for (const route of routes) {
   const file = join(root, "dist", route.slice(1), "index.html");
@@ -77,7 +95,7 @@ for (const route of routes) {
     throw new Error("Missing social metadata: " + route);
   }
   if (!html.includes('property="og:image" content="' + siteUrl + '/assets/dmc-social-card.png"') ||
-      !html.includes('property="og:image:type" content="image/png"') ||
+      !html.includes('property="og:image:type" content="image/png"' ||
       !html.includes('name="twitter:image:alt"')) {
     throw new Error("Missing or inconsistent social image metadata: " + route);
   }
@@ -113,4 +131,4 @@ for (const route of routes) {
   }
 }
 
-console.log("Production SEO checks passed: " + routes.length + " localized routes, favicon set, canonical/hreflang, PNG social metadata, Organization/WebSite/WebPage/Service/Breadcrumb JSON-LD, sitemap and robots.");
+console.log("Production SEO checks passed: " + routes.length + " localized routes, transparent house-only favicons, canonical/hreflang, PNG social metadata, Organization/WebSite/WebPage/Service/Breadcrumb JSON-LD, sitemap and robots.");
