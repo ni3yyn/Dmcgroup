@@ -71,9 +71,9 @@ try {
   // intentionally redirects to /ar, so it must never be used as the admin fallback.
   const adminHtml = template
     .replace(/<html[^>]*>/i, '<html lang="ar" dir="rtl">')
-    .replace(/<title>[\\s\\S]*?<\\/title>/i, '<title>DMC Group | Admin</title>')
-    .replace(/<meta\\s+(?:name|property)="(?:description|robots|googlebot|theme-color|og:[^"]+|twitter:[^"]+)"[^>]*>/gi, '')
-    .replace(/<link\\s+rel="preload" as="image"[^>]*>/gi, '')
+    .replace(/<title>[\s\S]*?<\/title>/i, '<title>DMC Group | Admin</title>')
+    .replace(/<meta\s+(?:name|property)="(?:description|robots|googlebot|theme-color|og:[^"]+|twitter:[^"]+)"[^>]*>/gi, '')
+    .replace(/<link\s+rel="preload" as="image"[^>]*>/gi, '')
     .replace('</head>', '<meta name="robots" content="noindex,nofollow,noarchive"><meta name="googlebot" content="noindex,nofollow,noarchive"></head>');
   const adminOutput = join(root, "dist", "admin", "index.html");
   await mkdir(dirname(adminOutput), { recursive: true });
