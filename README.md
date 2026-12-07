@@ -58,7 +58,6 @@ The website introduces DMC Group and its services to hotels, residential and com
 - Confirmed service coverage areas
 - Approved company profile and real project photos
 - Firebase web configuration, Authentication, Firestore and App Check activation
-- CMS/admin provider and credentials for non-developer content editing
 - Domain, hosting, and production environment configuration
 
 ## Development
@@ -93,7 +92,7 @@ The admin lives at `/admin` and contains only four modules: Overview, Enquiries,
 ### Free-tier services
 
 - **Firebase Authentication** (email/password) for administrator login.
-- **Cloud Firestore** for enquiries, internal notes, statuses, project records, media metadata and the admin activity log.
+- **Cloud Firestore** for enquiries, internal notes, statuses, project records, media metadata and the admin activity log. Its Spark plan has a daily free usage allowance; excess use requires careful quota monitoring or a billing-plan change.
 - **Cloudinary Free** for project and gallery image files. No image binaries are sent to Firebase; no Firebase Storage is used.
 - **No enquiry attachments** are collected or uploaded in this milestone. The quote form stores text/contact fields only.
 
@@ -101,7 +100,7 @@ The admin lives at `/admin` and contains only four modules: Overview, Enquiries,
 
 1. In the existing DMC Firebase project, create a Cloud Firestore database and enable Email/Password in Authentication.
 2. Register or select the Firebase Web App and copy its public web configuration.
-3. In GitHub **Settings → Secrets and variables → Actions → Variables**, add these repository variables:
+3. In GitHub **Settings → Secrets and variables → Actions → Variables**, add these repository variables. The database should exist before adding them; the workflow waits for `VITE_FIREBASE_PROJECT_ID` before deploying Firestore rules:
    - `VITE_FIREBASE_API_KEY`
    - `VITE_FIREBASE_AUTH_DOMAIN`
    - `VITE_FIREBASE_PROJECT_ID`

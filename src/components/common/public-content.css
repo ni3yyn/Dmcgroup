@@ -1,12 +1,12 @@
 /* Public-facing project and gallery content populated by published admin records. */
 .form-honeypot {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  overflow: hidden !important;
-  clip: rect(0,0,0,0) !important;
-  white-space: nowrap !important;
-  clip-path: inset(50%) !important;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 .public-content-loading {
   min-height: 220px;

@@ -103,7 +103,7 @@ jobs:
           echo "site_url=https://$project_id.web.app" >> "$GITHUB_OUTPUT"
 
       - name: Deploy Firestore security rules
-        if: steps.firebase-config.outputs.configured == 'true'
+        if: steps.firebase-config.outputs.configured == 'true' && vars.VITE_FIREBASE_PROJECT_ID != ''
         shell: bash
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

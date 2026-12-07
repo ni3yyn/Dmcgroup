@@ -21,7 +21,8 @@ const serviceNames: Record<string, string> = {
 
 export default function EnquiriesPage() {
   const [items, setItems] = useState<Enquiry[]>([]);
-  const [selectedId, setSelectedId] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedId, setSelectedId] = useState(() => searchParams.get("selected") || "");
   const [statusFilter, setStatusFilter] = useState<EnquiryStatus | "all">("all");
   const [search, setSearch] = useState("");
   const [note, setNote] = useState("");
@@ -35,7 +36,7 @@ export default function EnquiriesPage() {
       const next = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as Enquiry);
       setItems(next);
       setLoading(false);
-      setSelectedId((current) => current || next[0]?.id || "");
+      setSelectedId((current) => current || searchParams.get("selected") || next[0]?.id || "");
     }, () => { setMessage("تعذر تحميل الطلبات. تحقق من قواعد Firestore."); setLoading(false); });
   }, []);
 
@@ -112,7 +113,7 @@ export default function EnquiriesPage() {
       <div className="admin-enquiries-layout">
         <section className="admin-panel admin-enquiry-list" aria-label="قائمة الطلبات">
           {filtered.length === 0 ? <div className="admin-empty-inline"><span className="admin-empty-mark">01</span><strong>لا توجد نتائج</strong><p>جرّب تغيير كلمات البحث أو حالة الطلب.</p></div> :
-            filtered.map((item) => <button type="button" key={item.id} onClick={() => setSelectedId(item.id)} className={"admin-enquiry-row" + (item.id === selectedId ? " is-selected" : "")}>
+            filtered.map((item) => <button type="button" key={item.id} onClick={() => { setSelectedId(item.id); setSearchParams({ selected: item.id }); }} className={"admin-enquiry-row" + (item.id === selectedId ? " is-selected" : "")}>
               <span className="admin-enquiry-row-top"><strong>{item.name}</strong><time>{formatAdminDate(item.createdAt)}</time></span>
               <span className="admin-enquiry-row-meta">{item.company || item.phone} <i>·</i> {serviceNames[item.service] || item.service}</span>
               <span className={"admin-status-pill admin-status-pill--" + item.status}>{statusName(item.status)}</span>
