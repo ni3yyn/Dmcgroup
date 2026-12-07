@@ -8,11 +8,12 @@ export type PublicProject = {
   titleFr: string;
   summaryAr: string;
   summaryFr: string;
+  descriptionAr: string;
+  descriptionFr: string;
   category: string;
   location: string;
   completedAt: string;
   coverImageUrl: string;
-  galleryImageUrls: string[];
   sortOrder: number;
 };
 

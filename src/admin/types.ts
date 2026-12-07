@@ -13,7 +13,6 @@ export type Enquiry = {
   details: string;
   locale: "ar" | "fr";
   status: EnquiryStatus;
-  attachments?: Array<{ path: string; name: string; type: string; size: number }>;
   internalNotes?: Array<{ id: string; text: string; author: string; createdAt: Date }>;
   createdAt?: Timestamp | Date;
   updatedAt?: Timestamp | Date;
@@ -31,10 +30,7 @@ export type Project = {
   category: string;
   location: string;
   completedAt: string;
-  coverMediaId: string;
-  mediaIds: string[];
   coverImageUrl: string;
-  galleryImageUrls: string[];
   status: "draft" | "published" | "archived";
   sortOrder: number;
   updatedAt?: Timestamp | Date;
@@ -42,7 +38,7 @@ export type Project = {
 
 export type MediaItem = {
   id: string;
-  storagePath: string;
+  publicId: string;
   downloadURL: string;
   fileName: string;
   contentType: string;
@@ -55,6 +51,16 @@ export type MediaItem = {
   status: "draft" | "published" | "archived";
   sortOrder: number;
   updatedAt?: Timestamp | Date;
+};
+
+export type AdminActivity = {
+  id: string;
+  action: string;
+  entityType: "enquiry" | "project" | "media";
+  entityId: string;
+  summary: string;
+  actor: string;
+  createdAt?: Timestamp | Date;
 };
 
 export function toDate(value: unknown): Date | null {
