@@ -15,7 +15,8 @@ const routes = [
   "/fr/projects", "/fr/contact"
 ];
 
-const server = await createServer({ configFile: join(root, "vite.config.ts"), server: { middlewareMode: true }, appType: "custom" });
+const mode = process.argv.includes("--firebase") ? "firebase" : "production";
+const server = await createServer({ configFile: join(root, "vite.config.ts"), mode, server: { middlewareMode: true }, appType: "custom" });
 try {
   const [{ default: App }, { content }, { getPageSEO }] = await Promise.all([
     server.ssrLoadModule("/src/App.tsx"),
@@ -23,8 +24,12 @@ try {
     server.ssrLoadModule("/src/seo.ts")
   ]);
   const template = await readFile(join(root, "dist/index.html"), "utf8");
-  const baseUrl = new URL(template.match(/(?:src|href)="([^"]+\.js)"/)?.[1] || "/Dmcgroup/", "https://placeholder.invalid");
-  const basePath = baseUrl.pathname.startsWith("/Dmcgroup/") ? "/Dmcgroup" : baseUrl.pathname.replace(/\/$/, "");
+  const entryScript = template.match(/<script[^>]+src="([^"]+\.js)"/i)?.[1];
+  if (!entryScript) throw new Error("Could not determine the built Vite entry asset.");
+  const entryPath = new URL(entryScript, "https://placeholder.invalid").pathname;
+  const basePath = entryPath.replace(/\/assets\/[^/]+\.js$/, "").replace(/\/$/, "");
+  const siteOrigin = (process.env.VITE_SITE_URL || "https://ni3yyn.github.io").replace(/\/+$/, "");
+  const siteUrl = `${siteOrigin}${basePath}`;
   const esc = (value) => String(value).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
   const headMarkup = (seo) => {
     const meta = (name, value, property = false) => `<meta ${property ? "property" : "name"}="${esc(name)}" content="${esc(value)}">`;
@@ -64,6 +69,16 @@ try {
   const redirectTarget = `${basePath}/ar`;
   const rootHtml = template.replace(/<link rel="preload" as="image"[^>]*>/gi, "").replace('<div id="root"></div>', `<div id="root"></div><script>location.replace("${redirectTarget}" + location.search + location.hash)</script>`);
   await writeFile(join(root, "dist/index.html"), rootHtml);
+
+  const sitemap = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...routes.map((route) => `  <url><loc>${siteUrl}${route}</loc></url>`),
+    '</urlset>',
+    ''
+  ].join("\n");
+  await writeFile(join(root, "dist/sitemap.xml"), sitemap);
+  await writeFile(join(root, "dist/robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
 } finally {
   await server.close();
 }
