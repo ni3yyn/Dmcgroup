@@ -107,8 +107,8 @@ The admin lives at `/admin` and contains only four modules: Overview, Enquiries,
    - `VITE_FIREBASE_MESSAGING_SENDER_ID`
    - `VITE_FIREBASE_APP_ID`
    - `VITE_FIREBASE_APPCHECK_KEY` (recommended; create a reCAPTCHA v3 App Check provider for the web app)
-4. The CI workflow deploys `firestore.rules` before deploying Hosting. The existing `FIREBASE_SERVICE_ACCOUNT` secret must have permission to deploy Firestore Security Rules as well as Hosting.
-5. Enable App Check enforcement for Cloud Firestore after registering the web app and configuring its reCAPTCHA v3 site key. The public quote form permits only a narrowly validated create operation; administrators alone can read or modify enquiries.
+4. The CI workflow deploys `firestore.rules` before deploying Hosting. The existing `FIREBASE_SERVICE_ACCOUNT` secret must have permission to deploy Firestore Security Rules as well as Hosting. For CI rules deployment, grant it the Firebase Rules Admin role and the required Service Usage permissions; the workflow waits for the Firebase web project ID variable before attempting this step.
+5. Register a reCAPTCHA v3 provider for the web app, add its site key as `VITE_FIREBASE_APPCHECK_KEY`, and enable App Check enforcement for Cloud Firestore. The admin and quote form remain disabled until this key is present. The public quote form permits only a narrowly validated create operation; administrators alone can read or modify enquiries.
 6. Create the first administrator in Authentication (email/password), copy that user's UID, then create a Firestore document at `adminUsers/{UID}` with:
    ```json
    { "active": true, "role": "admin" }

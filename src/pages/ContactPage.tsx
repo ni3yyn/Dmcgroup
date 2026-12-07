@@ -6,12 +6,13 @@ import { Eyebrow } from "../components/common/Eyebrow";
 import { PageIntro } from "../components/common/PageIntro";
 import { BrandedSelect } from "../components/common/BrandedSelect";
 import { submitEnquiry } from "../lib/enquiries";
-import { isFirebaseConfigured } from "../lib/firebase";
+import { isFirebaseConfigured, isAppCheckConfigured } from "../lib/firebase";
 
 export default function ContactPage() {
   const { lang } = useSiteLanguage();
   const t = content[lang];
   const page = t.pages.contact;
+  const enquiryServiceEnabled = isFirebaseConfigured && isAppCheckConfigured;
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [detailLength, setDetailLength] = useState(0);
 
@@ -78,10 +79,10 @@ export default function ContactPage() {
         </div>
         <label><span className="form-label-text">{t.form.details} <span aria-hidden="true">*</span></span><textarea name="details" rows={5} minLength={10} maxLength={2000} onChange={(event) => setDetailLength(event.target.value.length)} placeholder={t.form.detailsPlaceholder} required /></label>
         <span className="form-counter" aria-live="polite">{detailLength}/2000</span>
-        {!isFirebaseConfigured && <p className="form-note">{t.common.formPending}</p>}
+        {!enquiryServiceEnabled && <p className="form-note">{t.common.formPending}</p>}
         {status === "sent" && <p className="form-status success" role="status" aria-live="polite">{t.common.sent}</p>}
         {status === "error" && <p className="form-status error" role="alert">{t.common.failed}</p>}
-        <button className="button button-navy form-submit" type="submit" disabled={!isFirebaseConfigured || status === "sending"} aria-busy={status === "sending"}>
+        <button className="button button-navy form-submit" type="submit" disabled={!enquiryServiceEnabled || status === "sending"} aria-busy={status === "sending"}>
           {status === "sending" ? t.common.sending : t.common.send}<span aria-hidden="true">↗</span>
         </button>
       </form>
