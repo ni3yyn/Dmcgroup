@@ -10,14 +10,11 @@ import ProjectsPage from "../pages/ProjectsPage";
 import ContactPage from "../pages/ContactPage";
 import Header from "./Header";
 import Footer from "./Footer";
+import SiteUtilities from "../components/common/SiteUtilities";
 
 function LocalizedRoutes() {
   const { lang } = useParams<{ lang: string }>();
-
-  if (lang !== "ar" && lang !== "fr") {
-    return <Navigate to="/ar" replace />;
-  }
-
+  if (lang !== "ar" && lang !== "fr") return <Navigate to="/ar" replace />;
   return (
     <Routes>
       <Route index element={<HomePage />} />
@@ -46,16 +43,20 @@ export default function SiteLayout() {
       : path === "/contact" ? pages.contact.title
       : content[lang].home.titleA + " " + content[lang].home.titleB;
     document.title = title + " | DMC Group";
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    const pageIntro = document.querySelector<HTMLElement>(".page-intro p");
+    const homeDescription = document.querySelector<HTMLElement>(".hero-description");
+    if (description) description.content = (pageIntro?.textContent || homeDescription?.textContent || title).trim().slice(0, 160);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [location.pathname, lang]);
 
   useEffect(() => {
     const main = document.querySelector<HTMLElement>(".page-main");
     if (!main || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-
     const targets = main.querySelectorAll<HTMLElement>(
       ".page-intro > .container, .section-heading, .service-card, .sector-item, .about-panel, .about-detail-mark, .about-detail-copy, .service-detail, .principle, .empty-projects, .contact-aside, .quote-form, .closing-inner"
     );
-
     const observer = new IntersectionObserver((entries, activeObserver) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
@@ -63,25 +64,22 @@ export default function SiteLayout() {
         activeObserver.unobserve(entry.target);
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -42px 0px" });
-
-    targets.forEach((target) => {
-      target.classList.add("motion-reveal");
-      observer.observe(target);
-    });
-
+    targets.forEach((target) => { target.classList.add("motion-reveal"); observer.observe(target); });
     return () => observer.disconnect();
   }, [location.pathname, lang]);
 
   return (
     <>
+      <a className="skip-link" href="#main-content">{lang === "ar" ? "تجاوز إلى المحتوى" : "Aller au contenu"}</a>
       <Header />
-      <main className="page-main" key={location.pathname}>
+      <main id="main-content" className="page-main" key={location.pathname} tabIndex={-1} aria-label={lang === "ar" ? "المحتوى الرئيسي" : "Contenu principal"}>
         <Routes>
           <Route path="/:lang/*" element={<LocalizedRoutes />} />
           <Route path="*" element={<Navigate to="/ar" replace />} />
         </Routes>
       </main>
       <Footer />
+      <SiteUtilities />
     </>
   );
 }
