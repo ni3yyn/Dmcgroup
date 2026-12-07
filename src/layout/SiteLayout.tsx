@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { content } from "../content";
 import { useSiteLanguage } from "../contexts/LanguageContext";
 import HomePage from "../pages/HomePage";
@@ -11,6 +11,26 @@ import ContactPage from "../pages/ContactPage";
 import Header from "./Header";
 import Footer from "./Footer";
 
+function LocalizedRoutes() {
+  const { lang } = useParams<{ lang: string }>();
+
+  if (lang !== "ar" && lang !== "fr") {
+    return <Navigate to="/ar" replace />;
+  }
+
+  return (
+    <Routes>
+      <Route index element={<HomePage />} />
+      <Route path="about" element={<AboutPage />} />
+      <Route path="services" element={<ServicesPage />} />
+      <Route path="sectors" element={<SectorsPage />} />
+      <Route path="projects" element={<ProjectsPage />} />
+      <Route path="contact" element={<ContactPage />} />
+      <Route path="*" element={<Navigate to={`/${lang}`} replace />} />
+    </Routes>
+  );
+}
+
 export default function SiteLayout() {
   const { lang } = useSiteLanguage();
   const location = useLocation();
@@ -18,7 +38,7 @@ export default function SiteLayout() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
     const pages = content[lang].pages;
-    const path = location.pathname;
+    const path = location.pathname.replace(/^\/(?:ar|fr)(?=\/|$)/, "") || "/";
     const title = path === "/about" ? pages.about.title
       : path === "/services" ? pages.services.title
       : path === "/sectors" ? pages.sectors.title
@@ -57,13 +77,8 @@ export default function SiteLayout() {
       <Header />
       <main className="page-main" key={location.pathname}>
         <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/services" element={<ServicesPage />} />
-          <Route path="/sectors" element={<SectorsPage />} />
-          <Route path="/projects" element={<ProjectsPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/:lang/*" element={<LocalizedRoutes />} />
+          <Route path="*" element={<Navigate to="/ar" replace />} />
         </Routes>
       </main>
       <Footer />

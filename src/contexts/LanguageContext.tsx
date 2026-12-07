@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import type { Language } from "../content";
 
 type LanguageContextValue = {
@@ -8,16 +9,30 @@ type LanguageContextValue = {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
+export function localizedPath(language: Language, path = "/") {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return `/${language}${normalizedPath === "/" ? "" : normalizedPath}`;
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Language>(() =>
-    localStorage.getItem("dmc-language") === "fr" ? "fr" : "ar"
-  );
+  const location = useLocation();
+  const firstSegment = location.pathname.split("/").filter(Boolean)[0];
+  const lang: Language = firstSegment === "fr" ? "fr" : "ar";
 
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    localStorage.setItem("dmc-language", lang);
   }, [lang]);
+
+  function setLang(language: Language) {
+    if (language === lang) return;
+
+    const currentPath = location.pathname.replace(/^\/(?:ar|fr)(?=\/|$)/, "") || "/";
+    const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+    window.location.assign(
+      `${basePath}${localizedPath(language, currentPath)}${location.search}${location.hash}`,
+    );
+  }
 
   return (
     <LanguageContext.Provider value={{ lang, setLang }}>

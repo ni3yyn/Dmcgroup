@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { content } from "../content";
-import { useSiteLanguage } from "../contexts/LanguageContext";
+import { localizedPath, useSiteLanguage } from "../contexts/LanguageContext";
 import { logoSrc, heroArtworkSrc } from "../config/assets";
 import { BrandDivider, SectorGlyph } from "../components/brand/BrandGraphics";
 import { Eyebrow } from "../components/common/Eyebrow";
@@ -20,8 +20,8 @@ export default function HomePage() {
           <h1>{t.home.titleA}<br /><em>{t.home.titleB}</em></h1>
           <p className="hero-description">{t.home.description}</p>
           <div className="hero-actions">
-            <Link className="button button-gold" to="/contact">{t.common.quote}<span>↗</span></Link>
-            <Link className="text-link text-link-light" to="/services">{t.common.discover}<span>↗</span></Link>
+            <Link className="button button-gold" to={localizedPath(lang, "/contact")}>{t.common.quote}<span>↗</span></Link>
+            <Link className="text-link text-link-light" to={localizedPath(lang, "/services")}>{t.common.discover}<span>↗</span></Link>
           </div>
           <p className="hero-note"><span className="note-line" />{t.home.trust}</p>
         </div>
@@ -41,7 +41,7 @@ export default function HomePage() {
           <ServiceCard key={service.id} service={service} ctaLabel={t.common.viewDetails} />
         ))}
       </div>
-      <div className="section-link-row"><Link className="text-link" to="/services">{t.common.allServices}<span>↗</span></Link></div>
+      <div className="section-link-row"><Link className="text-link" to={localizedPath(lang, "/services")}>{t.common.allServices}<span>↗</span></Link></div>
     </div></section>
 
     <section className="section section-sectors"><div className="container">
@@ -56,7 +56,7 @@ export default function HomePage() {
     <section className="section section-about"><div className="container about-panel">
       <div className="about-emblem"><img src={logoSrc} alt="DMC Group" /><i /></div>
       <div className="about-copy"><Eyebrow>{t.home.aboutEyebrow}</Eyebrow><h2>{t.home.aboutTitle}</h2><p>{t.home.aboutText}</p>
-        <Link className="text-link" to="/about">{t.home.aboutLink}<span>↗</span></Link>
+        <Link className="text-link" to={localizedPath(lang, "/about")}>{t.home.aboutLink}<span>↗</span></Link>
       </div>
     </div></section>
 
