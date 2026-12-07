@@ -658,8 +658,8 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
   height: 1px;
   pointer-events: none;
   background:
-    linear-gradient(90deg, transparent 0%, rgba(179,148,98,.78) 8%, #b39462 50%) left center / calc(50% - 17px) 1px no-repeat,
-    linear-gradient(90deg, #b39462 0%, rgba(179,148,98,.78) 92%, transparent 100%) right center / calc(50% - 17px) 1px no-repeat;
+    linear-gradient(90deg, transparent 0%, rgba(179,148,98,.78) 8%, #b39462 50%) left center / calc(50% - 14px) 1px no-repeat,
+    linear-gradient(90deg, #b39462 0%, rgba(179,148,98,.78) 92%, transparent 100%) right center / calc(50% - 14px) 1px no-repeat;
 }
 .page-main > section + section::after {
   content: "";
