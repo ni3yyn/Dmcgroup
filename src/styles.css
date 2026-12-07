@@ -376,6 +376,7 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
 .brand-divider--dark .divider-inner { stroke: rgba(223,200,158,.7); }
 .home-divider { margin-block: 2px 0; }
 .intro-divider { margin-top: 36px; margin-bottom: -6px; }
+.intro-divider .divider-diamond { fill: #efede7; }
 .footer-divider { margin-block: 0 42px; }
 
 .service-card {
@@ -547,7 +548,7 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
   .service-card p { min-height: 68px; }
   .sector-item, .sector-item:nth-child(even) { gap: 14px; }
   .sector-glyph { width: 42px; height: 42px; flex-basis: 42px; }
-  .service-detail-illustration { width: 82px; margin-inline-start: -8px; }
+  .service-detail-illustration { width: 58px; margin-inline-start: -8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .service-card:hover .service-illustration,
