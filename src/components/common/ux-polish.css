@@ -201,3 +201,129 @@ html, body, #root { -webkit-tap-highlight-color: transparent; }
   .about-detail-copy h2 { margin-top: 0; }
   .contact-aside h2 { margin-top: 0; }
 }
+
+
+/* DMC UI enhancement wave — 30 focused refinements.
+   All effects respect the existing navy/gold identity and reduced-motion settings. */
+
+/* 01 — Give the sticky header a clearer resting edge. */
+.site-header { border-bottom-color: rgba(16,31,53,.09); }
+
+/* 02 — Refine the scrolled header state without adding blur. */
+.site-header.is-scrolled { box-shadow: 0 9px 26px rgba(16,31,53,.085); }
+
+/* 03 — Make the brand mark feel more tactile on pointer devices. */
+@media (hover:hover) and (pointer:fine) {
+  .brand-logo { transition: translate .35s cubic-bezier(.2,.7,.2,1), opacity .25s ease, filter .3s ease; }
+  .brand:hover .brand-logo { filter: drop-shadow(0 5px 8px rgba(16,31,53,.12)); }
+}
+
+/* 04 — Improve active navigation contrast. */
+.main-nav a[aria-current="page"] { font-weight: 700; }
+
+/* 05 — Give the language switch a precise hover/focus response. */
+.language-switch { transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease; }
+.language-switch:active { transform: scale(.96); }
+
+/* 06 — Add a consistent tactile response to primary actions. */
+.button:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+
+/* 07 — Keep button labels above their decorative sheen. */
+.button > * { position: relative; z-index: 1; }
+
+/* 08 — Improve hero copy measure and rhythm. */
+.hero-copy { text-wrap: pretty; }
+.hero-description { max-width: 48ch; }
+
+/* 09 — Give the hero title a more deliberate line composition. */
+.hero h1 { text-wrap: balance; }
+
+/* 10 — Prevent hero actions from shrinking awkwardly. */
+.hero-actions > * { flex: 0 0 auto; }
+
+/* 11 — Make the artwork caption more legible. */
+.visual-caption { line-height: 1.7; }
+
+/* 12 — Give page introductions a restrained architectural top accent. */
+.page-intro { position: relative; }
+.page-intro::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: max(32px, calc((100% - 1180px)/2)); width: 54px; height: 2px; background: var(--gold); }
+
+/* 13 — Keep breadcrumbs visually subordinate to the page title. */
+.breadcrumbs { opacity: .82; }
+.breadcrumbs a { text-decoration-thickness: 1px; }
+
+/* 14 — Strengthen page title contrast and legibility. */
+.page-intro h1 { color: #101f35; text-wrap: balance; }
+
+/* 15 — Keep intro paragraphs comfortably readable. */
+.page-intro p { line-height: 2; }
+
+/* 16 — Separate section titles from supporting copy with spacing, not labels. */
+.section-heading-main { column-gap: clamp(24px,4vw,64px); }
+
+/* 17 — Add a subtle gold title marker to section headings. */
+.section-heading h2 { position: relative; }
+.section-heading h2::after { content: ""; display: block; width: 42px; height: 2px; margin-block-start: 17px; background: var(--gold); }
+
+/* 18 — Improve service-card keyboard and pointer affordance. */
+.service-card:focus-visible { outline-offset: -5px; }
+
+/* 19 — Smooth card surface changes without shifting layout. */
+.service-card { will-change: auto; transition: background .3s ease, box-shadow .3s ease; }
+
+/* 20 — Give service illustrations a consistent visual footprint. */
+.service-art-wrap { min-width: 0; }
+
+/* 21 — Clarify service-card action hierarchy. */
+.service-card .card-link { letter-spacing: .01em; }
+
+/* 22 — Add a gentle response to sector rows. */
+.sector-item { transition: background .28s ease, padding-inline .28s ease; }
+@media (hover:hover) and (pointer:fine) {
+  .sector-item:hover { background: rgba(201,170,115,.055); }
+}
+
+/* 23 — Make sector labels easier to scan. */
+.sector-copy h3, .sector-copy h2 { line-height: 1.45; text-wrap: balance; }
+
+/* 24 — Refine the about panel's content measure. */
+.about-copy { max-width: 620px; }
+.about-copy p { max-width: 58ch; line-height: 2.05; }
+
+/* 25 — Keep principle blocks aligned and readable. */
+.principle p { line-height: 1.95; }
+
+/* 26 — Make closing calls-to-action feel more intentional. */
+.closing-inner { gap: clamp(24px,5vw,70px); }
+.closing-inner > div { max-width: 680px; }
+.closing-inner p { line-height: 2; }
+
+/* 27 — Improve contact detail hover feedback. */
+.contact-details a { transition: color .2s ease, border-color .2s ease, padding-inline .2s ease; }
+.contact-details a:hover { border-color: var(--gold); color: #9a7b4e; }
+
+/* 28 — Make form focus and validation states easier to distinguish. */
+.quote-form :where(input,select,textarea):user-invalid:not(:placeholder-shown) { border-color: #b65b50; }
+.quote-form :where(input,select,textarea):focus-visible { background-color: #fff; }
+
+/* 29 — Improve file-picker button consistency across browsers. */
+.quote-form input[type="file"]::file-selector-button { border-radius: 2px; transition: background .2s ease, border-color .2s ease; }
+.quote-form input[type="file"]::file-selector-button:hover { border-color: var(--gold); background: #f5f1e8; }
+
+/* 30 — Give the footer links a clearer hover and focus target. */
+.footer-links a { text-underline-offset: 4px; text-decoration-color: transparent; transition: color .2s ease, text-decoration-color .2s ease; }
+.footer-links a:hover { text-decoration: underline; text-decoration-color: var(--gold); }
+
+/* Additional responsive and accessibility guardrails for the enhancement wave. */
+@media (max-width: 760px) {
+  .page-intro::before { inset-inline-start: 20px; }
+  .section-heading h2::after { margin-block-start: 13px; }
+  .hero-description { max-width: 100%; }
+  .closing-inner { gap: 22px; }
+  .contact-details a { min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .language-switch, .sector-item, .contact-details a,
+  .quote-form input[type="file"]::file-selector-button { transition: none; }
+  .language-switch:active { transform: none; }
+}
