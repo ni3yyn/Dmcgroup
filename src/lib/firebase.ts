@@ -1,7 +1,6 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY as string | undefined,
@@ -19,15 +18,6 @@ export const firebaseApp = isFirebaseConfigured
   ? (getApps().length ? getApp() : initializeApp(firebaseConfig))
   : null;
 
-const appCheckKey = import.meta.env.VITE_FIREBASE_APPCHECK_KEY as string | undefined;
-export const isAppCheckConfigured = Boolean(appCheckKey?.trim());
-
 // Browser-only SDK services are deliberately unavailable during static prerendering.
 export const auth = firebaseApp && typeof window !== "undefined" ? getAuth(firebaseApp) : null;
 export const db = firebaseApp && typeof window !== "undefined" ? getFirestore(firebaseApp) : null;
-if (firebaseApp && typeof window !== "undefined" && appCheckKey) {
-  initializeAppCheck(firebaseApp, {
-    provider: new ReCaptchaV3Provider(appCheckKey),
-    isTokenAutoRefreshEnabled: true,
-  });
-}
