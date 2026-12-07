@@ -57,7 +57,7 @@ The website introduces DMC Group and its services to hotels, residential and com
 - Official phone, WhatsApp, email, and physical address
 - Confirmed service coverage areas
 - Approved company profile and real project photos
-- Firebase web configuration, Authentication, Firestore and App Check activation
+- Firebase Web App configuration, Email/Password Authentication and Cloud Firestore
 - Domain, hosting, and production environment configuration
 
 ## Development
@@ -93,7 +93,7 @@ The admin lives at `/admin` and contains only four modules: Overview, Enquiries,
 
 - **Firebase Authentication** (email/password) for administrator login.
 - **Cloud Firestore** for enquiries, internal notes, statuses, project records, media metadata and the admin activity log. Its Spark plan has a daily free usage allowance; excess use requires careful quota monitoring or a billing-plan change.
-- **Cloudinary Free** for project and gallery image files. No image binaries are sent to Firebase; no Firebase Storage is used.
+- **Cloudinary Free** for project and gallery image files; Firestore stores their associated metadata.
 - **No enquiry attachments** are collected or uploaded in this milestone. The quote form stores text/contact fields only.
 
 ### Firebase setup
@@ -104,12 +104,10 @@ The admin lives at `/admin` and contains only four modules: Overview, Enquiries,
    - `VITE_FIREBASE_API_KEY`
    - `VITE_FIREBASE_AUTH_DOMAIN`
    - `VITE_FIREBASE_PROJECT_ID`
-   - `VITE_FIREBASE_MESSAGING_SENDER_ID`
    - `VITE_FIREBASE_APP_ID`
-   - `VITE_FIREBASE_APPCHECK_KEY` (recommended; create a reCAPTCHA v3 App Check provider for the web app)
 4. The CI workflow deploys `firestore.rules` before deploying Hosting. The existing `FIREBASE_SERVICE_ACCOUNT` secret must have permission to deploy Firestore Security Rules as well as Hosting. For CI rules deployment, grant it the Firebase Rules Admin role and the required Service Usage permissions; the workflow waits for the Firebase web project ID variable before attempting this step.
-5. Register a reCAPTCHA v3 provider for the web app, add its site key as `VITE_FIREBASE_APPCHECK_KEY`, and enable App Check enforcement for Cloud Firestore. The admin and quote form remain disabled until this key is present. The public quote form permits only a narrowly validated create operation; administrators alone can read or modify enquiries.
-6. Create the first administrator in Authentication (email/password), copy that user's UID, then create a Firestore document at `adminUsers/{UID}` with:
+5. The public quote form writes only validated enquiry fields to Firestore. Public visitors can submit an enquiry but cannot read or modify enquiries; only approved administrators can access them.
+5. Create the first administrator in Authentication (email/password), copy that user's UID, then create a Firestore document at `adminUsers/{UID}` with:
    ```json
    { "active": true, "role": "admin" }
    ```
@@ -128,4 +126,4 @@ Unsigned preset uploads do not need a backend/API secret and work with the free 
 
 ### First login
 
-After adding the Firebase and Cloudinary variables, push or rerun the workflow so both site builds receive the configuration. Open `/admin`, sign in with the manually created Firebase Authentication account, and confirm that its matching `adminUsers/{UID}` document has `active: true`. Add `dmcgroupp.web.app` and any connected custom domain to Firebase Authentication's authorized domains.
+After adding the four required Firebase variables (and the optional Cloudinary variables when image uploads are needed), push or rerun the workflow so both site builds receive the configuration. Open `/admin`, sign in with the manually created Firebase Authentication account, and confirm that its matching `adminUsers/{UID}` document has `active: true`. Add `dmcgroupp.web.app` and any connected custom domain to Firebase Authentication's authorized domains.

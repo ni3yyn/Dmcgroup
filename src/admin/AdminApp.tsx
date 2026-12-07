@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
-import { auth, db, isFirebaseConfigured, isAppCheckConfigured } from "../lib/firebase";
+import { auth, db, isFirebaseConfigured } from "../lib/firebase";
 import AdminShell from "./components/AdminShell";
 import LoginPage from "./pages/LoginPage";
 import OverviewPage from "./pages/OverviewPage";
@@ -64,8 +64,8 @@ export default function AdminApp() {
     if (auth) await signOut(auth);
   }
 
-  if (!isFirebaseConfigured || !isAppCheckConfigured || session === "unconfigured") {
-    return <main className="admin-system-state" dir="rtl"><h1>إعداد لوحة الإدارة غير مكتمل</h1><p>أضف إعدادات تطبيق Firebase للويب ومفتاح Firebase App Check (reCAPTCHA v3)، ثم فعّل Email/Password Authentication وCloud Firestore في مشروع DMC. لا يحتاج هذا النظام إلى Firebase Storage.</p></main>;
+  if (!isFirebaseConfigured || session === "unconfigured") {
+    return <main className="admin-system-state" dir="rtl"><h1>إعداد لوحة الإدارة غير مكتمل</h1><p>أضف إعدادات تطبيق Firebase للويب، ثم فعّل Email/Password Authentication وأنشئ قاعدة Cloud Firestore في مشروع DMC. تحتاج لوحة الإدارة إلى هاتين الخدمتين فقط.</p></main>;
   }
   if (session === "loading" || checkingAdmin) {
     return <main className="admin-system-state" dir="rtl"><span className="admin-loader"/><p>جارٍ التحقق من صلاحية الوصول...</p></main>;

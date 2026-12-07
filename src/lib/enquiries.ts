@@ -1,5 +1,5 @@
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
-import { db, isAppCheckConfigured } from "./firebase";
+import { db } from "./firebase";
 
 export type EnquiryInput = {
   name: string;
@@ -16,7 +16,7 @@ export type EnquiryInput = {
 const SERVICES = new Set(["cleaning", "construction", "maintenance", "real-estate"]);
 
 export async function submitEnquiry(input: EnquiryInput): Promise<void> {
-  if (!db || !isAppCheckConfigured) throw new Error("Enquiry service is not configured.");
+  if (!db) throw new Error("Enquiry service is not configured.");
   if (input.website.trim()) throw new Error("Invalid submission.");
   if (!SERVICES.has(input.service)) throw new Error("Invalid service.");
 
