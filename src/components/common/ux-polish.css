@@ -1,0 +1,109 @@
+/* Second-pass UX polish: responsive behavior, resilience and accessible defaults. */
+:root { color-scheme: light; }
+html { scroll-padding-top: 96px; }
+body { min-height: 100svh; overflow-x: clip; }
+#root { min-height: 100svh; }
+.page-main { min-height: 55vh; }
+:where(h1,h2,h3,p,li,a,strong,span) { overflow-wrap: anywhere; }
+:where(h1,h2,h3) { text-wrap: balance; }
+:where(p,li) { text-wrap: pretty; }
+:where(img,svg,video,canvas) { max-width: 100%; }
+img { height: auto; }
+svg { flex-shrink: 0; }
+video { display: block; height: auto; }
+:where(button,a,input,select,textarea) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:where(button,a) { -webkit-touch-callout: none; }
+button:active:not(:disabled), .button:active { filter: brightness(.96); }
+:where(a,button) { -webkit-user-select: none; user-select: none; }
+:where(input,textarea) { user-select: text; }
+:where(a,button,input,select,textarea) { scroll-margin-block: 110px; }
+:where(.section,.page-intro,.closing-section) { scroll-margin-block-start: 96px; }
+.breadcrumbs { margin: 0 0 24px; }
+.breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; padding: 0; list-style: none; color: #7a7f82; font-size: 11px; }
+.breadcrumbs a { color: #9b8056; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color .2s ease; }
+.breadcrumbs a:hover { text-decoration-color: currentColor; }
+.breadcrumbs [aria-current="page"] { color: var(--navy); font-weight: 600; }
+.breadcrumbs li[aria-hidden="true"] { color: var(--gold); }
+:where(.main-nav a,.footer-links a,.contact-details a,.text-link,.card-link):focus-visible { border-radius: 2px; }
+.main-nav a, .footer-links a { min-height: 36px; display: inline-flex; align-items: center; }
+.footer-links a { padding-block: 3px; }
+.footer-bottom { padding-block-end: max(18px, env(safe-area-inset-bottom)); }
+.site-footer { padding-block-end: env(safe-area-inset-bottom); }
+.quote-form { min-width: 0; }
+.quote-form .form-row > * { min-width: 0; }
+.quote-form select { appearance: auto; }
+.quote-form textarea { field-sizing: content; min-height: 130px; max-height: 360px; }
+.quote-form input[type="file"] { max-width: 100%; overflow: hidden; }
+.quote-form input[type="file"]::file-selector-button { min-height: 34px; margin-inline-end: 10px; padding: 6px 12px; border: 1px solid var(--line); background: #fff; color: var(--navy); cursor: pointer; }
+.quote-form :where(input,select,textarea):focus-visible { outline-offset: 2px; }
+.quote-form :where(input,select,textarea):autofill { box-shadow: 0 0 0 1000px #fff inset; -webkit-text-fill-color: var(--ink); }
+.quote-form :where(input,select,textarea)::placeholder { opacity: 1; }
+.quote-form label > span[aria-hidden="true"] { color: #a0443d; }
+.form-status { border-inline-start: 3px solid currentColor; background: #f7f6f2; }
+.form-status.success { border-color: #35734a; }
+.form-status.error { border-color: #a44842; }
+.form-counter { font-variant-numeric: tabular-nums; }
+.empty-projects { contain: layout paint; }
+.hero-artwork { max-width: 100%; }
+.hero-visual { min-width: 0; }
+.service-card, .sector-item, .service-detail { min-width: 0; }
+:where(.service-card,.sector-item,.service-detail,.principle,.contact-aside,.quote-form) { scroll-margin-block: 110px; }
+::selection { background: rgba(201,170,115,.36); color: var(--navy); }
+@media (max-width: 760px) {
+  html { scroll-padding-top: 78px; }
+  .breadcrumbs { margin-bottom: 18px; }
+  .breadcrumbs ol { gap: 7px; font-size: 10px; }
+  .page-intro { padding-block: 74px 62px; }
+  .section { padding-block: 72px; }
+  .quote-form { padding: 22px 18px; }
+  .form-row { grid-template-columns: minmax(0,1fr); }
+  .contact-grid { grid-template-columns: minmax(0,1fr); }
+  .contact-aside { position: static; }
+  .about-detail-mark { position: relative; top: auto; }
+  .service-detail { grid-template-columns: 58px minmax(0,1fr); gap: 20px; }
+  .service-detail ul { grid-template-columns: minmax(0,1fr); }
+  .footer-main { grid-template-columns: minmax(0,1fr); gap: 30px; }
+  .footer-bottom { flex-direction: column; gap: 8px; }
+  .closing-inner { align-items: flex-start; flex-direction: column; }
+  .section-heading-main { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .hero-inner { grid-template-columns: minmax(0,1fr); }
+  .hero-copy { max-width: none; }
+  .hero-visual { height: clamp(230px, 68vw, 360px); transform: none; }
+  .service-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .sector-grid { grid-template-columns: minmax(0,1fr); }
+  .sector-item:nth-child(odd) { border-inline-end: 0; }
+  .sector-item:nth-child(even) { padding-inline-start: 0; }
+}
+@media (max-width: 380px) {
+  .container, .header-inner { width: calc(100% - 30px); }
+  .hero h1 { font-size: clamp(32px, 9vw, 40px); }
+  .service-grid { grid-template-columns: minmax(0,1fr); }
+  .service-card { min-height: 0; }
+  .header-actions { gap: 5px; }
+  .brand-logo { width: 112px; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .header-inner { height: 62px; }
+  .hero-inner { min-height: auto; padding-block: 38px; }
+  .hero-visual { height: 250px; }
+}
+@media (hover: none) {
+  .service-card:hover, .button:hover { transform: none; translate: none; }
+  .service-card:hover { box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) {
+  :where(a,button,input,select,textarea):focus-visible { outline: 2px solid Highlight; }
+  .button, .language-switch, .back-to-top { border: 1px solid ButtonText; }
+}
+@media print {
+  .site-header, .site-footer, .back-to-top, .reading-progress, .menu-toggle, .header-actions, .closing-section { display: none !important; }
+  body { background: #fff; color: #000; overflow: visible; }
+  .page-main { min-height: 0; }
+  .section, .page-intro { padding-block: 18px; background: #fff; color: #000; break-inside: avoid; }
+  a { color: #000; text-decoration: underline; }
+  .quote-form { border: 1px solid #999; box-shadow: none; }
+}
