@@ -17,7 +17,7 @@ export default function HomePage() {
       <div className="container hero-inner">
         <div className="hero-copy">
           <Eyebrow light>{t.home.eyebrow}</Eyebrow>
-          <h1>{t.home.titleA}<br /><em>{t.home.titleB}</em></h1>
+          <h1><span className={lang === "ar" ? "hero-title-line hero-title-line-ar" : "hero-title-line"}>{t.home.titleA}</span><br /><em>{t.home.titleB}</em></h1>
           <p className="hero-description">{t.home.description}</p>
           <div className="hero-actions">
             <Link className="button button-gold" to={localizedPath(lang, "/contact")}>{t.common.quote}<span>↗</span></Link>
