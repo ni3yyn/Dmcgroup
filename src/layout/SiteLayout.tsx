@@ -13,6 +13,7 @@ import ContactPage from "../pages/ContactPage";
 import Header from "./Header";
 import Footer from "./Footer";
 import SiteUtilities from "../components/common/SiteUtilities";
+import { applyPageSEO } from "../seo";
 
 function LocalizedRoutes() {
   const { lang } = useParams<{ lang: string }>();
@@ -35,22 +36,8 @@ export default function SiteLayout() {
   const location = useLocation();
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
-    const pages = content[lang].pages;
-    const path = location.pathname.replace(/^\/(?:ar|fr)(?=\/|$)/, "") || "/";
-    const serviceId = path.match(/^\/services\/([^/]+)/)?.[1];
-    const service = content[lang].services.find((item) => item.id === serviceId);
-    const title = path === "/about" ? pages.about.title
-      : path === "/services" ? pages.services.title
-      : path === "/gallery" ? pages.gallery.title
-      : path === "/sectors" ? pages.sectors.title
-      : path === "/projects" ? pages.projects.title
-      : path === "/contact" ? pages.contact.title
-      : service?.title || content[lang].home.titleA + " " + content[lang].home.titleB;
-    document.title = title + " | DMC Group";
-    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const pageIntro = document.querySelector<HTMLElement>(".page-intro p");
-    const homeDescription = document.querySelector<HTMLElement>(".hero-description");
-    if (description) description.content = (pageIntro?.textContent || homeDescription?.textContent || title).trim().slice(0, 160);
+    const path = location.pathname.replace(/^\\/(?:ar|fr)(?=\\/|$)/, "") || "/";
+    applyPageSEO({ lang, path, services: content[lang].services });
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [location.pathname, lang]);

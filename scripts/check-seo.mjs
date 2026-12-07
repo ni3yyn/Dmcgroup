@@ -1,0 +1,11 @@
+import { readFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+const root = process.cwd();
+const sitemap = readFileSync(join(root, "public/sitemap.xml"), "utf8");
+const robots = readFileSync(join(root, "public/robots.txt"), "utf8");
+const routes = ["/ar","/ar/about","/ar/services","/ar/services/cleaning","/ar/services/construction","/ar/services/maintenance","/ar/services/real-estate","/ar/gallery","/ar/sectors","/ar/projects","/ar/contact","/fr","/fr/about","/fr/services","/fr/services/cleaning","/fr/services/construction","/fr/services/maintenance","/fr/services/real-estate","/fr/gallery","/fr/sectors","/fr/projects","/fr/contact"];
+const missing = routes.filter((route) => !sitemap.includes(`https://ni3yyn.github.io/Dmcgroup${route}</loc>`));
+if (missing.length) throw new Error(`Missing sitemap URLs: ${missing.join(", ")}`);
+if (!robots.includes("Sitemap: https://ni3yyn.github.io/Dmcgroup/sitemap.xml")) throw new Error("robots.txt does not reference the sitemap");
+for (const asset of ["public/assets/dmc-social-card.svg","public/assets/dmc-group-mark.png"]) if (!existsSync(join(root, asset))) throw new Error(`Missing SEO asset: ${asset}`);
+console.log(`SEO checks passed: ${routes.length} localized URLs, robots.txt, sitemap and social assets.`);
