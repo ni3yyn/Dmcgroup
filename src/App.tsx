@@ -2,6 +2,7 @@
 import { createContext, type FormEvent, type ReactNode, useContext, useEffect, useState } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { content, Language } from "./content";
+import { BrandDivider, DetailBullet, SectorGlyph, ServiceCardFrame, ServiceIllustration, type ServiceArtKind } from "./BrandGraphics";
 
 const logoSrc = `${import.meta.env.BASE_URL}assets/dmc-group-mark.png`;
 
@@ -134,13 +135,13 @@ function Header() {
 }
 
 function Eyebrow({ children, light = false }: { children: ReactNode; light?: boolean }) {
-  return <span className={"eyebrow" + (light ? " eyebrow-light" : "")}><i />{children}</span>;
+  return <span className={"eyebrow" + (light ? " eyebrow-light" : "")}><svg className="eyebrow-mark" viewBox="0 0 28 10" aria-hidden="true"><path d="M1 5H20M23 2L26 5L23 8" /></svg>{children}</span>;
 }
 
 function PageIntro({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
   return <section className="page-intro"><div className="container">
     <Eyebrow>{eyebrow}</Eyebrow><h1>{title}</h1><p>{text}</p>
-  </div></section>;
+  </div><BrandDivider className="intro-divider" /></section>;
 }
 
 function SectionHeading({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
@@ -180,12 +181,15 @@ function HomePage() {
       </div>
       <div className="hero-bottom-rule" />
     </section>
+    <BrandDivider className="home-divider" />
 
     <section className="section section-services"><div className="container">
       <SectionHeading eyebrow={t.home.servicesEyebrow} title={t.home.servicesTitle} text={t.home.servicesText} />
       <div className="service-grid">
         {t.services.map((service) => <Link className="service-card" to="/services" key={service.id}>
           <span className="card-number">{service.number}</span><span className="card-arrow">↗</span>
+          <ServiceCardFrame />
+          <span className="service-art-wrap"><ServiceIllustration kind={service.id as ServiceArtKind} /></span>
           <h3>{service.title}</h3><p>{service.summary}</p><span className="card-link">{t.common.viewDetails}</span>
         </Link>)}
       </div>
@@ -196,7 +200,7 @@ function HomePage() {
       <SectionHeading eyebrow={t.home.sectorsEyebrow} title={t.home.sectorsTitle} text={t.home.sectorsText} />
       <div className="sector-grid">
         {t.sectors.map((sector, i) => <div className="sector-item" key={sector.title}>
-          <span className="sector-index">0{i + 1}</span><div><h3>{sector.title}</h3><p>{sector.text}</p></div>
+          <span className="sector-index">0{i + 1}</span><SectorGlyph index={i} /><div className="sector-copy"><h3>{sector.title}</h3><p>{sector.text}</p></div>
         </div>)}
       </div>
     </div></section>
@@ -240,9 +244,9 @@ function ServicesPage() {
     <PageIntro eyebrow={page.eyebrow} title={page.title} text={page.intro} />
     <section className="section section-services-detail"><div className="container">
       {t.services.map((service) => <article className="service-detail" id={service.id} key={service.id}>
-        <div className="service-detail-aside"><span>{service.number}</span><i /></div>
+        <div className="service-detail-aside"><span>{service.number}</span><ServiceIllustration kind={service.id as ServiceArtKind} className="service-detail-illustration" /><i /></div>
         <div className="service-detail-body"><h2>{service.title}</h2><p className="service-detail-summary">{service.summary}</p>
-          <ul>{service.items.map((item) => <li key={item}>{item}</li>)}</ul>
+          <ul>{service.items.map((item) => <li key={item}><DetailBullet />{item}</li>)}</ul>
         </div>
       </article>)}
       <p className="scope-note">{lang === "ar"
@@ -261,7 +265,7 @@ function SectorsPage() {
     <PageIntro eyebrow={page.eyebrow} title={page.title} text={page.intro} />
     <section className="section"><div className="container sector-grid sector-grid-large">
       {t.sectors.map((sector, i) => <article className="sector-item" key={sector.title}>
-        <span className="sector-index">0{i + 1}</span><div><h2>{sector.title}</h2><p>{sector.text}</p></div>
+        <span className="sector-index">0{i + 1}</span><SectorGlyph index={i} /><div className="sector-copy"><h2>{sector.title}</h2><p>{sector.text}</p></div>
       </article>)}
     </div></section>
     <ContactStrip />
@@ -361,6 +365,7 @@ function Footer() {
   const { lang } = useSiteLanguage();
   const t = content[lang];
   return <footer className="site-footer">
+    <BrandDivider tone="dark" className="footer-divider" />
     <div className="container footer-main">
       <div className="footer-brand-block">
         <Link className="brand brand-footer" to="/"><span className="brand-mark">DMC</span><span className="brand-caption">GROUP</span></Link>
