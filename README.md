@@ -69,3 +69,18 @@ npm run dev
 npm run build
 npm run preview
 ```
+
+## Firebase Hosting
+
+The repository keeps GitHub Pages and Firebase Hosting as separate deployment targets. GitHub Pages continues to use the `/Dmcgroup/` base path; Firebase builds from the domain root. Each build prerenders all 22 Arabic and French routes and generates canonical URLs, `sitemap.xml`, and `robots.txt` for its own deployment origin.
+
+The Firebase workflow publishes the generated `dist/` directory using `firebase.json`. It reads the Firebase project ID from the service-account JSON, so a `.firebaserc` file is not required.
+
+To enable deployment, add a repository Actions secret in **Settings → Secrets and variables → Actions**:
+
+- **Secret name:** `FIREBASE_SERVICE_ACCOUNT`
+- **Secret value:** the complete JSON contents of the Firebase Hosting service-account key
+
+Never commit the service-account JSON key. The account needs permission to deploy to Firebase Hosting. The workflow runs on pushes to `main` and can also be started manually from **Actions → Deploy Firebase Hosting → Run workflow**. If the secret is not present, it validates the Firebase build and skips deployment; after adding the secret, run the workflow manually once. Later pushes to `main` deploy automatically.
+
+The default canonical origin is `https://<project-id>.web.app`, derived from the key. A custom domain can be wired in later once the domain is connected and verified in Firebase Hosting.
