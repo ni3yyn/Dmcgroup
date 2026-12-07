@@ -32,13 +32,15 @@ export default function AdminApp() {
   }, []);
 
   useEffect(() => {
-    if (!auth || !db) { setSession("unconfigured"); return; }
-    return onAuthStateChanged(auth, async (nextUser) => {
+    const firebaseAuth = auth;
+    const firestore = db;
+    if (!firebaseAuth || !firestore) { setSession("unconfigured"); return; }
+    return onAuthStateChanged(firebaseAuth, async (nextUser) => {
       setUser(nextUser);
       if (!nextUser) { setSession("signed-out"); return; }
       setCheckingAdmin(true);
       try {
-        const profile = await getDoc(doc(db, "adminUsers", nextUser.uid));
+        const profile = await getDoc(doc(firestore, "adminUsers", nextUser.uid));
         setSession(profile.exists() && profile.data().active === true ? "admin" : "denied");
       } catch {
         setSession("error");
