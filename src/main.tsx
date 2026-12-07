@@ -6,6 +6,7 @@ import "./styles.css";
 import "./components/common/ux-enhancements.css";
 import "./components/common/ux-polish.css";
 import "./components/common/typography.css";
+import "./components/common/gallery-services.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

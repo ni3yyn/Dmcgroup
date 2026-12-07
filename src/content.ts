@@ -3,7 +3,7 @@ export type Language = "ar" | "fr";
 
 export const content = {
   ar: {
-    nav: { home: "الرئيسية", about: "من نحن", services: "خدماتنا", sectors: "القطاعات", projects: "أعمالنا", contact: "اتصل بنا" },
+    nav: { home: "الرئيسية", about: "من نحن", services: "خدماتنا", sectors: "القطاعات", projects: "أعمالنا", gallery: "معرض الصور", contact: "اتصل بنا" },
     common: {
       quote: "اطلب عرض سعر", discover: "اكتشف خدماتنا", allServices: "جميع الخدمات", learnMore: "اكتشف المزيد",
       contactTitle: "لنتحدث عن مشروعك", contactText: "أرسل تفاصيل احتياجك، وسنتواصل معك لمناقشة الخدمة الأنسب.",
@@ -34,6 +34,7 @@ export const content = {
       services: { eyebrow: "خدماتنا", title: "حلول عملية لكل مساحة", intro: "مجموعة من الخدمات المترابطة لدعم نظافة المباني وجودة مرافقها وتجديد مساحاتها." },
       sectors: { eyebrow: "القطاعات التي نخدمها", title: "خدمات مصممة لطبيعة كل منشأة", intro: "نراعي اختلاف متطلبات الفنادق والمباني السكنية والتجارية والمشاريع العقارية عند تحديد نطاق العمل." },
       projects: { eyebrow: "أعمالنا", title: "الجودة تظهر في التفاصيل", intro: "مساحة مخصصة لعرض المشاريع والأعمال المنجزة بعد توفر المواد المعتمدة وموافقة أصحابها على النشر." },
+      gallery: { eyebrow: "معرض الصور", title: "مساحات العمل والتفاصيل", intro: "لقطات من الخدمات والمساحات والمشاريع التي نعمل عليها. ستُضاف الصور المعتمدة تباعاً." },
       contact: { eyebrow: "اتصل بنا", title: "أخبرنا بما يحتاجه مشروعك", intro: "املأ بيانات الطلب، وحدد الخدمة والموقع، وأضف أي صور تساعد على فهم احتياجك." },
     },
     services: [
@@ -57,7 +58,7 @@ export const content = {
     footer: { description: "خدمات التنظيف والبناء والصيانة والخدمات العقارية للفنادق والمباني والمشاريع.", links: "روابط سريعة", rights: "جميع الحقوق محفوظة." },
   },
   fr: {
-    nav: { home: "Accueil", about: "À propos", services: "Services", sectors: "Secteurs", projects: "Réalisations", contact: "Contact" },
+    nav: { home: "Accueil", about: "À propos", services: "Services", sectors: "Secteurs", projects: "Réalisations", gallery: "Galerie photos", contact: "Contact" },
     common: {
       quote: "Demander un devis", discover: "Découvrir nos services", allServices: "Tous les services", learnMore: "En savoir plus",
       contactTitle: "Parlons de votre projet", contactText: "Décrivez votre besoin et nous vous contacterons pour étudier le service adapté.",
@@ -88,6 +89,7 @@ export const content = {
       services: { eyebrow: "Nos services", title: "Des solutions adaptées à chaque espace", intro: "Des prestations complémentaires pour contribuer à la propreté des bâtiments, à la qualité de leurs équipements et à la rénovation de leurs espaces." },
       sectors: { eyebrow: "Secteurs d'activité", title: "Des services adaptés à chaque établissement", intro: "Nous tenons compte des besoins spécifiques des hôtels, des bâtiments résidentiels et commerciaux et des projets immobiliers pour définir le périmètre de chaque intervention." },
       projects: { eyebrow: "Nos réalisations", title: "La qualité se voit dans les détails", intro: "Un espace dédié aux projets réalisés, qui sera alimenté après validation des contenus et accord des propriétaires concernés." },
+      gallery: { eyebrow: "Galerie photos", title: "Les espaces et le soin du détail", intro: "Quelques vues des services, des espaces et des projets sur lesquels nous intervenons. Les photos validées seront ajoutées progressivement." },
       contact: { eyebrow: "Contact", title: "Parlez-nous de votre projet", intro: "Renseignez vos coordonnées, précisez le service et le lieu, puis ajoutez des photos utiles à la compréhension de votre besoin." },
     },
     services: [
@@ -110,4 +112,39 @@ export const content = {
     form: { name: "Nom complet", company: "Établissement / société", phone: "Téléphone", email: "Adresse e-mail", service: "Type de service", location: "Lieu du projet", details: "Détails de la demande", attachments: "Ajouter des photos du site (facultatif)", chooseService: "Choisir un service", namePlaceholder: "Votre nom", companyPlaceholder: "Nom de l'établissement", phonePlaceholder: "Numéro de téléphone", emailPlaceholder: "nom@exemple.com", locationPlaceholder: "Ville ou adresse du projet", detailsPlaceholder: "Décrivez votre besoin ou les travaux souhaités..." },
     footer: { description: "Nettoyage, construction, maintenance et services immobiliers pour les hôtels, les bâtiments et les projets.", links: "Liens rapides", rights: "Tous droits réservés." },
   },
+} as const;
+
+// Service-page copy is intentionally separate from the compact service cards.
+export const serviceDetails = {
+  ar: {
+    cleaning: { intro: "خدمات تنظيف منظمة تحافظ على نظافة المساحات وجودة تجربة مستخدميها، مع مراعاة طبيعة كل منشأة وجدول تشغيلها.", overview: "نحدد برنامج التنظيف وفق مساحة الموقع وكثافة الاستخدام وأوقات العمل، سواء تعلق الأمر بفندق أو مكتب أو مبنى سكني أو مساحة تجارية.", sections: [{ title: "تنظيف يومي ودوري", text: "تنظيف الغرف والحمامات والممرات والمناطق المشتركة، مع تنظيم المهام بما ينسجم مع حركة المنشأة." }, { title: "تنظيف متخصص وعميق", text: "معالجة التنظيف العميق والتنظيف بعد البناء أو الترميم، وفق حالة الموقع ونطاق العمل المتفق عليه." }, { title: "فرق عمل مرنة", text: "توفير عمال تنظيف بعقود يومية أو شهرية حسب الاحتياج، مع تحديد المسؤوليات والبرنامج مسبقاً." }], photos: ["تنظيف المساحات الداخلية", "المناطق المشتركة", "تفاصيل النظافة والعناية"] },
+    construction: { intro: "أعمال بناء وترميم وتهيئة تساعد على تجديد المساحات وتحسين استخدامها، وفق نطاق واضح ومتطلبات كل مشروع.", overview: "تبدأ الأعمال بفهم حالة الموقع والنتيجة المطلوبة، ثم تحديد مراحل التنفيذ والمواد والأعمال التي تدخل ضمن الاتفاق.", sections: [{ title: "البناء والترميم", text: "أعمال البناء والإصلاح والترميم بما يشمل معالجة الجدران والأسقف والعناصر الداخلية." }, { title: "التهيئة والتجديد", text: "إعادة تهيئة المساحات الداخلية وتجديدها بما يتناسب مع وظيفة المكان واحتياجات مستخدميه." }, { title: "الدهن والتشطيب", text: "أعمال الدهن والطلاء والتشطيبات ضمن الاختصاصات والمعدات المتوفرة للمشروع." }], photos: ["أعمال البناء والترميم", "تهيئة المساحات الداخلية", "الدهن والتشطيبات"] },
+    maintenance: { intro: "متابعة تقنية للمباني ومرافقها للمساعدة على استمرارية التشغيل والحد من الأعطال المفاجئة.", overview: "يُحدد نطاق الصيانة بحسب نوع التجهيزات وحالة المبنى وطبيعة الاستخدام، مع تنظيم التدخلات الدورية وطلبات الإصلاح.", sections: [{ title: "الصيانة الوقائية", text: "متابعة دورية للمرافق والتجهيزات بهدف رصد مؤشرات الأعطال ومعالجة الاحتياجات قبل تفاقمها." }, { title: "الكهرباء والسباكة", text: "إصلاح الأعطال الكهربائية وأعمال السباكة ضمن نطاق الاختصاصات والإمكانات المتاحة." }, { title: "التدخل والإصلاح", text: "تنظيم التدخلات عند حدوث الأعطال وفق الأولوية والاتفاق وطبيعة المنشأة." }], photos: ["مرافق المباني", "أعمال الصيانة التقنية", "تفاصيل التجهيزات"] },
+    "real-estate": { intro: "مرافقة خدمات المباني ومشاريع التهيئة والتجديد والتطوير العقاري بما يتناسب مع طبيعة كل أصل ومشروع.", overview: "نعمل على تحديد الاحتياجات التشغيلية والفنية للموقع، وربط خدمات التهيئة والمرافق بنطاق المشروع ومتطلباته.", sections: [{ title: "تطوير وتهيئة العقارات", text: "المساهمة في مشاريع الترقية والتطوير العقاري وأعمال تهيئة المساحات بحسب نطاق المشروع." }, { title: "متابعة التجديد", text: "متابعة أعمال تجديد العقارات وتحسين المساحات والمرافق وفق الأولويات المتفق عليها." }, { title: "خدمات المباني", text: "تنسيق خدمات المباني والمرافق للمشاريع العقارية وفق طبيعة الاستخدام والاحتياج." }], photos: ["المشاريع العقارية", "المساحات والتهيئة", "المباني والمرافق"] }
+  },
+  fr: {
+    cleaning: { intro: "Des prestations organisées pour préserver la propreté des espaces et la qualité d'accueil, en tenant compte de chaque établissement et de son rythme d'activité.", overview: "Le programme est défini selon la surface, la fréquentation et les horaires du site : hôtel, bureau, immeuble résidentiel ou espace commercial.", sections: [{ title: "Nettoyage quotidien et périodique", text: "Entretien des chambres, sanitaires, couloirs et espaces communs, avec une organisation adaptée à l'activité du site." }, { title: "Nettoyage spécialisé et approfondi", text: "Nettoyage en profondeur et après travaux, selon l'état du lieu et le périmètre convenu." }, { title: "Équipes flexibles", text: "Mise à disposition d'agents d'entretien à la journée ou au mois, selon les besoins définis." }], photos: ["Entretien des espaces intérieurs", "Espaces communs", "Détails et finitions de propreté"] },
+    construction: { intro: "Des travaux de construction, de rénovation et d'aménagement pour renouveler les espaces et améliorer leur usage, selon un périmètre défini.", overview: "Chaque intervention commence par l'analyse du site et du résultat attendu, puis par la définition des étapes, matériaux et travaux convenus.", sections: [{ title: "Construction et rénovation", text: "Travaux de construction, de réparation et de rénovation, notamment des murs, plafonds et éléments intérieurs." }, { title: "Aménagement et réorganisation", text: "Réaménagement et modernisation des espaces intérieurs selon leur fonction et les besoins des utilisateurs." }, { title: "Peinture et finitions", text: "Travaux de peinture, revêtements et finitions selon les compétences et équipements disponibles." }], photos: ["Construction et rénovation", "Aménagement intérieur", "Peinture et finitions"] },
+    maintenance: { intro: "Un suivi technique des bâtiments et de leurs installations afin de contribuer à la continuité de fonctionnement et de limiter les pannes imprévues.", overview: "Le périmètre de maintenance dépend des équipements, de l'état du bâtiment et de son utilisation, avec une organisation des contrôles et réparations.", sections: [{ title: "Maintenance préventive", text: "Suivi régulier des installations pour repérer les signes de dysfonctionnement et anticiper les besoins." }, { title: "Électricité et plomberie", text: "Réparation des pannes électriques et interventions de plomberie selon les compétences disponibles." }, { title: "Interventions et réparations", text: "Organisation des interventions selon la priorité, l'accord conclu et la nature de l'établissement." }], photos: ["Installations du bâtiment", "Interventions techniques", "Détails des équipements"] },
+    "real-estate": { intro: "Un accompagnement des services aux bâtiments et des projets d'aménagement, de rénovation et de développement immobilier.", overview: "Nous identifions les besoins opérationnels et techniques du site afin d'articuler les services aux bâtiments et les travaux d'aménagement avec les objectifs du projet.", sections: [{ title: "Développement et aménagement", text: "Participation aux projets de promotion et de développement immobilier ainsi qu'aux travaux d'aménagement." }, { title: "Suivi des rénovations", text: "Suivi des travaux de rénovation et d'amélioration des espaces et installations selon les priorités convenues." }, { title: "Services aux bâtiments", text: "Coordination des services aux bâtiments et installations selon la destination et les besoins du projet." }], photos: ["Projets immobiliers", "Espaces et aménagement", "Bâtiments et installations"] }
+  }
+} as const;
+
+export const gallerySlots = {
+  ar: [
+    { category: "خدمات التنظيف", title: "العناية بالمساحات" },
+    { category: "البناء والتهيئة", title: "أعمال التجديد" },
+    { category: "الصيانة التقنية", title: "مرافق المباني" },
+    { category: "الخدمات العقارية", title: "المشاريع والمساحات" },
+    { category: "خدمات التنظيف", title: "التفاصيل اليومية" },
+    { category: "البناء والتهيئة", title: "التشطيبات الداخلية" }
+  ],
+  fr: [
+    { category: "Nettoyage", title: "Soin des espaces" },
+    { category: "Construction", title: "Travaux de rénovation" },
+    { category: "Maintenance", title: "Installations du bâtiment" },
+    { category: "Immobilier", title: "Projets et espaces" },
+    { category: "Nettoyage", title: "Le soin au quotidien" },
+    { category: "Aménagement", title: "Finitions intérieures" }
+  ]
 } as const;
