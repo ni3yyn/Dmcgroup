@@ -182,3 +182,53 @@
     font-size: 12px;
   }
 }
+
+
+/* Services index: make each "view details" action read and behave like a button. */
+.section-services-detail .service-detail-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 48px;
+  margin-top: 32px;
+  padding: 0 20px;
+  border: 1px solid #b39462;
+  background: #14243a;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.section-services-detail .service-detail-link span {
+  color: #d8c29b;
+  font-size: 18px;
+  line-height: 1;
+  transition: color .2s ease, transform .2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .section-services-detail .service-detail-link:hover {
+    background: #b39462;
+    border-color: #b39462;
+    color: #14243a;
+    transform: translateY(-1px);
+  }
+  .section-services-detail .service-detail-link:hover span {
+    color: #14243a;
+    transform: translate(2px,-2px);
+  }
+}
+.section-services-detail .service-detail-link:focus-visible {
+  outline: 2px solid #b39462;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .section-services-detail .service-detail-link {
+    min-height: 46px;
+    margin-top: 24px;
+    padding-inline: 17px;
+    font-size: 13px;
+  }
+}
