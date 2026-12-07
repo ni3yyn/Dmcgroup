@@ -598,3 +598,36 @@ html[dir="rtl"] .text-link:hover span { transform: translate(-3px,-3px); }
 @media (prefers-reduced-motion: reduce) {
  .branded-select-trigger, .branded-select-chevron, .branded-select-menu, .branded-select-option { transition: none; }
 }
+
+/* DMC micro-interactions — 30 restrained details; no layout shifts or continuous motion. */
+/* 01 navigation underline */ .main-nav a::after{transform:scaleX(0);transform-origin:center;transition:transform .24s cubic-bezier(.2,.7,.2,1)} .main-nav a:hover::after,.main-nav a[aria-current="page"]::after{transform:scaleX(1)}
+/* 02 active navigation tone */ .main-nav a[aria-current="page"]{color:#9b7b4d}
+/* 03 brand hover */ @media(hover:hover) and (pointer:fine){.site-header .brand-logo{transition:transform .25s ease}.site-header .brand:hover .brand-logo{transform:translateY(-1px)}}
+/* 04 language tactile press */ .language-switch:active{transform:scale(.94)}
+/* 05 menu icon morph */ .menu-toggle span{transform-origin:center;transition:transform .24s ease}.menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(3.5px) rotate(45deg)}.menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+/* 06 button hover elevation */ @media(hover:hover) and (pointer:fine){.button{transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease,color .22s ease}.button:hover:not(:disabled){box-shadow:0 7px 18px rgba(16,31,53,.14)}}
+/* 07 button arrow nudge */ .button>span:last-child{display:inline-block;transition:transform .22s ease}.button:hover>span:last-child{transform:translate(2px,-2px)}
+/* 08 text-link underline */ .text-link{ text-underline-offset:5px;text-decoration-thickness:1px;transition:color .2s ease,text-decoration-color .2s ease}
+/* 09 service card lift */ @media(hover:hover) and (pointer:fine){.service-card{transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s ease}.service-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(16,31,53,.10)}}
+/* 10 service artwork lift */ .service-card .service-art-wrap{transition:transform .3s ease}.service-card:hover .service-art-wrap{transform:translateY(-2px)}
+/* 11 card arrow movement */ .service-card .card-link-arrow{transition:transform .22s ease,color .22s ease}.service-card:hover .card-link-arrow{transform:translate(3px,-2px)}
+/* 12 sector icon response */ .sector-glyph{transition:transform .25s ease}.sector-item:hover .sector-glyph{transform:translateY(-3px)}
+/* 13 sector title response */ .sector-item h3{transition:color .2s ease}.sector-item:hover h3{color:#9b7b4d}
+/* 14 breadcrumb link response */ .breadcrumbs a{transition:color .2s ease,text-decoration-color .2s ease}.breadcrumbs a:hover{color:#8d7047}
+/* 15 contact row press */ .contact-details a{transition:color .2s ease,background-color .2s ease,padding-inline .2s ease}.contact-details a:active{background:rgba(201,170,115,.08)}
+/* 16 contact value underline */ .contact-details a strong{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color .2s ease}.contact-details a:hover strong{text-decoration-color:var(--gold)}
+/* 17 focused form label */ .quote-form label:focus-within{color:#8d7047}
+/* 18 placeholder fade */ .quote-form :where(input,textarea)::placeholder{transition:opacity .18s ease}.quote-form :where(input,textarea):focus::placeholder{opacity:.55}
+/* 19 label colour transition */ .quote-form .form-label-text{transition:color .18s ease}
+/* 20 file button press */ .quote-form input[type=file]::file-selector-button{transition:background .18s ease,border-color .18s ease,transform .18s ease}.quote-form input[type=file]::file-selector-button:active{transform:translateY(1px)}
+/* 21 select option hover indent */ .branded-select-option{transition:background .16s ease,color .16s ease,padding-inline .16s ease}.branded-select-option:hover{padding-inline-start:14px}
+/* 22 footer link movement */ .footer-links a{transition:color .2s ease,text-decoration-color .2s ease,transform .2s ease}@media(hover:hover) and (pointer:fine){.footer-links a:hover{transform:translateX(2px)}}
+/* 23 footer logo feedback */ .site-footer .brand-logo{transition:opacity .2s ease}.site-footer .brand-logo:hover{opacity:.88}
+/* 24 photo slot hover */ .photo-slot{transition:background-color .24s ease,border-color .24s ease,transform .24s ease}@media(hover:hover) and (pointer:fine){.photo-slot:hover{transform:translateY(-2px)}}
+/* 25 principle block response */ .principle{transition:border-color .22s ease,background-color .22s ease}.principle:hover{border-color:rgba(179,148,98,.55)}
+/* 26 closing CTA arrow */ .closing-inner .button>span:last-child{transition:transform .22s ease}
+/* 27 back-to-top lift */ .back-to-top{transition:transform .2s ease,opacity .2s ease,background-color .2s ease}.back-to-top:hover{transform:translateY(-3px)}
+/* 28 skip-link entrance */ .skip-link{transition:transform .2s ease,opacity .2s ease}
+/* 29 focus ring refinement */ :where(a,button,[role=button],input,textarea,select):focus-visible{transition:outline-offset .16s ease,box-shadow .16s ease,border-color .16s ease}
+/* 30 touch press feedback */ @media(hover:none){.service-card:active,.button:active:not(:disabled),.footer-links a:active,.contact-details a:active{opacity:.88}.service-card:hover,.photo-slot:hover,.footer-links a:hover,.back-to-top:hover,.service-card:hover .service-art-wrap{transform:none}}
+/* Motion and input safeguards */ @media(prefers-reduced-motion:reduce){.main-nav a::after,.site-header .brand-logo,.language-switch,.menu-toggle span,.button,.button>span:last-child,.text-link,.service-card,.service-card .service-art-wrap,.service-card .card-link-arrow,.sector-glyph,.sector-item h3,.breadcrumbs a,.contact-details a,.contact-details a strong,.quote-form label:focus-within,.quote-form :where(input,textarea)::placeholder,.quote-form .form-label-text,.quote-form input[type=file]::file-selector-button,.branded-select-option,.footer-links a,.site-footer .brand-logo,.photo-slot,.principle,.back-to-top,.skip-link,:where(a,button,[role=button],input,textarea,select):focus-visible{transition:none!important}.service-card:hover,.photo-slot:hover,.footer-links a:hover,.back-to-top:hover,.service-card:hover .service-art-wrap,.service-card:hover .card-link-arrow,.button:hover>span:last-child{transform:none!important}}
