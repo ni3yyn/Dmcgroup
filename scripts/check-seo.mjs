@@ -20,5 +20,7 @@ for (const route of routes) {
   if (!html.includes('hreflang="ar-DZ"') || !html.includes('hreflang="fr-DZ"') || !html.includes('hreflang="x-default"')) throw new Error(`Missing language alternates: ${route}`);
   if (!html.includes('type="application/ld+json"') || !html.includes('"@type":"Organization"')) throw new Error(`Missing structured data: ${route}`);
   if (!html.includes('property="og:title"') || !html.includes('name="twitter:card"')) throw new Error(`Missing social metadata: ${route}`);
+  if (route.endsWith("/ar") || route.endsWith("/fr")) { if (!html.includes('rel="preload" as="image"')) throw new Error(`Missing critical hero image preload: ${route}`); }
+  else if (html.includes('rel="preload" as="image"')) throw new Error(`Non-critical hero image preloaded on inner route: ${route}`);
 }
 console.log(`Production SEO checks passed: ${routes.length} prerendered routes, localized metadata, canonical/hreflang, JSON-LD, sitemap, robots and social assets.`);

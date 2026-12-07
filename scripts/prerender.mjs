@@ -61,7 +61,7 @@ try {
     console.log(`Prerendered ${route}`);
   }
   const redirectTarget = `${basePath}/ar`;
-  const rootHtml = template.replace('<div id="root"></div>', `<div id="root"></div><script>location.replace("${redirectTarget}" + location.search + location.hash)</script>`);
+  const rootHtml = template.replace(/<link\\s+rel="preload" as="image" href="[^"]+"[^>]*>/gi, "").replace('<div id="root"></div>', `<div id="root"></div><script>location.replace("${redirectTarget}" + location.search + location.hash)</script>`);
   await writeFile(join(root, "dist/index.html"), rootHtml);
 } finally {
   await server.close();
