@@ -645,7 +645,7 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
 }
 
 
-/* Universal DMC section separator: one quiet, full-bleed gold rule. */
+/* Universal DMC separator: full-width gold rule with the centred diamond restored. */
 .brand-divider { display: none; }
 
 .page-main > section { position: relative; }
@@ -656,7 +656,22 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
   inset-inline: 0;
   top: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(179,148,98,.78) 8%, #b39462 50%, rgba(179,148,98,.78) 92%, transparent 100%);
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 0%, rgba(179,148,98,.78) 8%, #b39462 50%) left center / calc(50% - 9px) 1px no-repeat,
+    linear-gradient(90deg, #b39462 0%, rgba(179,148,98,.78) 92%, transparent 100%) right center / calc(50% - 9px) 1px no-repeat;
+}
+.page-main > section + section::after {
+  content: "";
+  position: absolute;
+  z-index: 9;
+  top: -5px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #b39462;
+  background: #fbfaf7;
+  transform: translateX(-50%) rotate(45deg);
   pointer-events: none;
 }
 
