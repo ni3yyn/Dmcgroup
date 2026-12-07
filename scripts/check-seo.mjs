@@ -95,7 +95,7 @@ for (const route of routes) {
     throw new Error("Missing social metadata: " + route);
   }
   if (!html.includes('property="og:image" content="' + siteUrl + '/assets/dmc-social-card.png"') ||
-      !html.includes('property="og:image:type" content="image/png"' ||
+      !html.includes('property="og:image:type" content="image/png"') ||
       !html.includes('name="twitter:image:alt"')) {
     throw new Error("Missing or inconsistent social image metadata: " + route);
   }
