@@ -133,3 +133,52 @@
   .section-services-detail .service-detail-body { padding-inline-end: 66px; }
   .section-services-detail .service-detail ul { grid-template-columns: minmax(0,1fr); }
 }
+
+
+/* Service-card detail action: unmistakably a button, not a text link. */
+.service-card .card-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 46px;
+  margin-top: 22px;
+  padding: 0 17px;
+  border: 1px solid var(--gold, #c9aa73);
+  background: var(--navy, #101f35);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: background .22s ease, color .22s ease, border-color .22s ease, translate .22s ease;
+}
+.service-card .card-link-arrow {
+  color: var(--gold-light, #dfc89e);
+  font: 18px/1 "DM Sans",sans-serif;
+  transition: translate .22s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .service-card:hover .card-link {
+    background: var(--gold, #c9aa73);
+    border-color: var(--gold, #c9aa73);
+    color: var(--navy, #101f35);
+    translate: 0 -1px;
+  }
+  .service-card:hover .card-link-arrow {
+    color: var(--navy, #101f35);
+    translate: 2px -2px;
+  }
+}
+.service-card:focus-visible .card-link {
+  outline: 2px solid var(--gold, #c9aa73);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .service-card .card-link {
+    min-height: 44px;
+    gap: 13px;
+    margin-top: 18px;
+    padding-inline: 13px;
+    font-size: 12px;
+  }
+}
