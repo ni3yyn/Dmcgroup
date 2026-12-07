@@ -35,8 +35,9 @@ try {
     const meta = (name, value, property = false) => `<meta ${property ? "property" : "name"}="${esc(name)}" content="${esc(value)}">`;
     const links = seo.alternates.map((item) => `<link rel="alternate" hreflang="${esc(item.lang)}" href="${esc(item.url)}">`).join("");
     const graph = JSON.stringify(seo.structuredData).replace(/</g, "\\u003c");
+    const canonical = `<link rel="canonical" href="${esc(seo.url)}">`;
     return [
-      `<title>${esc(seo.title)}</title>`, meta("description", seo.description),
+      `<title>${esc(seo.title)}</title>`, canonical, links, meta("description", seo.description),
       meta("robots", "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"),
       meta("googlebot", "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"),
       meta("theme-color", "#101f35"), meta("og:type", "website", true), meta("og:site_name", "DMC Group", true),
