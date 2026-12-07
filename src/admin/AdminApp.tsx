@@ -19,6 +19,19 @@ export default function AdminApp() {
   const [checkingAdmin, setCheckingAdmin] = useState(false);
 
   useEffect(() => {
+    document.title = "DMC Group | Admin";
+    let robots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (!robots) {
+      robots = document.createElement("meta");
+      robots.name = "robots";
+      document.head.appendChild(robots);
+    }
+    const previous = robots.content;
+    robots.content = "noindex,nofollow,noarchive";
+    return () => { robots!.content = previous; };
+  }, []);
+
+  useEffect(() => {
     if (!auth || !db) { setSession("unconfigured"); return; }
     return onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
@@ -50,26 +63,26 @@ export default function AdminApp() {
   }
 
   if (!isFirebaseConfigured || session === "unconfigured") {
-    return <main className="admin-system-state" dir="rtl"><h1>إعداد لوحة الإدارة غير مكتمل</h1><p>أضف إعدادات تطبيق Firebase للويب، ثم فعّل Authentication وFirestore وStorage في مشروع DMC.</p></main>;
+    return <main className="admin-system-state" dir="rtl"><h1>إعداد لوحة الإدارة غير مكتمل</h1><p>أضف إعدادات تطبيق Firebase للويب، ثم فعّل Email/Password Authentication وCloud Firestore في مشروع DMC. لا يحتاج هذا النظام إلى Firebase Storage.</p></main>;
   }
   if (session === "loading" || checkingAdmin) {
     return <main className="admin-system-state" dir="rtl"><span className="admin-loader"/><p>جارٍ التحقق من صلاحية الوصول...</p></main>;
   }
   if (session === "error") {
-    return <main className="admin-system-state" dir="rtl"><h1>تعذر التحقق من الحساب</h1><p>تحقق من اتصال الخدمة وقواعد Firestore ثم أعد تحميل الصفحة.</p></main>;
+    return <main className="admin-system-state" dir="rtl"><h1>تعذر التحقق من الحساب</h1><p>تحقق من اتصال Firestore وقواعد الأمان، ثم أعد تحميل الصفحة.</p></main>;
   }
   if (session === "denied") {
     return <main className="admin-system-state" dir="rtl"><h1>هذا الحساب غير معتمد للإدارة</h1><p>تسجيل الدخول وحده لا يمنح صلاحية الوصول. يجب اعتماد الحساب من مسؤول النظام.</p><button className="admin-primary-button" onClick={logout}>تسجيل الخروج</button></main>;
   }
   if (session === "signed-out" || !user) return <LoginPage onLogin={login} onResetPassword={resetPassword}/>;
 
-  return <AdminShell email={user.email || "Administrator"} onSignOut={logout}>
-    <Routes>
+  return <Routes>
+    <Route element={<AdminShell email={user.email || "Administrator"} onSignOut={logout}/>}>
       <Route index element={<OverviewPage/>}/>
       <Route path="enquiries" element={<EnquiriesPage/>}/>
       <Route path="projects" element={<ProjectsPage/>}/>
       <Route path="media" element={<MediaPage/>}/>
       <Route path="*" element={<Navigate to="/admin" replace/>}/>
-    </Routes>
-  </AdminShell>;
+    </Route>
+  </Routes>;
 }
