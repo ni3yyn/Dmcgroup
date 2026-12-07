@@ -329,57 +329,68 @@ html, body, #root { -webkit-tap-highlight-color: transparent; }
 }
 
 
-/* Mobile navigation: make the header itself expand around its menu.
-   Keep the panel in normal flow so it never looks like a detached popover. */
+/* Mobile navigation: the menu is a second row of the header's own layout.
+   It remains in normal flow, so opening it expands the header without overlaying content. */
 @media (max-width: 760px) {
   .site-header {
-    display: flex;
-    flex-direction: column;
     overflow: visible;
-    isolation: isolate;
-    transition: box-shadow .2s ease, background-color .2s ease;
+    background: #fbfaf7;
+    box-shadow: none;
   }
   .header-inner {
-    position: relative;
-    z-index: 2;
-    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    min-height: 72px;
+    margin: 0;
+    padding: 0 20px;
+    gap: 0 14px;
   }
+  .site-header .brand { order: 1; }
+  .site-header .header-actions { order: 2; margin-inline-start: auto; }
+  .site-header .menu-toggle { order: 3; flex: 0 0 44px; }
   .site-header .main-nav,
   .site-header .main-nav.is-open {
-    position: static;
+    position: relative;
     inset: auto;
+    top: auto;
+    order: 4;
     display: grid;
-    width: 100%;
+    flex: 0 0 calc(100% + 40px);
+    width: calc(100% + 40px);
     max-height: 0;
     min-height: 0;
-    overflow: hidden;
+    margin: 0 -20px;
     padding: 0 20px;
-    margin: 0;
+    overflow: hidden;
     border: 0;
     border-top: 1px solid transparent;
-    background: transparent;
+    background: #fbfaf7;
     box-shadow: none;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
     transform: none;
     transition:
-      max-height .28s cubic-bezier(.2,.7,.2,1),
+      max-height .3s cubic-bezier(.2,.7,.2,1),
       padding-block .22s ease,
       opacity .16s ease,
       border-color .18s ease,
-      visibility 0s linear .28s;
+      visibility 0s linear .3s;
     will-change: max-height;
   }
   .site-header .main-nav.is-open {
-    max-height: 380px;
+    max-height: 360px;
     padding: 3px 20px 17px;
     border-top-color: rgba(16,31,53,.07);
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
     transition:
-      max-height .28s cubic-bezier(.2,.7,.2,1),
+      max-height .3s cubic-bezier(.2,.7,.2,1),
       padding-block .22s ease,
       opacity .16s ease,
       border-color .18s ease,
@@ -394,11 +405,13 @@ html, body, #root { -webkit-tap-highlight-color: transparent; }
     overflow: hidden;
   }
   .site-header .main-nav a {
+    display: flex;
     min-height: 45px;
     padding: 11px 0;
     border-bottom: 1px solid rgba(16,31,53,.065);
     font-size: 13px;
     line-height: 1.6;
+    white-space: normal;
   }
   .site-header .main-nav .mobile-contact-link {
     display: flex;
@@ -408,6 +421,17 @@ html, body, #root { -webkit-tap-highlight-color: transparent; }
   .site-header:has(.main-nav.is-open) {
     box-shadow: 0 12px 24px rgba(16,31,53,.07);
   }
+}
+@media (max-width: 390px) {
+  .header-inner { padding-inline: 16px; }
+  .site-header .main-nav,
+  .site-header .main-nav.is-open {
+    flex-basis: calc(100% + 32px);
+    width: calc(100% + 32px);
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+  .site-header .main-nav.is-open { padding-inline: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   @media (max-width: 760px) {
