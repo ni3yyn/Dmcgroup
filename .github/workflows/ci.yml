@@ -35,7 +35,7 @@ jobs:
         run: cp dist/index.html dist/404.html
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -51,12 +51,12 @@ jobs:
       id-token: write
     steps:
       - name: Enable GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
         with:
           enablement: true
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   firebase-hosting:
     if: github.event_name != 'pull_request'
