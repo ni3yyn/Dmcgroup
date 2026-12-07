@@ -7,7 +7,7 @@ const siteOrigin = (import.meta.env.VITE_SITE_URL as string | undefined)?.replac
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 const siteUrl = `${siteOrigin}${basePath}`;
 const brand = "DMC Group";
-const socialImage = `${siteUrl}/assets/dmc-social-card.svg`;
+const socialImage = `${siteUrl}/assets/dmc-social-card.png`;
 
 const copy = {
   ar: {
