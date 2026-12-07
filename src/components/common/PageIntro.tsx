@@ -8,7 +8,7 @@ export function PageIntro({ eyebrow, title, text }: { eyebrow: string; title: st
   const { lang } = useSiteLanguage();
   const location = useLocation();
   const t = content[lang];
-  const currentPath = location.pathname.replace(/^\\/(?:ar|fr)(?=\\/|$)/, "").replace(/^\\//, "");
+  const currentPath = location.pathname.split("/").filter(Boolean).slice(1).join("/");
   const pageKey = currentPath as "about" | "services" | "sectors" | "projects" | "contact";
   const pageLabel = t.nav[pageKey];
   return <section className="page-intro">
