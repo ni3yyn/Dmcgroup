@@ -21,7 +21,6 @@ export default function Header() {
 
   useEffect(() => {
     if (!menuOpen) return;
-    document.body.classList.add("mobile-menu-open");
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault(); setMenuOpen(false); menuToggleRef.current?.focus();
@@ -43,7 +42,6 @@ export default function Header() {
     document.addEventListener("pointerdown", handleOutside);
     window.addEventListener("resize", handleResize, { passive: true });
     return () => {
-      document.body.classList.remove("mobile-menu-open");
       document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("pointerdown", handleOutside);
       window.removeEventListener("resize", handleResize);
@@ -62,7 +60,6 @@ export default function Header() {
         aria-label={lang === "ar" ? "القائمة" : "Menu"} aria-expanded={menuOpen} aria-controls="site-navigation"
         onClick={() => {
           const opening = !menuOpen; setMenuOpen(opening);
-          if (opening) requestAnimationFrame(() => firstMenuLinkRef.current?.focus());
         }}>
         <span /><span />
       </button>
