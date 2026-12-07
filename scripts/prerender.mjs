@@ -50,10 +50,10 @@ try {
     const seo = getPageSEO({ lang, path: pagePath, services: content[lang].services });
     const html = template
       .replace(/<html[^>]*>/i, `<html lang="${seo.lang}" dir="${seo.dir}">`)
-      .replace(/<title>[\\s\\S]*?<\\/title>/i, "")
-      .replace(/<meta\\s+(?:name|property)="(?:description|robots|googlebot|theme-color|og:[^"]+|twitter:[^"]+)"[^>]*>/gi, "")
-      .replace(/<link\\s+rel="(?:canonical|alternate)"[^>]*>/gi, "")
-      .replace(/<link\\s+rel="preload" as="image" href="[^"]+"[^>]*>/gi, pagePath === "/" ? "$&" : "")
+      .replace(/<title>[\s\S]*?<\/title>/i, "")
+      .replace(/<meta\s+(?:name|property)="(?:description|robots|googlebot|theme-color|og:[^"]+|twitter:[^"]+)"[^>]*>/gi, "")
+      .replace(/<link\s+rel="(?:canonical|alternate)"[^>]*>/gi, "")
+      .replace(/<link\s+rel="preload" as="image" href="[^"]+"[^>]*>/gi, pagePath === "/" ? "$&" : "")
       .replace("</head>", headMarkup(seo) + "</head>")
       .replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
     const output = join(root, "dist", route.slice(1), "index.html");
