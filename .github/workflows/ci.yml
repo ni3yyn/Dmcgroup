@@ -109,4 +109,5 @@ jobs:
 
       - name: Show Firebase Hosting URL
         if: steps.firebase-config.outputs.configured == 'true'
-        run: echo "Firebase Hosting deployment: ${{ steps.firebase-deploy.outputs.details_url }}"
+        run: |
+          echo "Firebase Hosting deployment: ${{ steps.firebase-deploy.outputs.details_url }}"
