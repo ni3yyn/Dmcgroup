@@ -23,6 +23,22 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+      - name: Validate Firebase Web App configuration
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          missing=()
+          for variable in VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_APP_ID; do
+            if [[ -z "${!variable//[[:space:]]/}" ]]; then
+              missing+=("$variable")
+            fi
+          done
+
+          if (( ${#missing[@]} > 0 )); then
+            printf '::error title=Firebase Web App configuration missing::Add these GitHub Actions repository variables: %s\n' "${missing[*]}"
+            exit 1
+          fi
+
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
@@ -87,6 +103,7 @@ jobs:
         shell: bash
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
         run: |
           if [[ -z "$FIREBASE_SERVICE_ACCOUNT" ]]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
@@ -96,12 +113,16 @@ jobs:
           fi
 
           project_id="$(printf '%s' "$FIREBASE_SERVICE_ACCOUNT" | jq -er 'select(.type == "service_account") | .project_id | strings | select(length > 0)')"
+          if [[ "$VITE_FIREBASE_PROJECT_ID" != "$project_id" ]]; then
+            echo "::error title=Firebase project mismatch::VITE_FIREBASE_PROJECT_ID must match the project ID in FIREBASE_SERVICE_ACCOUNT ($project_id)."
+            exit 1
+          fi
           echo "configured=true" >> "$GITHUB_OUTPUT"
           echo "project_id=$project_id" >> "$GITHUB_OUTPUT"
           echo "site_url=https://$project_id.web.app" >> "$GITHUB_OUTPUT"
 
       - name: Deploy Firestore security rules
-        if: steps.firebase-config.outputs.configured == 'true' && vars.VITE_FIREBASE_PROJECT_ID != ''
+        if: steps.firebase-config.outputs.configured == 'true'
         shell: bash
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
