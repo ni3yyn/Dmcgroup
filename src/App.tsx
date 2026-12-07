@@ -3,6 +3,8 @@ import { createContext, type FormEvent, type ReactNode, useContext, useEffect, u
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { content, Language } from "./content";
 
+const logoSrc = `${import.meta.env.BASE_URL}assets/dmc-group-mark.png`;
+
 type LanguageContextValue = { lang: Language; setLang: (language: Language) => void };
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
@@ -52,10 +54,34 @@ function SiteLayout() {
     document.title = title + " | DMC Group";
   }, [location.pathname, lang]);
 
+  useEffect(() => {
+    const main = document.querySelector<HTMLElement>(".page-main");
+    if (!main || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+
+    const targets = main.querySelectorAll<HTMLElement>(
+      ".page-intro > .container, .section-heading, .service-card, .sector-item, .about-panel, .about-detail-mark, .about-detail-copy, .service-detail, .principle, .empty-projects, .contact-aside, .quote-form, .closing-inner"
+    );
+
+    const observer = new IntersectionObserver((entries, activeObserver) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        activeObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -42px 0px" });
+
+    targets.forEach((target) => {
+      target.classList.add("motion-reveal");
+      observer.observe(target);
+    });
+
+    return () => observer.disconnect();
+  }, [location.pathname, lang]);
+
   return (
     <>
       <Header />
-      <main>
+      <main className="page-main" key={location.pathname}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
@@ -87,7 +113,7 @@ function Header() {
     <header className="site-header">
       <div className="header-inner">
         <Link className="brand" to="/" onClick={() => setMenuOpen(false)} aria-label="DMC Group">
-          <span className="brand-mark">DMC</span><span className="brand-caption">GROUP</span>
+          <img className="brand-logo" src={logoSrc} alt="DMC Group" />
         </Link>
         <button className="menu-toggle" type="button" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
           <span /><span />
@@ -176,7 +202,7 @@ function HomePage() {
     </div></section>
 
     <section className="section section-about"><div className="container about-panel">
-      <div className="about-emblem" aria-hidden="true">DMC<i /></div>
+      <div className="about-emblem"><img src={logoSrc} alt="DMC Group" /><i /></div>
       <div className="about-copy"><Eyebrow>{t.home.aboutEyebrow}</Eyebrow><h2>{t.home.aboutTitle}</h2><p>{t.home.aboutText}</p>
         <Link className="text-link" to="/about">{t.home.aboutLink}<span>↗</span></Link>
       </div>
@@ -193,7 +219,7 @@ function AboutPage() {
   return <>
     <PageIntro eyebrow={page.eyebrow} title={page.title} text={page.intro} />
     <section className="section"><div className="container about-detail-grid">
-      <div className="about-detail-mark"><span>DMC</span><small>GROUP</small><div className="mark-line" /></div>
+      <div className="about-detail-mark"><img src={logoSrc} alt="DMC Group" /><div className="mark-line" /></div>
       <div className="about-detail-copy"><Eyebrow>{page.sectionTitle}</Eyebrow><h2>{page.sectionText}</h2>
         <div className="principle-grid">
           {t.principles.map((item, i) => <div className="principle" key={item.title}>
