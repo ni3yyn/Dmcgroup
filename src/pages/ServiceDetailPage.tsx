@@ -21,7 +21,7 @@ export default function ServiceDetailPage() {
     <PageIntro eyebrow={service.title} title={service.title} text={detail.intro} />
     <section className="section service-story"><div className="container">
       <div className="service-story-heading">
-        <div><span className="service-story-number">{service.number} / 04</span><h2>{lang === "ar" ? "خدمة تبدأ بفهم احتياج المكان" : "Une prestation pensée pour le lieu"}</h2></div>
+        <div><span className="service-story-number">{service.number} / 04</span><h2>{lang === "ar" ? "ما يشمله نطاق العمل" : "Ce que comprend la prestation"}</h2></div>
         <ServiceIllustration kind={id as ServiceArtKind} className="service-story-art" />
       </div>
       <p className="service-story-overview">{detail.overview}</p>
