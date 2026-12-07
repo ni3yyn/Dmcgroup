@@ -107,3 +107,52 @@ button:active:not(:disabled), .button:active { filter: brightness(.96); }
   a { color: #000; text-decoration: underline; }
   .quote-form { border: 1px solid #999; box-shadow: none; }
 }
+
+
+/* Global interaction reset: no platform-blue tap flash or browser-default input rings. */
+html, body, #root { -webkit-tap-highlight-color: transparent; }
+*, *::before, *::after { -webkit-tap-highlight-color: transparent; }
+:where(a,button,input,select,textarea,[role="button"],[role="link"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(a,button,[role="button"]):active {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(input,select,textarea,button) {
+  accent-color: var(--gold, #c9aa73);
+}
+:where(input,select,textarea):focus {
+  outline: none;
+}
+:where(input,select,textarea):focus-visible {
+  outline: none;
+  border-color: var(--gold, #c9aa73);
+  box-shadow: 0 0 0 2px rgba(201,170,115,.18);
+}
+:where(input,select,textarea):focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+:where(button,a,[role="button"],[role="link"]):focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+:where(button,a,[role="button"],[role="link"]):focus-visible {
+  outline: 2px solid var(--gold, #c9aa73);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+:where(button,a,[role="button"],[role="link"]):active {
+  background-color: revert;
+}
+:where(button,a,[role="button"],[role="link"]):focus {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (forced-colors: active) {
+  :where(input,select,textarea):focus-visible,
+  :where(button,a,[role="button"],[role="link"]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+}
