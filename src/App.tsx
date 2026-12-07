@@ -5,6 +5,7 @@ import { content, Language } from "./content";
 import { BrandDivider, DetailBullet, SectorGlyph, ServiceCardFrame, ServiceIllustration, type ServiceArtKind } from "./BrandGraphics";
 
 const logoSrc = `${import.meta.env.BASE_URL}assets/dmc-group-mark.png`;
+const heroArtworkSrc = `${import.meta.env.BASE_URL}assets/dmc-hero-illustration.svg`;
 
 type LanguageContextValue = { lang: Language; setLang: (language: Language) => void };
 const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -168,14 +169,8 @@ function HomePage() {
           </div>
           <p className="hero-note"><span className="note-line" />{t.home.trust}</p>
         </div>
-        <div className="hero-visual" role="img" aria-label={lang === "ar" ? "رسم معماري تجريدي" : "Illustration architecturale"}>
-          <div className="visual-orbit orbit-one" /><div className="visual-orbit orbit-two" />
-          <div className="visual-building">
-            <div className="building-roof" />
-            <div className="building-face face-main"><div className="building-windows">{Array.from({ length: 12 }, (_, i) => <span key={i} />)}</div></div>
-            <div className="building-face face-side" /><div className="building-base" />
-          </div>
-          <div className="visual-stamp"><span>DMC</span><small>GROUP</small></div>
+        <div className="hero-visual" role="img" aria-label={lang === "ar" ? "رسم معماري لمبنى مجموعة DMC" : "Illustration architecturale DMC Group"}>
+          <img className="hero-artwork" src={heroArtworkSrc} alt="" draggable={false} />
           <div className="visual-caption"><span>01 / 04</span><span>{lang === "ar" ? "عناية · جودة · التزام" : "SOIN · QUALITÉ · ENGAGEMENT"}</span></div>
         </div>
       </div>
