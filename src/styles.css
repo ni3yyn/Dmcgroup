@@ -645,59 +645,19 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
 }
 
 
-/* DMC boundary separator: centred on the seam so it belongs to both sections. */
-.page-intro,
-.section { position: relative; }
+/* Universal DMC section separator: one quiet, full-bleed gold rule. */
+.brand-divider { display: none; }
 
-.page-intro::after,
-.section + .section::before {
+.page-main > section { position: relative; }
+.page-main > section + section::before {
   content: "";
   position: absolute;
   z-index: 8;
-  inset-inline: max(20px, calc((100% - 1180px) / 2));
-  bottom: -1px;
+  inset-inline: 0;
+  top: 0;
   height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(179,148,98,.78) 8%, #b39462 50%, rgba(179,148,98,.78) 92%, transparent 100%);
   pointer-events: none;
-  background:
-    linear-gradient(#b39462,#b39462) left center / calc(50% - 12px) 1px no-repeat,
-    linear-gradient(#b39462,#b39462) right center / calc(50% - 12px) 1px no-repeat;
-  opacity: .9;
-}
-
-.page-intro::before,
-.section + .section::after {
-  content: "";
-  position: absolute;
-  z-index: 9;
-  left: 50%;
-  top: auto;
-  bottom: -5px;
-  width: 9px;
-  height: 9px;
-  border: 1px solid #b39462;
-  background: #fbfaf7;
-  transform: translateX(-50%) rotate(45deg);
-  pointer-events: none;
-}
-
-/* The following section owns the separator, but its centre sits exactly on the shared edge. */
-.section + .section::before {
-  top: -1px;
-  bottom: auto;
-}
-.section + .section::after {
-  top: -5px;
-  bottom: auto;
-  background: #fbfaf7;
-}
-
-@media (max-width: 760px) {
-  .page-intro::after,
-  .section + .section::before { inset-inline: 20px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .page-intro::after, .page-intro::before,
-  .section + .section::before, .section + .section::after { transition: none; }
 }
 
 

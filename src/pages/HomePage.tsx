@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { content } from "../content";
 import { localizedPath, useSiteLanguage } from "../contexts/LanguageContext";
 import { logoSrc, heroArtworkSrc } from "../config/assets";
-import { BrandDivider, SectorGlyph } from "../components/brand/BrandGraphics";
+import { SectorGlyph } from "../components/brand/BrandGraphics";
 import { Eyebrow } from "../components/common/Eyebrow";
 import { SectionHeading } from "../components/common/SectionHeading";
 import { ClosingStrip } from "../components/sections/ClosingStrip";
@@ -32,8 +32,6 @@ export default function HomePage() {
       </div>
       <div className="hero-bottom-rule" />
     </section>
-    <BrandDivider className="home-divider" />
-
     <section className="section section-services"><div className="container">
       <SectionHeading eyebrow={t.home.servicesEyebrow} title={t.home.servicesTitle} text={t.home.servicesText} />
       <div className="service-grid">
