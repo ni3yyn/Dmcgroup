@@ -6,13 +6,13 @@ import { Eyebrow } from "../components/common/Eyebrow";
 import { PageIntro } from "../components/common/PageIntro";
 import { BrandedSelect } from "../components/common/BrandedSelect";
 import { submitEnquiry } from "../lib/enquiries";
-import { isFirebaseConfigured, isAppCheckConfigured } from "../lib/firebase";
+import { isFirebaseConfigured } from "../lib/firebase";
 
 export default function ContactPage() {
   const { lang } = useSiteLanguage();
   const t = content[lang];
   const page = t.pages.contact;
-  const enquiryServiceEnabled = isFirebaseConfigured && isAppCheckConfigured;
+  const enquiryServiceEnabled = isFirebaseConfigured;
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [detailLength, setDetailLength] = useState(0);
 
