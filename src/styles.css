@@ -101,7 +101,7 @@ html[dir="ltr"] .main-nav a:not(.mobile-contact-link)::after { transform-origin:
 .section-heading-main { display: flex; align-items: end; justify-content: space-between; gap: 42px; margin-top: 18px; }
 .section-heading h2 { max-width: 600px; margin: 0; color: var(--navy); font-size: clamp(28px,3.2vw,42px); font-weight: 500; line-height: 1.55; }
 .section-heading p { max-width: 400px; margin: 0 0 5px; color: var(--muted); font-size: 13px; line-height: 2; }
-.service-grid { display: grid; grid-template-columns: repeat(4,1fr); border-block: 1px solid var(--line); }
+.service-grid { display: grid; grid-template-columns: repeat(4,1fr); border-block: 0; }
 .service-card { position: relative; min-height: 270px; padding: 28px 23px 26px; border-inline-start: 1px solid var(--line); transition: background .35s ease, translate .45s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease; }
 .service-card::before { content: ""; position: absolute; inset-inline: 0; top: -1px; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: right center; transition: transform .4s cubic-bezier(.2,.7,.2,1); }
 .service-card:hover { translate: 0 -5px; box-shadow: 0 16px 30px rgba(16,31,53,.055); }
@@ -118,7 +118,7 @@ html[dir="ltr"] .service-card::before { transform-origin: left center; }
 .section-link-row { display: flex; justify-content: flex-end; margin-top: 27px; }
 
 .section-sectors { background: #eeece5; }
-.sector-grid { display: grid; grid-template-columns: repeat(2,1fr); border-top: 1px solid #dcd8ce; }
+.sector-grid { display: grid; grid-template-columns: repeat(2,1fr); border-top: 0; }
 .sector-item { display: flex; gap: 26px; padding: 30px 25px 32px 0; border-bottom: 1px solid #dcd8ce; transition: background .3s ease, padding .35s ease; }
 .sector-item:hover { background: rgba(255,255,255,.28); }
 .sector-item .sector-index { transition: translate .35s ease, color .35s ease; }
@@ -146,7 +146,7 @@ html[dir="ltr"] .service-card::before { transform-origin: left center; }
 .closing-inner h2 { margin: 0 0 10px; font-size: clamp(22px,2.7vw,31px); font-weight: 500; }
 .closing-inner p { margin: 0; color: rgba(255,255,255,.6); font-size: 12px; line-height: 1.9; }
 
-.page-intro { padding-block: 105px 90px; background: #efede7; border-bottom: 1px solid var(--line); }
+.page-intro { position: relative; padding-block: 105px 90px; background: #efede7; border-bottom: 0; }
 .page-intro h1 { max-width: 820px; margin: 21px 0 15px; color: var(--navy); font-size: clamp(35px,5vw,58px); font-weight: 500; line-height: 1.5; }
 .page-intro p { max-width: 700px; margin: 0; color: var(--muted); font-size: 15px; line-height: 2.1; }
 .about-detail-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 80px; align-items: start; }
@@ -156,18 +156,18 @@ html[dir="ltr"] .service-card::before { transform-origin: left center; }
 .about-detail-mark small { margin-top: 4px; color: #a98a56; font: 600 9px "DM Sans",sans-serif; letter-spacing: .34em; }
 .mark-line { width: 40px; height: 1px; margin-top: 24px; background: var(--gold); }
 .about-detail-copy h2 { margin: 18px 0 34px; color: var(--navy); font-size: clamp(23px,2.5vw,33px); font-weight: 500; line-height: 1.8; }
-.principle-grid { display: grid; grid-template-columns: repeat(3,1fr); border-top: 1px solid var(--line); }
+.principle-grid { display: grid; grid-template-columns: repeat(3,1fr); border-top: 0; }
 .principle { padding: 21px 17px 0 0; }
 .principle span { color: #b39462; font: 11px "DM Sans",sans-serif; }
 .principle h3 { margin: 19px 0 8px; color: var(--navy); font-size: 15px; }
 .principle p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.9; }
 
 .section-services-detail { padding-top: 45px; }
-.service-detail { display: grid; grid-template-columns: 120px 1fr; gap: 48px; padding-block: 42px 51px; border-bottom: 1px solid var(--line); transition: border-color .35s ease; }
+.service-detail { display: grid; grid-template-columns: 120px 1fr; gap: 48px; padding-block: 42px 51px; border-bottom: 0; transition: border-color .35s ease; }
 .service-detail:hover { border-color: rgba(177,151,96,.65); }
 .service-detail-aside i { transition: width .4s cubic-bezier(.2,.7,.2,1); }
 .service-detail:hover .service-detail-aside i { width: 58px; }
-.service-detail:first-child { border-top: 1px solid var(--line); }
+.service-detail:first-child { border-top: 0; }
 .service-detail-aside { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; color: #ad8e5d; font: 16px "DM Sans",sans-serif; }
 .service-detail-aside i { width: 38px; height: 1px; background: var(--gold); }
 .service-detail h2 { margin: 0 0 9px; color: var(--navy); font-size: 26px; font-weight: 500; }
@@ -642,4 +642,48 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
   .service-card:hover .card-link-arrow {
     transform: none;
   }
+}
+
+
+/* One DMC section separator: fine gold rules, paired datum marks and a centred diamond. */
+.page-intro::after,
+.section + .section::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset-inline: max(20px, calc((100% - 1180px) / 2));
+  bottom: 0;
+  height: 18px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--gold),var(--gold)) left 50% / calc(50% - 27px) 1px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) right 50% / calc(50% - 27px) 1px no-repeat;
+  opacity: .82;
+}
+.page-intro::before,
+.section + .section::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  bottom: 7px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #b39462;
+  background: #efede7;
+  transform: translateX(-50%) rotate(45deg);
+  pointer-events: none;
+}
+.section { position: relative; }
+.section + .section::before { top: 0; bottom: auto; }
+.section + .section::after { top: 4px; bottom: auto; background: var(--paper); }
+.section.section-sectors + .section::before,
+.section.section-sectors + .section::after { background-color: #eeece5; }
+@media (max-width: 760px) {
+  .page-intro::after,
+  .section + .section::before { inset-inline: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-intro::after, .page-intro::before,
+  .section + .section::before, .section + .section::after { transition: none; }
 }
