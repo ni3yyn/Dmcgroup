@@ -12,7 +12,7 @@ export default function AboutPage() {
   return <>
     <PageIntro eyebrow={page.eyebrow} title={page.title} text={page.intro} />
     <section className="section"><div className="container about-detail-grid">
-      <div className="about-detail-mark"><img src={logoSrc} alt="DMC Group" /><div className="mark-line" /></div>
+      <div className="about-detail-mark"><img src={logoSrc} alt="DMC Group" loading="lazy" decoding="async" /><div className="mark-line" /></div>
       <div className="about-detail-copy"><Eyebrow>{page.sectionTitle}</Eyebrow><h2>{page.sectionText}</h2>
         <div className="principle-grid">
           {t.principles.map((item, i) => <div className="principle" key={item.title}>

@@ -26,7 +26,7 @@ export default function HomePage() {
           <p className="hero-note"><span className="note-line" />{t.home.trust}</p>
         </div>
         <div className="hero-visual" role="img" aria-label={lang === "ar" ? "رسم معماري لمبنى مجموعة DMC" : "Illustration architecturale DMC Group"}>
-          <img className="hero-artwork" src={heroArtworkSrc} alt="" draggable={false} />
+          <img className="hero-artwork" src={heroArtworkSrc} alt="" draggable={false} fetchPriority="high" decoding="async" />
           <div className="visual-caption"><span>01 / 04</span><span>{lang === "ar" ? "عناية · جودة · التزام" : "SOIN · QUALITÉ · ENGAGEMENT"}</span></div>
         </div>
       </div>
@@ -54,7 +54,7 @@ export default function HomePage() {
     </div></section>
 
     <section className="section section-about"><div className="container about-panel">
-      <div className="about-emblem"><img src={logoSrc} alt="DMC Group" /><i /></div>
+      <div className="about-emblem"><img src={logoSrc} alt="DMC Group" loading="lazy" decoding="async" /><i /></div>
       <div className="about-copy"><Eyebrow>{t.home.aboutEyebrow}</Eyebrow><h2>{t.home.aboutTitle}</h2><p>{t.home.aboutText}</p>
         <Link className="text-link" to={localizedPath(lang, "/about")}>{t.home.aboutLink}<span>↗</span></Link>
       </div>
