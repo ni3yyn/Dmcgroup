@@ -187,10 +187,10 @@ function HomePage() {
       <SectionHeading eyebrow={t.home.servicesEyebrow} title={t.home.servicesTitle} text={t.home.servicesText} />
       <div className="service-grid">
         {t.services.map((service) => <Link className="service-card" to="/services" key={service.id}>
-          <span className="card-number">{service.number}</span><span className="card-arrow">↗</span>
           <ServiceCardFrame />
           <span className="service-art-wrap"><ServiceIllustration kind={service.id as ServiceArtKind} /></span>
-          <h3>{service.title}</h3><p>{service.summary}</p><span className="card-link">{t.common.viewDetails}</span>
+          <h3>{service.title}</h3><p>{service.summary}</p>
+          <span className="card-link"><span>{t.common.viewDetails}</span><span className="card-link-arrow" aria-hidden="true">↗</span></span>
         </Link>)}
       </div>
       <div className="section-link-row"><Link className="text-link" to="/services">{t.common.allServices}<span>↗</span></Link></div>
