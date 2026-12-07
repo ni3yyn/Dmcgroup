@@ -1,5 +1,5 @@
 
-import { createContext, FormEvent, useContext, useEffect, useState } from "react";
+import { createContext, type FormEvent, type ReactNode, useContext, useEffect, useState } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { content, Language } from "./content";
 
@@ -107,7 +107,7 @@ function Header() {
   );
 }
 
-function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
+function Eyebrow({ children, light = false }: { children: ReactNode; light?: boolean }) {
   return <span className={"eyebrow" + (light ? " eyebrow-light" : "")}><i />{children}</span>;
 }
 
