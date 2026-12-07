@@ -699,3 +699,31 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
   .page-intro::after, .page-intro::before,
   .section + .section::before, .section + .section::after { transition: none; }
 }
+
+
+/* Desktop service cards: wider text measure and tighter vertical rhythm. */
+@media (min-width: 761px) {
+  .service-card {
+    min-height: 246px;
+    padding: 22px 15px 19px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .service-card h3 {
+    margin: 45px 0 9px;
+    font-size: 16px;
+    line-height: 1.45;
+    letter-spacing: -.015em;
+    text-wrap: pretty;
+  }
+  .service-card p {
+    min-height: 0;
+    max-width: none;
+    font-size: 11.5px;
+    line-height: 1.8;
+  }
+  .service-card .card-link { margin-top: auto; padding-top: 16px; }
+  .service-card .card-arrow { inset-inline-end: 15px; top: 19px; }
+}
+
