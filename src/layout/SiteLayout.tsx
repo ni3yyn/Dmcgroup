@@ -37,7 +37,7 @@ export default function SiteLayout() {
     window.scrollTo({ top: 0, behavior: "auto" });
     const pages = content[lang].pages;
     const path = location.pathname.replace(/^\/(?:ar|fr)(?=\/|$)/, "") || "/";
-    const serviceId = path.match(/^\/services\/([^/]+)/)?.[1] as keyof typeof content.ar.services[number] | undefined;
+    const serviceId = path.match(/^\/services\/([^/]+)/)?.[1];
     const service = content[lang].services.find((item) => item.id === serviceId);
     const title = path === "/about" ? pages.about.title
       : path === "/services" ? pages.services.title
