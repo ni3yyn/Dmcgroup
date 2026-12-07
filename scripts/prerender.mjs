@@ -1,0 +1,67 @@
+import { createServer } from "vite";
+import { renderToString } from "react-dom/server";
+import { StaticRouter } from "react-router-dom/server";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+
+const root = process.cwd();
+const basePath = "/Dmcgroup";
+const routes = [
+  "/ar", "/ar/about", "/ar/services", "/ar/services/cleaning", "/ar/services/construction",
+  "/ar/services/maintenance", "/ar/services/real-estate", "/ar/gallery", "/ar/sectors",
+  "/ar/projects", "/ar/contact",
+  "/fr", "/fr/about", "/fr/services", "/fr/services/cleaning", "/fr/services/construction",
+  "/fr/services/maintenance", "/fr/services/real-estate", "/fr/gallery", "/fr/sectors",
+  "/fr/projects", "/fr/contact"
+];
+
+const server = await createServer({ configFile: join(root, "vite.config.ts"), server: { middlewareMode: true }, appType: "custom" });
+try {
+  const [{ default: App }, { content }, { getPageSEO }] = await Promise.all([
+    server.ssrLoadModule("/src/App.tsx"),
+    server.ssrLoadModule("/src/content.ts"),
+    server.ssrLoadModule("/src/seo.ts")
+  ]);
+  const template = await readFile(join(root, "dist/index.html"), "utf8");
+  const esc = (value) => String(value).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+  const headMarkup = (seo) => {
+    const meta = (name, value, property = false) => `<meta ${property ? "property" : "name"}="${esc(name)}" content="${esc(value)}">`;
+    const links = seo.alternates.map((item) => `<link rel="alternate" hreflang="${esc(item.lang)}" href="${esc(item.url)}">`).join("");
+    const graph = JSON.stringify(seo.structuredData).replace(/</g, "\\u003c");
+    return [
+      `<title>${esc(seo.title)}</title>`, meta("description", seo.description),
+      meta("robots", "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"),
+      meta("googlebot", "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"),
+      meta("theme-color", "#101f35"), meta("og:type", "website", true), meta("og:site_name", "DMC Group", true),
+      meta("og:title", seo.title, true), meta("og:description", seo.description, true), meta("og:url", seo.url, true),
+      meta("og:image", seo.socialImage, true), meta("og:image:width", "1200", true), meta("og:image:height", "630", true),
+      meta("og:image:alt", "DMC Group — services aux bâtiments", true), meta("og:locale", seo.lang === "ar" ? "ar_DZ" : "fr_DZ", true),
+      meta("twitter:card", "summary_large_image"), meta("twitter:title", seo.title), meta("twitter:description", seo.description),
+      meta("twitter:image", seo.socialImage), `<link rel="canonical" href="${esc(seo.url)}">`, links,
+      `<script id="dmc-structured-data" type="application/ld+json">${graph}</script>`
+    ].join("");
+  };
+  for (const route of routes) {
+    const lang = route.startsWith("/fr") ? "fr" : "ar";
+    const pagePath = route.replace(/^\/(?:ar|fr)(?=\/|$)/, "") || "/";
+    const appHtml = renderToString(
+      <StaticRouter location={route}><App /></StaticRouter>
+    );
+    const seo = getPageSEO({ lang, path: pagePath, services: content[lang].services });
+    const head = template
+      .replace(/<html[^>]*>/i, `<html lang="${seo.lang}" dir="${seo.dir}">`)
+      .replace(/<title>[\s\S]*?<\/title>/i, "")
+      .replace(/<meta\s+(?:name|property)="(?:description|robots|googlebot|theme-color|og:[^"]+|twitter:[^"]+)"[^>]*>/gi, "")
+      .replace(/<link\s+rel="(?:canonical|alternate)"[^>]*>/gi, "")
+      .replace("</head>", headMarkup(seo) + "</head>")
+      .replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
+    const output = join(root, "dist", route.slice(1), "index.html");
+    await mkdir(dirname(output), { recursive: true });
+    await writeFile(output, head);
+    console.log(`Prerendered ${route}`);
+  }
+  const rootRedirect = template.replace('<div id="root"></div>', '<div id="root"></div><script>location.replace("/Dmcgroup/ar" + location.search + location.hash)</script>');
+  await writeFile(join(root, "dist/index.html"), rootRedirect);
+} finally {
+  await server.close();
+}

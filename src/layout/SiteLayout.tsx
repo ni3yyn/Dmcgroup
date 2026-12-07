@@ -36,7 +36,7 @@ export default function SiteLayout() {
   const location = useLocation();
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
-    const path = location.pathname.replace(/^\\/(?:ar|fr)(?=\\/|$)/, "") || "/";
+    const path = location.pathname.replace(/^\/(?:ar|fr)(?=\/|$)/, "") || "/";
     applyPageSEO({ lang, path, services: content[lang].services });
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";

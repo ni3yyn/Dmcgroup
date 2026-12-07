@@ -3,8 +3,8 @@ import type { Language } from "./content";
 type Service = { id: string; title: string; summary: string };
 type SEOInput = { lang: Language; path: string; services: readonly Service[] };
 
-const siteOrigin = (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\\/$/, "") || "https://ni3yyn.github.io";
-const basePath = import.meta.env.BASE_URL.replace(/\\/$/, "");
+const siteOrigin = (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, "") || "https://ni3yyn.github.io";
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 const siteUrl = `${siteOrigin}${basePath}`;
 const brand = "DMC Group";
 const socialImage = `${siteUrl}/assets/dmc-social-card.svg`;
@@ -38,27 +38,14 @@ const copy = {
   }
 } as const;
 
-function setMeta(name: string, value: string, attribute: "name" | "property" = "name") {
-  let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${name}"]`);
-  if (!element) { element = document.createElement("meta"); element.setAttribute(attribute, name); document.head.appendChild(element); }
-  element.content = value;
-}
+const routeNames: Record<string, { ar: string; fr: string }> = {
+  about: { ar: "من نحن", fr: "À propos" }, services: { ar: "الخدمات", fr: "Services" },
+  gallery: { ar: "معرض الصور", fr: "Galerie" }, sectors: { ar: "القطاعات", fr: "Secteurs" },
+  projects: { ar: "المشاريع", fr: "Projets" }, contact: { ar: "اتصل بنا", fr: "Contact" }
+};
 
-function setLink(rel: string, href: string, hreflang?: string) {
-  const selector = hreflang ? `link[rel="${rel}"][hreflang="${hreflang}"]` : `link[rel="${rel}"]`;
-  let element = document.head.querySelector<HTMLLinkElement>(selector);
-  if (!element) { element = document.createElement("link"); element.rel = rel; if (hreflang) element.hreflang = hreflang; document.head.appendChild(element); }
-  element.href = href;
-}
-
-function setStructuredData(data: object) {
-  let script = document.getElementById("dmc-structured-data") as HTMLScriptElement | null;
-  if (!script) { script = document.createElement("script"); script.id = "dmc-structured-data"; script.type = "application/ld+json"; document.head.appendChild(script); }
-  script.textContent = JSON.stringify(data);
-}
-
-export function applyPageSEO({ lang, path, services }: SEOInput) {
-  const normalizedPath = path.replace(/\\/$/, "") || "/";
+export function getPageSEO({ lang, path, services }: SEOInput) {
+  const normalizedPath = path.replace(/\/$/, "") || "/";
   const localized = (language: Language) => `${siteUrl}/${language}${normalizedPath === "/" ? "" : normalizedPath}`;
   const url = localized(lang);
   const entry = copy[lang][normalizedPath as keyof typeof copy[typeof lang]] || copy[lang]["/"];
@@ -66,53 +53,67 @@ export function applyPageSEO({ lang, path, services }: SEOInput) {
   const service = services.find((item) => item.id === serviceId);
   const title = service ? `${service.title} | DMC Group` : entry.title;
   const description = service ? service.summary.slice(0, 155) : entry.description;
-  document.title = title;
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-  setMeta("description", description);
-  setMeta("robots", "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1");
-  setMeta("googlebot", "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1");
-  setMeta("theme-color", "#101f35");
-  setMeta("og:type", "website", "property");
-  setMeta("og:site_name", brand, "property");
-  setMeta("og:title", title, "property");
-  setMeta("og:description", description, "property");
-  setMeta("og:url", url, "property");
-  setMeta("og:image", socialImage, "property");
-  setMeta("og:image:width", "1200", "property");
-  setMeta("og:image:height", "630", "property");
-  setMeta("og:image:alt", "DMC Group — services aux bâtiments", "property");
-  setMeta("og:locale", lang === "ar" ? "ar_DZ" : "fr_DZ", "property");
-  setMeta("twitter:card", "summary_large_image");
-  setMeta("twitter:title", title);
-  setMeta("twitter:description", description);
-  setMeta("twitter:image", socialImage);
-  setLink("canonical", url);
-  setLink("alternate", localized("ar"), "ar-DZ");
-  setLink("alternate", localized("fr"), "fr-DZ");
-  setLink("alternate", localized("ar"), "x-default");
-
   const organization = {
     "@type": "Organization", "@id": `${siteUrl}/#organization`, name: brand, url: siteUrl,
     logo: { "@type": "ImageObject", url: `${siteUrl}/assets/dmc-group-mark.png` },
     description: lang === "ar" ? "خدمات تنظيف المباني والبناء والتهيئة والصيانة التقنية والخدمات العقارية." : "Nettoyage de bâtiments, construction, aménagement, maintenance technique et services immobiliers."
   };
-  const graph: object[] = [organization, { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: siteUrl, name: brand, inLanguage: lang === "ar" ? "ar-DZ" : "fr-DZ", publisher: { "@id": `${siteUrl}/#organization` } }];
   const segments = normalizedPath.split("/").filter(Boolean);
   const crumbs = [{ name: lang === "ar" ? "الرئيسية" : "Accueil", url: localized(lang) }];
   if (segments[0] === "services") crumbs.push({ name: lang === "ar" ? "الخدمات" : "Services", url: localized(lang) + "/services" });
+  const graph: object[] = [organization, { "@type": "WebSite", "@id": `${siteUrl}/#website`, url: siteUrl, name: brand, inLanguage: lang === "ar" ? "ar-DZ" : "fr-DZ", publisher: { "@id": `${siteUrl}/#organization` } }];
   if (service) {
     graph.push({ "@type": "Service", name: service.title, description: service.summary, provider: { "@id": `${siteUrl}/#organization` }, url });
     crumbs.push({ name: service.title, url });
   } else if (segments.length) {
-    const names: Record<string, { ar: string; fr: string }> = {
-      about: { ar: "من نحن", fr: "À propos" }, services: { ar: "الخدمات", fr: "Services" },
-      gallery: { ar: "معرض الصور", fr: "Galerie" }, sectors: { ar: "القطاعات", fr: "Secteurs" },
-      projects: { ar: "المشاريع", fr: "Projets" }, contact: { ar: "اتصل بنا", fr: "Contact" }
-    };
-    const item = names[segments[0]];
+    const item = routeNames[segments[0]];
     if (item) crumbs.push({ name: item[lang], url });
   }
   if (segments.length) graph.push({ "@type": "BreadcrumbList", itemListElement: crumbs.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, name: crumb.name, item: crumb.url })) });
-  setStructuredData({ "@context": "https://schema.org", "@graph": graph });
+  return {
+    lang, dir: lang === "ar" ? "rtl" : "ltr", title, description, url, socialImage,
+    alternates: [{ lang: "ar-DZ", url: localized("ar") }, { lang: "fr-DZ", url: localized("fr") }, { lang: "x-default", url: localized("ar") }],
+    structuredData: { "@context": "https://schema.org", "@graph": graph }
+  };
+}
+
+function setMeta(name: string, value: string, attribute: "name" | "property" = "name") {
+  let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${name}"]`);
+  if (!element) { element = document.createElement("meta"); element.setAttribute(attribute, name); document.head.appendChild(element); }
+  element.content = value;
+}
+function setLink(rel: string, href: string, hreflang?: string) {
+  const selector = hreflang ? `link[rel="${rel}"][hreflang="${hreflang}"]` : `link[rel="${rel}"]`;
+  let element = document.head.querySelector<HTMLLinkElement>(selector);
+  if (!element) { element = document.createElement("link"); element.rel = rel; if (hreflang) element.hreflang = hreflang; document.head.appendChild(element); }
+  element.href = href;
+}
+export function applyPageSEO(input: SEOInput) {
+  const seo = getPageSEO(input);
+  document.title = seo.title;
+  document.documentElement.lang = seo.lang;
+  document.documentElement.dir = seo.dir;
+  setMeta("description", seo.description);
+  setMeta("robots", "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1");
+  setMeta("googlebot", "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1");
+  setMeta("theme-color", "#101f35");
+  setMeta("og:type", "website", "property");
+  setMeta("og:site_name", brand, "property");
+  setMeta("og:title", seo.title, "property");
+  setMeta("og:description", seo.description, "property");
+  setMeta("og:url", seo.url, "property");
+  setMeta("og:image", seo.socialImage, "property");
+  setMeta("og:image:width", "1200", "property");
+  setMeta("og:image:height", "630", "property");
+  setMeta("og:image:alt", "DMC Group — services aux bâtiments", "property");
+  setMeta("og:locale", seo.lang === "ar" ? "ar_DZ" : "fr_DZ", "property");
+  setMeta("twitter:card", "summary_large_image");
+  setMeta("twitter:title", seo.title);
+  setMeta("twitter:description", seo.description);
+  setMeta("twitter:image", seo.socialImage);
+  setLink("canonical", seo.url);
+  seo.alternates.forEach((item) => setLink("alternate", item.url, item.lang));
+  let script = document.getElementById("dmc-structured-data") as HTMLScriptElement | null;
+  if (!script) { script = document.createElement("script"); script.id = "dmc-structured-data"; script.type = "application/ld+json"; document.head.appendChild(script); }
+  script.textContent = JSON.stringify(seo.structuredData);
 }
