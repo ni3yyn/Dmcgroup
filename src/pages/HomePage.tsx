@@ -1,0 +1,65 @@
+import { Link } from "react-router-dom";
+import { content } from "../content";
+import { useSiteLanguage } from "../contexts/LanguageContext";
+import { logoSrc, heroArtworkSrc } from "../config/assets";
+import { BrandDivider, SectorGlyph } from "../components/brand/BrandGraphics";
+import { Eyebrow } from "../components/common/Eyebrow";
+import { SectionHeading } from "../components/common/SectionHeading";
+import { ClosingStrip } from "../components/sections/ClosingStrip";
+import ServiceCard from "../components/cards/ServiceCard";
+
+export default function HomePage() {
+  const { lang } = useSiteLanguage();
+  const t = content[lang];
+  return <>
+    <section className="hero">
+      <div className="hero-gridlines" aria-hidden="true" />
+      <div className="container hero-inner">
+        <div className="hero-copy">
+          <Eyebrow light>{t.home.eyebrow}</Eyebrow>
+          <h1>{t.home.titleA}<br /><em>{t.home.titleB}</em></h1>
+          <p className="hero-description">{t.home.description}</p>
+          <div className="hero-actions">
+            <Link className="button button-gold" to="/contact">{t.common.quote}<span>↗</span></Link>
+            <Link className="text-link text-link-light" to="/services">{t.common.discover}<span>↗</span></Link>
+          </div>
+          <p className="hero-note"><span className="note-line" />{t.home.trust}</p>
+        </div>
+        <div className="hero-visual" role="img" aria-label={lang === "ar" ? "رسم معماري لمبنى مجموعة DMC" : "Illustration architecturale DMC Group"}>
+          <img className="hero-artwork" src={heroArtworkSrc} alt="" draggable={false} />
+          <div className="visual-caption"><span>01 / 04</span><span>{lang === "ar" ? "عناية · جودة · التزام" : "SOIN · QUALITÉ · ENGAGEMENT"}</span></div>
+        </div>
+      </div>
+      <div className="hero-bottom-rule" />
+    </section>
+    <BrandDivider className="home-divider" />
+
+    <section className="section section-services"><div className="container">
+      <SectionHeading eyebrow={t.home.servicesEyebrow} title={t.home.servicesTitle} text={t.home.servicesText} />
+      <div className="service-grid">
+        {t.services.map((service) => (
+          <ServiceCard key={service.id} service={service} ctaLabel={t.common.viewDetails} />
+        ))}
+      </div>
+      <div className="section-link-row"><Link className="text-link" to="/services">{t.common.allServices}<span>↗</span></Link></div>
+    </div></section>
+
+    <section className="section section-sectors"><div className="container">
+      <SectionHeading eyebrow={t.home.sectorsEyebrow} title={t.home.sectorsTitle} text={t.home.sectorsText} />
+      <div className="sector-grid">
+        {t.sectors.map((sector, i) => <div className="sector-item" key={sector.title}>
+          <span className="sector-index">0{i + 1}</span><SectorGlyph index={i} /><div className="sector-copy"><h3>{sector.title}</h3><p>{sector.text}</p></div>
+        </div>)}
+      </div>
+    </div></section>
+
+    <section className="section section-about"><div className="container about-panel">
+      <div className="about-emblem"><img src={logoSrc} alt="DMC Group" /><i /></div>
+      <div className="about-copy"><Eyebrow>{t.home.aboutEyebrow}</Eyebrow><h2>{t.home.aboutTitle}</h2><p>{t.home.aboutText}</p>
+        <Link className="text-link" to="/about">{t.home.aboutLink}<span>↗</span></Link>
+      </div>
+    </div></section>
+
+    <ClosingStrip title={t.home.closingTitle} text={t.home.closingText} />
+  </>;
+}
