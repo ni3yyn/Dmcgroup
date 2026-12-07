@@ -54,6 +54,7 @@ try {
       .replace(/<meta\s+(?:name|property)="(?:description|robots|googlebot|theme-color|og:[^"]+|twitter:[^"]+)"[^>]*>/gi, "")
       .replace(/<link\s+rel="(?:canonical|alternate)"[^>]*>/gi, "")
       .replace(/<link\s+rel="preload" as="image" href="[^"]+"[^>]*>/gi, pagePath === "/" ? "      .replace(/<link\s+rel="(?:canonical|alternate)"[^>]*>/gi, "")
+      .replace(/<link rel="preload" as="image"[^>]*>/gi, pagePath === "/" ? "$&" : "")
       .replace("</head>", headMarkup(seo) + "</head>")" : "")
       .replace("</head>", headMarkup(seo) + "</head>")
       .replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
@@ -63,7 +64,7 @@ try {
     console.log(`Prerendered ${route}`);
   }
   const redirectTarget = `${basePath}/ar`;
-  const rootHtml = template.replace(/<link\s+rel="preload" as="image" href="[^"]+"[^>]*>/gi, "").replace('<div id="root"></div>', `<div id="root"></div><script>location.replace("${redirectTarget}" + location.search + location.hash)</script>`);
+  const rootHtml = template.replace(/<link rel="preload" as="image"[^>]*>/gi, "").replace('<div id="root"></div>', `<div id="root"></div><script>location.replace("${redirectTarget}" + location.search + location.hash)</script>`);
   await writeFile(join(root, "dist/index.html"), rootHtml);
 } finally {
   await server.close();
