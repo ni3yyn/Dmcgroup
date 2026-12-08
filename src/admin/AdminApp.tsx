@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
 import { auth, db, isFirebaseConfigured } from "../lib/firebase";
 import AdminShell from "./components/AdminShell";
 import LoginPage from "./pages/LoginPage";
@@ -11,12 +10,11 @@ import ProjectsPage from "./pages/ProjectsPage";
 import MediaPage from "./pages/MediaPage";
 import "./admin.css";
 
-type SessionState = "loading" | "signed-out" | "admin" | "denied" | "unconfigured" | "error";
+type SessionState = "loading" | "signed-out" | "admin" | "unconfigured" | "error";
 
 export default function AdminApp() {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<SessionState>("loading");
-  const [checkingAdmin, setCheckingAdmin] = useState(false);
 
   useEffect(() => {
     document.title = "DMC Group | Admin";
@@ -35,18 +33,9 @@ export default function AdminApp() {
     const firebaseAuth = auth;
     const firestore = db;
     if (!firebaseAuth || !firestore) { setSession("unconfigured"); return; }
-    return onAuthStateChanged(firebaseAuth, async (nextUser) => {
+    return onAuthStateChanged(firebaseAuth, (nextUser) => {
       setUser(nextUser);
-      if (!nextUser) { setSession("signed-out"); return; }
-      setCheckingAdmin(true);
-      try {
-        const profile = await getDoc(doc(firestore, "adminUsers", nextUser.uid));
-        setSession(profile.exists() && profile.data().active === true ? "admin" : "denied");
-      } catch {
-        setSession("error");
-      } finally {
-        setCheckingAdmin(false);
-      }
+      setSession(nextUser ? "admin" : "signed-out");
     }, () => setSession("error"));
   }, []);
 
@@ -67,14 +56,11 @@ export default function AdminApp() {
   if (!isFirebaseConfigured || session === "unconfigured") {
     return <main className="admin-system-state" dir="rtl"><h1>إعداد لوحة الإدارة غير مكتمل</h1><p>أضف إعدادات تطبيق Firebase للويب، ثم فعّل Email/Password Authentication وأنشئ قاعدة Cloud Firestore في مشروع DMC. تحتاج لوحة الإدارة إلى هاتين الخدمتين فقط.</p></main>;
   }
-  if (session === "loading" || checkingAdmin) {
-    return <main className="admin-system-state" dir="rtl"><span className="admin-loader"/><p>جارٍ التحقق من صلاحية الوصول...</p></main>;
+  if (session === "loading") {
+    return <main className="admin-system-state" dir="rtl"><span className="admin-loader"/><p>جارٍ التحقق من تسجيل الدخول...</p></main>;
   }
   if (session === "error") {
     return <main className="admin-system-state" dir="rtl"><h1>تعذر التحقق من الحساب</h1><p>تحقق من اتصال Firestore وقواعد الأمان، ثم أعد تحميل الصفحة.</p></main>;
-  }
-  if (session === "denied") {
-    return <main className="admin-system-state" dir="rtl"><h1>هذا الحساب غير معتمد للإدارة</h1><p>تسجيل الدخول وحده لا يمنح صلاحية الوصول. يجب اعتماد الحساب من مسؤول النظام.</p><button className="admin-primary-button" onClick={logout}>تسجيل الخروج</button></main>;
   }
   if (session === "signed-out" || !user) return <LoginPage onLogin={login} onResetPassword={resetPassword}/>;
 

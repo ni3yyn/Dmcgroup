@@ -87,7 +87,7 @@ The default canonical origin is `https://<project-id>.web.app`, derived from the
 
 ## Private administration
 
-The admin lives at `/admin` and contains only four modules: Overview, Enquiries, Projects and Media Library. There is no public registration route.
+The admin lives at `/admin` and contains only four modules: Overview, Enquiries, Projects and Media Library. There is no public registration route. Any account that successfully signs in through Firebase Authentication receives full administrator access; create accounts only for people you trust with all dashboard data and actions.
 
 ### Free-tier services
 
@@ -107,11 +107,7 @@ The admin lives at `/admin` and contains only four modules: Overview, Enquiries,
    - `VITE_FIREBASE_APP_ID`
 4. The CI workflow deploys `firestore.rules` before deploying Hosting. The existing `FIREBASE_SERVICE_ACCOUNT` secret must have permission to deploy Firestore Security Rules as well as Hosting. For CI rules deployment, grant it the Firebase Rules Admin role and the required Service Usage permissions; the workflow waits for the Firebase web project ID variable before attempting this step.
 5. The public quote form writes only validated enquiry fields to Firestore. Public visitors can submit an enquiry but cannot read or modify enquiries; only approved administrators can access them.
-6. Create the first administrator in Authentication (email/password), copy that user's UID, then create a Firestore document at `adminUsers/{UID}` with:
-   ```json
-   { "active": true, "role": "admin" }
-   ```
-   This bootstrap document must be created manually by the project owner. The application cannot create or promote admin accounts.
+6. Create user accounts in Firebase Authentication (email/password) for the people who should access the dashboard. Any successfully authenticated account is automatically treated as an administrator. No `adminUsers` collection or per-user role document is needed.
 
 ### Cloudinary setup
 
@@ -126,4 +122,4 @@ Unsigned preset uploads do not need a backend/API secret and work with the free 
 
 ### First login
 
-After adding the four required Firebase variables (and the optional Cloudinary variables when image uploads are needed), push or rerun the workflow so both site builds receive the configuration. Open `/admin`, sign in with the manually created Firebase Authentication account, and confirm that its matching `adminUsers/{UID}` document has `active: true`. Add `dmcgroupp.web.app` and any connected custom domain to Firebase Authentication's authorized domains.
+After adding the four required Firebase variables (and the optional Cloudinary variables when image uploads are needed), push or rerun the workflow so both site builds receive the configuration. Open `/admin` and sign in with any account created in Firebase Authentication. Every signed-in account receives full administrator access. Add `dmcgroupp.web.app` and any connected custom domain to Firebase Authentication's authorized domains.

@@ -6,10 +6,9 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Every authenticated Firebase user has full dashboard access.
     function isAdmin() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
-        && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.active == true;
+      return signedIn();
     }
 
     function validPublicEnquiry() {
@@ -36,13 +35,6 @@ service cloud.firestore {
         && data.source == 'website'
         && data.createdAt == request.time
         && data.updatedAt == request.time;
-    }
-
-    match /adminUsers/{userId} {
-      // An authenticated user can read only their own active-state document.
-      // Documents are provisioned manually by the project owner in the console.
-      allow get: if signedIn() && request.auth.uid == userId;
-      allow list, create, update, delete: if false;
     }
 
     match /enquiries/{enquiryId} {
