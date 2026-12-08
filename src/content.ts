@@ -75,7 +75,7 @@ export const content = {
     },
     home: {
       eyebrow: "DMC GROUP · Services aux bâtiments et à l'immobilier",
-      titleA: "Des services concrets pour vos bâtiments,", titleB: "selon les travaux à réaliser.",
+      titleA: "Vos bâtiments,", titleB: "notre priorité.",
       description: "Nettoyage, travaux de construction et d'aménagement, maintenance technique et services immobiliers : le périmètre est défini selon le site et la demande.",
       trust: "Les travaux sont définis avec le client avant l'intervention, selon le site et le périmètre convenu.",
       servicesEyebrow: "Nos domaines", servicesTitle: "Des interventions pour les bâtiments et leurs équipements",
