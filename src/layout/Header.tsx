@@ -40,7 +40,7 @@ export default function Header() {
   function closeMenu() { setMenuOpen(false); }
   return <header ref={headerRef} className="site-header">
     <div className="header-inner">
-      <Link className="brand" to={localizedPath(lang)} onClick={closeMenu} aria-label="DMC Group"><img className="brand-logo" src={headerLogoSrc} alt="DMC Group" width="176" height="46" fetchPriority="high" /></Link>
+      <Link className="brand" to={localizedPath(lang)} onClick={closeMenu} aria-label="DMC Group"><img className="brand-logo" src={headerLogoSrc} alt="DMC Group" width="166" height="66" fetchPriority="high" /></Link>
       <button ref={menuToggleRef} className="menu-toggle" type="button" aria-label={lang === "ar" ? "القائمة" : "Menu"} aria-expanded={menuOpen} aria-controls="site-navigation" onClick={() => setMenuOpen((open) => !open)}><span /><span /></button>
       <nav id="site-navigation" className={"main-nav" + (menuOpen ? " is-open" : "")} aria-label={t.nav.home}>
         <div className="main-nav-inner">{navItems.map((item) => <Link key={item.path} to={localizedPath(lang, item.path)} onClick={closeMenu} aria-current={currentPath === item.path || (item.path === "/services" && currentPath.startsWith("/services/")) ? "page" : undefined}>{item.label}</Link>)}<Link className="mobile-contact-link" to={localizedPath(lang, "/contact")} onClick={closeMenu} aria-current={currentPath === "/contact" ? "page" : undefined}>{t.nav.contact}</Link></div>
