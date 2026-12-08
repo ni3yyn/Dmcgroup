@@ -210,7 +210,36 @@
 .page-main .public-project-copy { position: relative; }
 
 
-/* Mobile page intro rhythm; background artwork remains independent and full bleed. */
+.page-main .public-media-card {
+  border: 0;
+  border-bottom: 2px solid #d9c49d;
+  background: #f1efe9;
+}
+.page-main .public-media-card figcaption {
+  padding: 12px 15px;
+  background: #fff;
+}
+.page-main .public-article-hero:not(.public-article-hero--immersive) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(110deg, #f7f6f2 0%, #efede7 100%);
+}
+.page-main .public-article-hero-inner {
+  position: relative;
+  z-index: 1;
+}
+.page-main .public-article-hero:not(.public-article-hero--immersive) h1 {
+  font-size: clamp(31px, 4.2vw, 51px);
+  line-height: 1.32;
+}
+.page-main .public-article-body {
+  padding-top: clamp(30px, 4vw, 48px);
+  padding-bottom: clamp(48px, 6vw, 72px);
+}
+.page-main .public-article-paragraph { font-size: 16px; line-height: 2.05; }
+
+/* Mobile page intro rhythm; card-edge atmosphere stays clipped to card bounds. */
 @media (max-width: 760px) {
   .page-intro-inner {
     min-height: 174px;
