@@ -66,17 +66,26 @@ const requiredAssets = [
   "public/icon-192.png",
   "public/icon-512.png",
   "public/assets/dmc-social-card.png",
-  "public/assets/dmc-group-mark.png"
+  "src/assets/dmc-separator-mark.svg"
 ];
 for (const asset of requiredAssets) {
   if (!existsSync(join(root, asset))) throw new Error("Missing SEO asset: " + asset);
 }
 
+const separatorMarkSvg = readFileSync(join(root, "src/assets/dmc-separator-mark.svg"), "utf8");
 const faviconSvg = readFileSync(join(root, "public/favicon.svg"), "utf8");
-if (faviconSvg.includes("<rect") || faviconSvg.includes("<text") ||
-    !faviconSvg.includes('fill="#b68e61"') || !faviconSvg.includes('fill="#1b3047"') ||
-    !faviconSvg.includes("M0 52.25L23 35V85H0Z")) {
-  throw new Error("The SVG favicon must use the selected transparent four-column DMC mark only, without a background or lettering.");
+const requiredMarkFragments = [
+  'fill="#1b3047"',
+  'fill="#b68e61"',
+  "M0 52.25L23 35V85H0Z",
+  "M29 18L53 0V85H29Z",
+  "M59 17L79 32V85H59Z",
+  "M85 49L100 60.25V85H85Z"
+];
+if (requiredMarkFragments.some((fragment) => !separatorMarkSvg.includes(fragment)) ||
+    requiredMarkFragments.some((fragment) => !faviconSvg.includes(fragment)) ||
+    faviconSvg.includes("<rect") || faviconSvg.includes("<text")) {
+  throw new Error("The separator mark and SVG favicon must use the same transparent four-column DMC artwork, without a background or lettering.");
 }
 function verifyTransparentPng(path, expectedSize) {
   const png = readFileSync(join(root, path));
@@ -90,7 +99,6 @@ function verifyTransparentPng(path, expectedSize) {
 }
 verifyTransparentPng("public/favicon-48.png", 48);
 verifyTransparentPng("public/apple-touch-icon.png", 180);
-verifyTransparentPng("public/assets/dmc-group-mark.png", 512);
 
 const schemaScriptStart = '<script id="dmc-structured-data" type="application/ld+json">';
 for (const route of routes) {
