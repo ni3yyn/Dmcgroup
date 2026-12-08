@@ -99,9 +99,9 @@ The admin lives at `/admin` and contains only four modules: Overview, Enquiries,
 ### Firebase setup
 
 1. In the existing DMC Firebase project, create a Firestore database and enable Email/Password in Authentication.
-2. Make sure the project has one registered Firebase Web App. The deployment workflow retrieves its public client configuration automatically using the service-account JSON; no separate Firebase GitHub variables are required.
-3. Keep the complete `FIREBASE_SERVICE_ACCOUNT` JSON only in GitHub **Settings → Secrets and variables → Actions → Secrets**. It must be allowed to read the Firebase Web App configuration and deploy Firestore Security Rules and Hosting. The workflow reads the project ID from this file, fetches the Web App config with `firebase apps:sdkconfig`, and supplies only the public client values to the website build.
-4. The workflow deploys `firestore.rules` before deploying Hosting. No Firebase Storage, App Check, CAPTCHA, or other Firebase service is required.
+2. Register or select one Firebase Web App and copy its public configuration.
+3. Keep the complete `FIREBASE_SERVICE_ACCOUNT` JSON in GitHub **Settings → Secrets and variables → Actions → Secrets** for deployment. The four public Web App values are stored separately as GitHub **Actions → Variables**: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, and `VITE_FIREBASE_APP_ID`. The project ID must match the service-account project.
+4. The workflow deploys `firestore.rules` and then Hosting. Its service account needs Firebase Rules Admin and Service Usage Viewer permissions. No Firebase Storage, App Check, CAPTCHA, or other Firebase service is required.
 5. The public quote form writes only validated enquiry fields to Firestore. Public visitors can submit enquiries but cannot read or modify them; signed-in users can access the admin data.
 6. Create the accounts that should access the dashboard in Firebase Authentication (email/password). Any successfully authenticated account is automatically an administrator. No `adminUsers` collection or per-user role document is needed.
 
@@ -118,4 +118,4 @@ Unsigned preset uploads do not need a backend/API secret and work with the free 
 
 ### First login
 
-After adding the single `FIREBASE_SERVICE_ACCOUNT` secret and registering one Firebase Web App, push or rerun the workflow. The build retrieves the Web App config automatically. Add Cloudinary variables only when image uploads are needed. Open `/admin` and sign in with any account created in Firebase Authentication. Every signed-in account receives full administrator access. Add `dmcgroupp.web.app` and any connected custom domain to Firebase Authentication's authorized domains.
+After adding the `FIREBASE_SERVICE_ACCOUNT` secret and the four Firebase Web App variables, push or rerun the workflow. Add Cloudinary variables only when image uploads are needed. Open `/admin` and sign in with any account created in Firebase Authentication. Every signed-in account receives full administrator access. Add `dmcgroupp.web.app` and any connected custom domain to Firebase Authentication's authorized domains.
