@@ -25,12 +25,11 @@
 .page-intro-inner {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(230px, .65fr);
+  display: flex;
   align-items: center;
-  gap: clamp(28px, 5vw, 76px);
   min-height: 252px;
   padding-block: 30px 24px;
+  padding-inline-end: clamp(300px, 36vw, 500px);
 }
 .page-intro-copy {
   min-width: 0;
@@ -54,15 +53,15 @@
   line-height: 1.95;
 }
 .page-intro-art {
-  position: relative;
-  justify-self: end;
-  width: min(100%, 370px);
-  height: 190px;
+  position: absolute;
+  z-index: 0;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: clamp(300px, 34vw, 520px);
   overflow: hidden;
   isolation: isolate;
   border-inline-start: 3px solid var(--gold);
   background: linear-gradient(135deg, #172b44 0%, #0d1c30 100%);
-  box-shadow: 0 16px 36px rgba(16,31,53,.12);
 }
 .page-intro-art::before {
   content: "";
@@ -74,14 +73,6 @@
   height: 132px;
   border: 1px solid rgba(223,200,158,.52);
   transform: translate(-50%, -50%) rotate(45deg);
-  pointer-events: none;
-}
-.page-intro-art::after {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 10px;
-  border: 1px solid rgba(223,200,158,.2);
   pointer-events: none;
 }
 .brand-pattern {
@@ -427,10 +418,9 @@
 /* Mobile: keep the pattern visible without stealing width from Arabic headings. */
 @media (max-width: 760px) {
   .page-intro-inner {
-    grid-template-columns: minmax(0, 1fr) 104px;
-    gap: 13px;
     min-height: 174px;
     padding-block: 24px 18px;
+    padding-inline-end: 118px;
   }
   .page-intro h1 {
     font-size: clamp(30px, 7.8vw, 43px);
@@ -442,8 +432,7 @@
     line-height: 1.8;
   }
   .page-intro-art {
-    width: 104px;
-    height: 116px;
+    width: 108px;
   }
   .page-intro-art::before {
     width: 72px;
@@ -503,8 +492,8 @@
   .page-main .public-updates-section { min-height: 0; }
 }
 @media (max-width: 420px) {
-  .page-intro-inner { grid-template-columns: minmax(0,1fr) 76px; gap: 9px; }
-  .page-intro-art { width: 76px; height: 94px; }
+  .page-intro-inner { padding-inline-end: 88px; }
+  .page-intro-art { width: 80px; }
   .page-intro-art::before { width: 54px; height: 54px; }
 }
 @media (prefers-reduced-motion: reduce) {

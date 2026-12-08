@@ -8,9 +8,9 @@ export function PageIntro({ title, text }: { eyebrow?: string; title: string; te
           <h1>{title}</h1>
           <p>{text}</p>
         </div>
-        <div className="page-intro-art" aria-hidden="true">
-          <BrandPattern />
-        </div>
+      </div>
+      <div className="page-intro-art" aria-hidden="true">
+        <BrandPattern />
       </div>
       <BrandDivider className="intro-divider" />
     </section>
