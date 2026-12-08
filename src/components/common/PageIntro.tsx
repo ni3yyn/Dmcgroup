@@ -2,9 +2,8 @@ import { Link, useLocation } from "react-router-dom";
 import { BrandDivider } from "../brand/BrandGraphics";
 import { localizedPath, useSiteLanguage } from "../../contexts/LanguageContext";
 import { content } from "../../content";
-import { Eyebrow } from "./Eyebrow";
 
-export function PageIntro({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
+export function PageIntro({ title, text }: { eyebrow?: string; title: string; text: string }) {
   const { lang } = useSiteLanguage();
   const location = useLocation();
   const t = content[lang];
@@ -20,7 +19,7 @@ export function PageIntro({ eyebrow, title, text }: { eyebrow: string; title: st
           <li aria-current="page">{pageLabel || title}</li>
         </ol>
       </nav>
-      <Eyebrow>{eyebrow}</Eyebrow><h1>{title}</h1><p>{text}</p>
+      <h1>{title}</h1><p>{text}</p>
     </div>
     <BrandDivider className="intro-divider" />
   </section>;

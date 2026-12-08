@@ -4,7 +4,6 @@ import { content } from "../content";
 import { localizedPath, useSiteLanguage } from "../contexts/LanguageContext";
 import { logoSrc, heroArtworkSrc } from "../config/assets";
 import { SectorGlyph } from "../components/brand/BrandGraphics";
-import { Eyebrow } from "../components/common/Eyebrow";
 import { SectionHeading } from "../components/common/SectionHeading";
 import { ClosingStrip } from "../components/sections/ClosingStrip";
 import ServiceCard from "../components/cards/ServiceCard";
@@ -25,7 +24,6 @@ export default function HomePage() {
       <div className="hero-gridlines" aria-hidden="true" />
       <div className="container hero-inner">
         <div className="hero-copy">
-          <Eyebrow light>{t.home.eyebrow}</Eyebrow>
           <h1><span className={lang === "ar" ? "hero-title-line hero-title-line-ar" : "hero-title-line"}>{t.home.titleA}</span><br /><em>{t.home.titleB}</em></h1>
           <p className="hero-description">{t.home.description}</p>
           <div className="hero-actions">
@@ -65,7 +63,7 @@ export default function HomePage() {
 
     <section className="section section-about"><div className="container about-panel">
       <div className="about-emblem"><img src={logoSrc} alt="DMC Group" loading="lazy" decoding="async" /><i /></div>
-      <div className="about-copy"><Eyebrow>{t.home.aboutEyebrow}</Eyebrow><h2>{t.home.aboutTitle}</h2><p>{t.home.aboutText}</p>
+      <div className="about-copy"><h2>{t.home.aboutTitle}</h2><p>{t.home.aboutText}</p>
         <Link className="text-link" to={localizedPath(lang, "/about")}>{t.home.aboutLink}<span>↗</span></Link>
       </div>
     </div></section>

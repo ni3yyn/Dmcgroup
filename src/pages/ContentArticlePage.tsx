@@ -62,12 +62,14 @@ export default function ContentArticlePage() {
           <Link to={localizedPath(lang)}>{labels.nav.home}</Link><span>/</span>
           <Link to={localizedPath(lang, "/updates")}>{labels.nav.updates}</Link><span>/</span><span aria-current="page">{typeLabel}</span>
         </nav>
-        <div className="public-article-kicker"><span>{typeLabel}</span>{item.category && <span>{item.category}</span>}
-          {item.showPublishedDate && item.publishedAt && <time dateTime={item.publishedAt}>{formatDate(item.publishedAt, lang)}</time>}
-        </div>
         <h1>{title}</h1>
         {subtitle && <p className="public-article-subtitle">{subtitle}</p>}
         {summary && <p className="public-article-summary">{summary}</p>}
+        {(item.category || (item.showPublishedDate && item.publishedAt)) && <p className="public-article-meta">
+          {item.category && <span>{item.category}</span>}
+          {item.category && item.showPublishedDate && item.publishedAt && <span aria-hidden="true">·</span>}
+          {item.showPublishedDate && item.publishedAt && <time dateTime={item.publishedAt}>{formatDate(item.publishedAt, lang)}</time>}
+        </p>}
         {item.showAuthor && author && <p className="public-article-author">{lang === "ar" ? "بقلم " : "Par "}<strong>{author}</strong></p>}
         {item.contentType === "job" && item.expiresAt && <p className="public-article-author">{lang === "ar" ? "آخر أجل للتقديم: " : "Date limite : "}<strong>{formatDate(item.expiresAt, lang)}</strong></p>}
       </div>

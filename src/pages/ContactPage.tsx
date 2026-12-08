@@ -2,7 +2,6 @@ import { useState, type FormEvent } from "react";
 import { content } from "../content";
 import { useSiteLanguage } from "../contexts/LanguageContext";
 import { contactInfo } from "../config/contactInfo";
-import { Eyebrow } from "../components/common/Eyebrow";
 import { PageIntro } from "../components/common/PageIntro";
 import { BrandedSelect } from "../components/common/BrandedSelect";
 import { submitEnquiry } from "../lib/enquiries";
@@ -55,7 +54,7 @@ export default function ContactPage() {
   return <>
     <PageIntro eyebrow={page.eyebrow} title={page.title} text={page.intro} />
     <section className="section contact-section"><div className="container contact-grid">
-      <div className="contact-aside"><Eyebrow>DMC GROUP</Eyebrow><h2>{t.common.contactTitle}</h2><p>{t.common.contactText}</p>
+      <div className="contact-aside"><h2>{t.common.contactTitle}</h2><p>{t.common.contactText}</p>
         <div className="contact-details">
           {contactInfo.phone && <a href={"tel:" + contactInfo.phone}><span>{lang === "ar" ? "الهاتف" : "Téléphone"}</span><strong>{contactInfo.phone}</strong></a>}
           {contactInfo.whatsapp && <a href={"https://wa.me/" + contactInfo.whatsapp.replace(/\D/g, "")} target="_blank" rel="noopener noreferrer"><span>WhatsApp</span><strong>{contactInfo.whatsapp}</strong></a>}
