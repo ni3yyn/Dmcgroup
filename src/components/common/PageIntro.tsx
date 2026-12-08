@@ -9,7 +9,7 @@ export function PageIntro({ eyebrow, title, text }: { eyebrow: string; title: st
   const location = useLocation();
   const t = content[lang];
   const currentPath = location.pathname.split("/").filter(Boolean).slice(1).join("/");
-  const pageKey = currentPath as "about" | "services" | "sectors" | "projects" | "contact";
+  const pageKey = currentPath as "about" | "services" | "sectors" | "projects" | "updates" | "contact";
   const pageLabel = t.nav[pageKey];
   return <section className="page-intro">
     <div className="container">

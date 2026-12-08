@@ -56,7 +56,7 @@ export type MediaItem = {
 export type AdminActivity = {
   id: string;
   action: string;
-  entityType: "enquiry" | "project" | "media";
+  entityType: "enquiry" | "project" | "content" | "media";
   entityId: string;
   summary: string;
   actor: string;

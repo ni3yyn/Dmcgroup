@@ -9,6 +9,8 @@ import ServiceDetailPage from "../pages/ServiceDetailPage";
 import GalleryPage from "../pages/GalleryPage";
 import SectorsPage from "../pages/SectorsPage";
 import ProjectsPage from "../pages/ProjectsPage";
+import UpdatesPage from "../pages/UpdatesPage";
+import ContentArticlePage from "../pages/ContentArticlePage";
 import ContactPage from "../pages/ContactPage";
 import Header from "./Header";
 import Footer from "./Footer";
@@ -26,6 +28,8 @@ function LocalizedRoutes() {
     <Route path="gallery" element={<GalleryPage />} />
     <Route path="sectors" element={<SectorsPage />} />
     <Route path="projects" element={<ProjectsPage />} />
+    <Route path="updates" element={<UpdatesPage />} />
+    <Route path="updates/:slug" element={<ContentArticlePage />} />
     <Route path="contact" element={<ContactPage />} />
     <Route path="*" element={<Navigate to={`/${lang}`} replace />} />
   </Routes>;

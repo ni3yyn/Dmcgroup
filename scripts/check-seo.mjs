@@ -33,9 +33,9 @@ const robots = readFileSync(join(root, "dist/robots.txt"), "utf8");
 const routes = [
   "/ar","/ar/about","/ar/services","/ar/services/cleaning","/ar/services/construction",
   "/ar/services/maintenance","/ar/services/real-estate","/ar/gallery","/ar/sectors",
-  "/ar/projects","/ar/contact","/fr","/fr/about","/fr/services","/fr/services/cleaning",
+  "/ar/projects","/ar/updates","/ar/contact","/fr","/fr/about","/fr/services","/fr/services/cleaning",
   "/fr/services/construction","/fr/services/maintenance","/fr/services/real-estate",
-  "/fr/gallery","/fr/sectors","/fr/projects","/fr/contact"
+  "/fr/gallery","/fr/sectors","/fr/projects","/fr/updates","/fr/contact"
 ];
 
 const missing = routes.filter((route) => !sitemap.includes(siteUrl + route + "</loc>"));

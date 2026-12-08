@@ -9,6 +9,7 @@ import { AdminFeedback, AdminLoadingState, AdminPageHeading, AdminSectionHeading
 export default function OverviewPage() {
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [contentItems, setContentItems] = useState<Array<{ id: string; status: string }>>([]);
   const [media, setMedia] = useState<MediaItem[]>([]);
   const [activity, setActivity] = useState<AdminActivity[]>([]);
   const [ready, setReady] = useState(false);
@@ -16,7 +17,7 @@ export default function OverviewPage() {
 
   useEffect(() => {
     if (!db) { setLoadError("إعداد قاعدة البيانات غير متاح حالياً."); setReady(true); return; }
-    let pending = 4;
+    let pending = 5;
     const markReady = () => { pending -= 1; if (pending <= 0) setReady(true); };
     const fail = () => { setLoadError("تعذر تحميل بعض بيانات اللوحة. تحقق من صلاحيات Firestore."); markReady(); };
     const unsubs = [
@@ -24,6 +25,8 @@ export default function OverviewPage() {
         (snapshot) => { setEnquiries(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as Enquiry)); markReady(); }, fail),
       onSnapshot(collection(db, "projects"),
         (snapshot) => { setProjects(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as Project)); markReady(); }, fail),
+      onSnapshot(collection(db, "content"),
+        (snapshot) => { setContentItems(snapshot.docs.map((item) => ({ id: item.id, status: String(item.data().status || "draft") }))); markReady(); }, fail),
       onSnapshot(collection(db, "media"),
         (snapshot) => { setMedia(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as MediaItem)); markReady(); }, fail),
       onSnapshot(query(collection(db, "adminActivity"), orderBy("createdAt", "desc"), limit(7)),
@@ -35,13 +38,14 @@ export default function OverviewPage() {
   const newEnquiries = enquiries.filter((item) => item.status === "new").length;
   const activeEnquiries = enquiries.filter((item) => item.status === "in_progress" || item.status === "quoted").length;
   const publishedProjects = projects.filter((item) => item.status === "published").length;
+  const publishedContent = publishedProjects + contentItems.filter((item) => item.status === "published").length;
   const publishedMedia = media.filter((item) => item.status === "published").length;
 
   const stats = [
     { label: "الاستفسارات المسجلة", value: enquiries.length, note: "أحدث 120 طلباً مستلماً", icon: "01", tone: "navy", to: "/admin/enquiries" },
     { label: "طلبات جديدة", value: newEnquiries, note: "تحتاج إلى مراجعة", icon: "02", tone: "gold", to: "/admin/enquiries" },
     { label: "طلبات قيد المتابعة", value: activeEnquiries, note: "قيد المعالجة أو التسعير", icon: "03", tone: "navy", to: "/admin/enquiries" },
-    { label: "مشاريع منشورة", value: publishedProjects, note: publishedMedia + " صورة منشورة في المكتبة", icon: "04", tone: "gold", to: "/admin/projects" },
+    { label: "محتوى منشور", value: publishedContent, note: "مشاريع وأخبار ومقالات وإعلانات", icon: "04", tone: "gold", to: "/admin/projects" },
   ];
 
   return <div className="admin-page">
@@ -70,13 +74,13 @@ export default function OverviewPage() {
       <section className="admin-panel admin-quick-actions">
         <AdminSectionHeading title="إجراءات سريعة"/>
         <Link to="/admin/enquiries" className="admin-action-link"><span className="admin-action-number">01</span><span><strong>مراجعة الاستفسارات</strong><small>{newEnquiries} طلب جديد بانتظار المراجعة</small></span><b>↗</b></Link>
-        <Link to="/admin/projects" className="admin-action-link"><span className="admin-action-number">02</span><span><strong>إدارة المشاريع</strong><small>إضافة مشروع أو تعديل حالة النشر</small></span><b>↗</b></Link>
+        <Link to="/admin/projects" className="admin-action-link"><span className="admin-action-number">02</span><span><strong>إدارة المحتوى والنشر</strong><small>إضافة خبر أو مشروع أو مقال جديد</small></span><b>↗</b></Link>
         <Link to="/admin/media" className="admin-action-link"><span className="admin-action-number">03</span><span><strong>رفع صور جديدة</strong><small>تنظيم الصور والنصوص البديلة</small></span><b>↗</b></Link>
       </section>
     </div>
     <section className="admin-panel admin-activity-panel">
       <AdminSectionHeading title="آخر التغييرات" description="آخر التعديلات التي تمت داخل اللوحة" action={<span className="admin-muted-label">سجل النشاط</span>}/>
-      {activity.length === 0 ? <p className="admin-no-activity">سيظهر هنا سجل التغييرات عند إضافة أو تحديث الطلبات والمشاريع والوسائط.</p> :
+      {activity.length === 0 ? <p className="admin-no-activity">سيظهر هنا سجل التغييرات عند إضافة أو تحديث الطلبات والمحتوى والوسائط.</p> :
         <div className="admin-activity-list">{activity.map((item) => <div className="admin-activity-row" key={item.id}>
           <i/><span><strong>{item.summary}</strong><small>{item.actor}</small></span><time>{formatAdminDate(item.createdAt, true)}</time>
         </div>)}</div>}

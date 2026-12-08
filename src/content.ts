@@ -3,7 +3,7 @@ export type Language = "ar" | "fr";
 
 export const content = {
   ar: {
-    nav: { home: "الرئيسية", about: "من نحن", services: "خدماتنا", sectors: "القطاعات", projects: "أعمالنا", gallery: "معرض الصور", contact: "اتصل بنا" },
+    nav: { home: "الرئيسية", about: "من نحن", services: "خدماتنا", sectors: "القطاعات", projects: "أعمالنا", gallery: "معرض الصور", updates: "المستجدات", contact: "اتصل بنا" },
     common: {
       quote: "اطلب عرض سعر", discover: "اكتشف خدماتنا", allServices: "جميع الخدمات", learnMore: "اكتشف المزيد",
       contactTitle: "لنتحدث عن مشروعك", contactText: "أرسل تفاصيل احتياجك، وسنتواصل معك لمناقشة الخدمة الأنسب.",
@@ -21,6 +21,7 @@ export const content = {
       trust: "نحدد الأعمال المطلوبة قبل البدء، وفق طبيعة الموقع ونطاق الاتفاق.",
       servicesEyebrow: "ماذا نقدم", servicesTitle: "أعمال المباني، من الداخل إلى المرافق",
       servicesText: "تنظيف الغرف والمساحات المشتركة، وتجديد الداخل، ومتابعة مرافق المبنى.",
+      updatesEyebrow: "من الشركة", updatesTitle: "آخر أخبار وأعمال DMC Group", updatesText: "تابع المشاريع الجديدة وإعلانات الشركة والمقالات وفرص العمل.", allUpdates: "جميع المستجدات",
       sectorsEyebrow: "نعمل مع", sectorsTitle: "نعمل في مواقع مختلفة",
       sectorsText: "لكل موقع استخدامه ومتطلباته؛ لذلك يُحدد نطاق العمل مع العميل قبل التنفيذ.",
       aboutEyebrow: "عن DMC Group", aboutTitle: "خدمات مرتبطة باحتياجات المبنى",
@@ -34,6 +35,7 @@ export const content = {
       services: { eyebrow: "خدماتنا", title: "أعمال محددة بحسب طبيعة الموقع", intro: "تعرّف على نطاق خدمات التنظيف والبناء والتهيئة والصيانة والخدمات العقارية، واختر المجال الأقرب إلى احتياج موقعك." },
       sectors: { eyebrow: "القطاعات التي نخدمها", title: "متطلبات تختلف من موقع إلى آخر", intro: "تختلف أولويات الفندق عن المكتب أو المبنى السكني أو المشروع العقاري. يوضح هذا القسم أنواع المواقع التي يمكن أن تشملها الخدمات." },
       projects: { eyebrow: "أعمالنا", title: "مشاريع DMC Group", intro: "لا توجد حالياً مشاريع منشورة في هذا القسم. ستُضاف الأعمال بعد توثيقها والحصول على موافقة أصحاب المواقع على نشر الصور والتفاصيل." },
+      updates: { eyebrow: "المستجدات", title: "أخبار ومشاريع DMC Group", intro: "تابع أخبار الشركة وإعلاناتها ومشاريعها ومقالاتها وفرص العمل المنشورة باللغتين." },
       gallery: { eyebrow: "معرض الصور", title: "صور الخدمات والأعمال", intro: "لم تُنشر صور مشاريع فعلية بعد. ستُعرض هنا صور موثقة للخدمات والمواقع بعد اعتمادها." },
       contact: { eyebrow: "اتصل بنا", title: "صف لنا الأعمال المطلوبة", intro: "اذكر بيانات التواصل، واختر الخدمة، وحدد موقع العمل. يمكنك إرفاق صور تساعد على توضيح الحالة أو الأعمال المطلوبة." },
     },
@@ -58,7 +60,7 @@ export const content = {
     footer: { description: "تنظيف المباني، وأعمال البناء والتهيئة، والصيانة التقنية، وخدمات المشاريع العقارية.", links: "روابط سريعة", rights: "جميع الحقوق محفوظة." },
   },
   fr: {
-    nav: { home: "Accueil", about: "À propos", services: "Services", sectors: "Secteurs", projects: "Réalisations", gallery: "Galerie photos", contact: "Contact" },
+    nav: { home: "Accueil", about: "À propos", services: "Services", sectors: "Secteurs", projects: "Réalisations", gallery: "Galerie photos", updates: "Actualités", contact: "Contact" },
     common: {
       quote: "Demander un devis", discover: "Découvrir nos services", allServices: "Tous les services", learnMore: "En savoir plus",
       contactTitle: "Parlons de votre projet", contactText: "Décrivez votre besoin et nous vous contacterons pour étudier le service adapté.",
@@ -76,6 +78,7 @@ export const content = {
       trust: "Les travaux sont définis avec le client avant l'intervention, selon le site et le périmètre convenu.",
       servicesEyebrow: "Nos domaines", servicesTitle: "Des interventions pour les bâtiments et leurs équipements",
       servicesText: "Nettoyage des chambres et espaces communs, rénovation intérieure et suivi des installations.",
+      updatesEyebrow: "La vie de l'entreprise", updatesTitle: "Les dernières actualités de DMC Group", updatesText: "Retrouvez nos projets, annonces, articles et offres d'emploi.", allUpdates: "Toutes les actualités",
       sectorsEyebrow: "Nos clients", sectorsTitle: "Des sites aux usages différents",
       sectorsText: "Un hôtel, un bureau, un immeuble ou un projet immobilier n'ont pas les mêmes priorités. Le contenu de l'intervention est défini en fonction du site.",
       aboutEyebrow: "À propos de DMC Group", aboutTitle: "Des services liés aux besoins du bâtiment",
@@ -89,6 +92,7 @@ export const content = {
       services: { eyebrow: "Nos services", title: "Des prestations définies selon le site", intro: "Découvrez les services de nettoyage, de construction et d'aménagement, de maintenance et les prestations immobilières." },
       sectors: { eyebrow: "Secteurs d'activité", title: "Des besoins différents selon le site", intro: "Un hôtel, un bureau, un immeuble résidentiel ou un projet immobilier n'a pas les mêmes priorités. Cette page présente les types de sites concernés par nos prestations." },
       projects: { eyebrow: "Nos réalisations", title: "Projets DMC Group", intro: "Aucun projet n'est publié pour le moment. Les réalisations seront présentées après documentation et accord des propriétaires pour diffuser les photos et les informations." },
+      updates: { eyebrow: "Actualités", title: "Actualités et projets DMC Group", intro: "Suivez les actualités de l'entreprise, ses annonces, ses projets, ses articles et ses offres d'emploi." },
       gallery: { eyebrow: "Galerie photos", title: "Photos des services et interventions", intro: "Aucune photo de projet réel n'est publiée pour le moment. Les images documentées seront ajoutées après validation." },
       contact: { eyebrow: "Contact", title: "Décrivez les travaux à prévoir", intro: "Indiquez vos coordonnées, choisissez un service et précisez le lieu. Vous pouvez joindre des photos pour montrer l'état du site ou les travaux envisagés." },
     },

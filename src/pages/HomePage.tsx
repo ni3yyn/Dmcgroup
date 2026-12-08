@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { content } from "../content";
 import { localizedPath, useSiteLanguage } from "../contexts/LanguageContext";
@@ -7,10 +8,18 @@ import { Eyebrow } from "../components/common/Eyebrow";
 import { SectionHeading } from "../components/common/SectionHeading";
 import { ClosingStrip } from "../components/sections/ClosingStrip";
 import ServiceCard from "../components/cards/ServiceCard";
+import { UpdatesSection } from "../components/sections/UpdatesSection";
+import { getPublishedContent, type PublicContent } from "../lib/publicContent";
 
 export default function HomePage() {
   const { lang } = useSiteLanguage();
   const t = content[lang];
+  const [updates, setUpdates] = useState<PublicContent[]>([]);
+  useEffect(() => {
+    let active = true;
+    getPublishedContent().then((items) => { if (active) setUpdates(items.slice(0, 3)); }).catch(() => { if (active) setUpdates([]); });
+    return () => { active = false; };
+  }, []);
   return <>
     <section className="hero">
       <div className="hero-gridlines" aria-hidden="true" />
@@ -50,6 +59,8 @@ export default function HomePage() {
         </div>)}
       </div>
     </div></section>
+
+    <UpdatesSection items={updates} lang={lang}/>
 
     <section className="section section-about"><div className="container about-panel">
       <div className="about-emblem"><img src={logoSrc} alt="DMC Group" loading="lazy" decoding="async" /><i /></div>

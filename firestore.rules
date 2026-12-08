@@ -47,6 +47,11 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /content/{contentId} {
+      allow get, list: if isAdmin() || resource.data.status == 'published';
+      allow create, update, delete: if isAdmin();
+    }
+
     match /media/{mediaId} {
       allow get, list: if isAdmin() || resource.data.status == 'published';
       allow create, update, delete: if isAdmin();

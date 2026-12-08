@@ -4,12 +4,12 @@ type AdminShellProps = { email: string; onSignOut: () => void };
 const navigation = [
   { to: "/admin", label: "نظرة عامة", icon: "grid", end: true },
   { to: "/admin/enquiries", label: "الطلبات والاستفسارات", icon: "inbox", end: false },
-  { to: "/admin/projects", label: "المشاريع", icon: "building", end: false },
+  { to: "/admin/projects", label: "المحتوى والنشر", icon: "building", end: false },
   { to: "/admin/media", label: "مكتبة الوسائط", icon: "image", end: false },
 ];
 const titles: Record<string, string> = {
   "/admin": "نظرة عامة", "/admin/enquiries": "الطلبات والاستفسارات",
-  "/admin/projects": "إدارة المشاريع", "/admin/media": "مكتبة الوسائط",
+  "/admin/projects": "إدارة المحتوى والنشر", "/admin/media": "مكتبة الوسائط",
 };
 function NavIcon({ name }: { name: string }) {
   const paths: Record<string, string> = {

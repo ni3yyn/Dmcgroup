@@ -14,7 +14,7 @@ export default function Header() {
   const navItems = [
     { path: "/", label: t.nav.home }, { path: "/about", label: t.nav.about },
     { path: "/services", label: t.nav.services }, { path: "/sectors", label: t.nav.sectors },
-    { path: "/projects", label: t.nav.projects }, { path: "/gallery", label: t.nav.gallery },
+    { path: "/projects", label: t.nav.projects }, { path: "/updates", label: t.nav.updates }, { path: "/gallery", label: t.nav.gallery },
   ];
   const currentPath = location.pathname.replace(/^\/(?:ar|fr)(?=\/|$)/, "") || "/";
   useEffect(() => {

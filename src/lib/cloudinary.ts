@@ -24,7 +24,7 @@ type CloudinaryResponse = {
   error?: { message?: string };
 };
 
-export async function uploadCloudinaryImage(file: File, tag: "projects" | "gallery"): Promise<CloudinaryImage> {
+export async function uploadCloudinaryImage(file: File, tag: "projects" | "gallery" | "content"): Promise<CloudinaryImage> {
   if (!CLOUD_NAME || !UPLOAD_PRESET) throw new Error("Cloudinary is not configured.");
   if (!ALLOWED_IMAGE_TYPES.has(file.type)) throw new Error("صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WebP أو AVIF.");
   if (file.size > MAX_MEDIA_FILE_SIZE) throw new Error("يجب ألا يتجاوز حجم الصورة 8 ميغابايت.");

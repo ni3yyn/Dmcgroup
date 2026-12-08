@@ -16,7 +16,7 @@ export default function Footer() {
       </div>
       <div className="footer-links"><h3>{t.footer.links}</h3>
         <Link to={localizedPath(lang, "/about")}>{t.nav.about}</Link><Link to={localizedPath(lang, "/services")}>{t.nav.services}</Link>
-        <Link to={localizedPath(lang, "/sectors")}>{t.nav.sectors}</Link><Link to={localizedPath(lang, "/projects")}>{t.nav.projects}</Link>
+        <Link to={localizedPath(lang, "/sectors")}>{t.nav.sectors}</Link><Link to={localizedPath(lang, "/projects")}>{t.nav.projects}</Link><Link to={localizedPath(lang, "/updates")}>{t.nav.updates}</Link>
       </div>
       <div className="footer-links"><h3>{t.nav.contact}</h3>
         {contactInfo.phone && <a href={"tel:" + contactInfo.phone}>{contactInfo.phone}</a>}

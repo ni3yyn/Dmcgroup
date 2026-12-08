@@ -1,4 +1,5 @@
 import type { Language } from "./content";
+import type { SiteContent } from "./lib/contentModel";
 
 type Service = { id: string; title: string; summary: string };
 type SEOInput = { lang: Language; path: string; services: readonly Service[] };
@@ -17,6 +18,7 @@ const copy = {
     "/gallery": { title: "معرض الصور | DMC Group", description: "معرض DMC Group لصور الخدمات والمواقع والمشاريع بعد توثيقها واعتماد نشرها." },
     "/sectors": { title: "القطاعات | DMC Group", description: "خدمات DMC Group للفنادق والمباني السكنية والتجارية وإدارة الأملاك والمشاريع العقارية." },
     "/projects": { title: "المشاريع | DMC Group", description: "تعرّف على مشاريع وأعمال DMC Group المنشورة بعد توثيقها واعتماد تفاصيلها." },
+    "/updates": { title: "المستجدات وأخبار DMC Group", description: "آخر أخبار DMC Group وإعلاناتها ومشاريعها ومقالاتها وفرص العمل المتاحة." },
     "/contact": { title: "اتصل بنا واطلب عرض سعر | DMC Group", description: "تواصل مع DMC Group لمناقشة خدمات التنظيف والبناء والتهيئة والصيانة وطلب عرض سعر لمشروعك." },
     "/services/cleaning": { title: "تنظيف الفنادق والمباني | DMC Group", description: "تنظيف غرف الفنادق والحمامات والممرات والمكاتب والمساحات المشتركة، مع برامج دورية وتنظيف بعد البناء." },
     "/services/construction": { title: "البناء والترميم والتهيئة | DMC Group", description: "أعمال البناء والترميم وإصلاح الجدران والأسقف والتهيئة الداخلية والدهان والتشطيبات وفق نطاق المشروع." },
@@ -30,6 +32,7 @@ const copy = {
     "/gallery": { title: "Galerie | DMC Group", description: "Galerie DMC Group : photos des services, sites et projets documentés et autorisés à la publication." },
     "/sectors": { title: "Secteurs | DMC Group", description: "Prestations DMC Group pour les hôtels, bâtiments résidentiels et commerciaux, gestionnaires immobiliers et projets." },
     "/projects": { title: "Projets | DMC Group", description: "Découvrez les projets et réalisations de DMC Group publiés après documentation et validation des informations." },
+    "/updates": { title: "Actualités et annonces | DMC Group", description: "Les actualités, annonces, projets, articles et offres d’emploi de DMC Group." },
     "/contact": { title: "Contact et demande de devis | DMC Group", description: "Contactez DMC Group pour discuter de vos besoins en nettoyage, construction, aménagement, maintenance et services immobiliers." },
     "/services/cleaning": { title: "Nettoyage d'hôtels et de bâtiments | DMC Group", description: "Nettoyage des chambres, sanitaires, couloirs, bureaux et espaces communs, entretien périodique et nettoyage après chantier." },
     "/services/construction": { title: "Construction, rénovation et aménagement | DMC Group", description: "Travaux de construction, rénovation, réparation des murs et plafonds, aménagement intérieur, peinture et finitions." },
@@ -41,7 +44,7 @@ const copy = {
 const routeNames: Record<string, { ar: string; fr: string }> = {
   about: { ar: "من نحن", fr: "À propos" }, services: { ar: "الخدمات", fr: "Services" },
   gallery: { ar: "معرض الصور", fr: "Galerie" }, sectors: { ar: "القطاعات", fr: "Secteurs" },
-  projects: { ar: "المشاريع", fr: "Projets" }, contact: { ar: "اتصل بنا", fr: "Contact" }
+  projects: { ar: "المشاريع", fr: "Projets" }, updates: { ar: "المستجدات", fr: "Actualités" }, contact: { ar: "اتصل بنا", fr: "Contact" }
 };
 
 export function getPageSEO({ lang, path, services }: SEOInput) {
@@ -136,4 +139,56 @@ export function applyPageSEO(input: SEOInput) {
   let script = document.getElementById("dmc-structured-data") as HTMLScriptElement | null;
   if (!script) { script = document.createElement("script"); script.id = "dmc-structured-data"; script.type = "application/ld+json"; document.head.appendChild(script); }
   script.textContent = JSON.stringify(seo.structuredData);
+}
+
+
+export function applyContentSEO(item: SiteContent, lang: Language) {
+  const path = "/updates/" + encodeURIComponent(item.slug);
+  const url = siteUrl + "/" + lang + path;
+  const alternateLanguage = lang === "ar" ? "fr" : "ar";
+  const title = (lang === "ar" ? item.seoTitleAr : item.seoTitleFr) ||
+    (lang === "ar" ? item.titleAr : item.titleFr) + " | DMC Group";
+  const description = ((lang === "ar" ? item.seoDescriptionAr : item.seoDescriptionFr) ||
+    (lang === "ar" ? item.summaryAr : item.summaryFr) ||
+    (lang === "ar" ? item.titleAr : item.titleFr)).slice(0, 170);
+  const image = item.coverImageUrl || socialImage;
+  const author = lang === "ar" ? item.authorAr : item.authorFr;
+  document.title = title;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  setMeta("description", description);
+  setMeta("robots", "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1");
+  setMeta("og:type", "article", "property");
+  setMeta("og:site_name", brand, "property");
+  setMeta("og:title", title, "property");
+  setMeta("og:description", description, "property");
+  setMeta("og:url", url, "property");
+  setMeta("og:image", image, "property");
+  setMeta("og:image:secure_url", image, "property");
+  setMeta("og:image:alt", (lang === "ar" ? item.coverImageAltAr : item.coverImageAltFr) || title, "property");
+  setMeta("twitter:card", "summary_large_image");
+  setMeta("twitter:title", title);
+  setMeta("twitter:description", description);
+  setMeta("twitter:image", image);
+  setLink("canonical", url);
+  setLink("alternate", siteUrl + "/ar" + path, "ar-DZ");
+  setLink("alternate", siteUrl + "/fr" + path, "fr-DZ");
+  setLink("alternate", siteUrl + "/ar" + path, "x-default");
+  let script = document.getElementById("dmc-structured-data") as HTMLScriptElement | null;
+  if (!script) {
+    script = document.createElement("script");
+    script.id = "dmc-structured-data";
+    script.type = "application/ld+json";
+    document.head.appendChild(script);
+  }
+  script.textContent = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": item.contentType === "job" ? "JobPosting" : item.contentType === "news" ? "NewsArticle" : "Article",
+    headline: lang === "ar" ? item.titleAr : item.titleFr,
+    description, image, datePublished: item.publishedAt || undefined,
+    inLanguage: lang === "ar" ? "ar-DZ" : "fr-DZ",
+    author: author ? { "@type": "Person", name: author } : { "@type": "Organization", name: brand },
+    publisher: { "@type": "Organization", name: brand, logo: { "@type": "ImageObject", url: siteUrl + "/assets/dmc-group-mark.png" } },
+    mainEntityOfPage: url,
+  });
 }
