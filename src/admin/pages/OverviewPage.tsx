@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { db } from "../../lib/firebase";
 import type { AdminActivity, Enquiry, MediaItem, Project } from "../types";
 import { formatAdminDate } from "../data";
+import { AdminFeedback, AdminLoadingState, AdminPageHeading, AdminSectionHeading, AdminStatusPill } from "../components";
 
 export default function OverviewPage() {
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
@@ -44,12 +45,11 @@ export default function OverviewPage() {
   ];
 
   return <div className="admin-page">
-    <div className="admin-page-heading">
-      <div><h1>نظرة عامة</h1><p>متابعة الطلبات والمحتوى المنشور من مكان واحد.</p></div>
+    <AdminPageHeading title="نظرة عامة" description="متابعة الطلبات والمحتوى المنشور من مكان واحد.">
       <div className="admin-heading-meta"><span className="admin-live-status"><i aria-hidden="true"/>بيانات مباشرة</span><time className="admin-date-stamp" dateTime={new Date().toISOString()}>{new Intl.DateTimeFormat("ar-DZ", { dateStyle: "full" }).format(new Date())}</time></div>
-    </div>
-    {loadError && <div className="admin-inline-alert" role="alert">{loadError}</div>}
-    {!ready ? <div className="admin-loading-block"><span className="admin-loader"/>جارٍ تحميل مؤشرات اللوحة...</div> :
+    </AdminPageHeading>
+    {loadError && <AdminFeedback message={loadError} tone="error"/>}
+    {!ready ? <AdminLoadingState>جارٍ تحميل مؤشرات اللوحة...</AdminLoadingState> :
       <section className="admin-stats-grid" aria-label="مؤشرات اللوحة">
         {stats.map((stat) => <Link to={stat.to} className={"admin-stat-card admin-stat-card--" + stat.tone} key={stat.label} aria-label={stat.label + ": " + stat.value.toLocaleString("ar-DZ")}>
           <div className="admin-stat-top"><span>{stat.label}</span><i aria-hidden="true">{stat.icon}</i></div>
@@ -58,24 +58,24 @@ export default function OverviewPage() {
       </section>}
     <div className="admin-overview-grid">
       <section className="admin-panel admin-overview-enquiries">
-        <div className="admin-panel-heading"><div><h2>أحدث الطلبات</h2><p>آخر الطلبات الواردة من الموقع</p></div><Link to="/admin/enquiries" className="admin-inline-link">عرض الكل <span>↗</span></Link></div>
+        <AdminSectionHeading title="أحدث الطلبات" description="آخر الطلبات الواردة من الموقع" action={<Link to="/admin/enquiries" className="admin-inline-link">عرض الكل <span>↗</span></Link>}/>
         {enquiries.length === 0 ? <div className="admin-empty-inline"><span className="admin-empty-mark">01</span><strong>لا توجد طلبات مستلمة بعد</strong><p>ستظهر هنا طلبات عروض الأسعار القادمة من الموقع.</p></div> :
           <div className="admin-recent-list">{enquiries.slice(0, 6).map((item) => <Link to={"/admin/enquiries?selected=" + item.id} className="admin-recent-row" key={item.id}>
             <span className="admin-recent-avatar">{item.name.trim().charAt(0) || "؟"}</span>
             <span className="admin-recent-copy"><strong>{item.name}</strong><small>{item.company || item.location || "طلب عبر الموقع"}</small></span>
-            <span className={"admin-status-pill admin-status-pill--" + item.status}>{statusLabel(item.status)}</span>
+            <AdminStatusPill status={item.status}/>
             <time>{formatAdminDate(item.createdAt)}</time>
           </Link>)}</div>}
       </section>
       <section className="admin-panel admin-quick-actions">
-        <div className="admin-panel-heading"><div><h2>إجراءات سريعة</h2></div></div>
+        <AdminSectionHeading title="إجراءات سريعة"/>
         <Link to="/admin/enquiries" className="admin-action-link"><span className="admin-action-number">01</span><span><strong>مراجعة الاستفسارات</strong><small>{newEnquiries} طلب جديد بانتظار المراجعة</small></span><b>↗</b></Link>
         <Link to="/admin/projects" className="admin-action-link"><span className="admin-action-number">02</span><span><strong>إدارة المشاريع</strong><small>إضافة مشروع أو تعديل حالة النشر</small></span><b>↗</b></Link>
         <Link to="/admin/media" className="admin-action-link"><span className="admin-action-number">03</span><span><strong>رفع صور جديدة</strong><small>تنظيم الصور والنصوص البديلة</small></span><b>↗</b></Link>
       </section>
     </div>
     <section className="admin-panel admin-activity-panel">
-      <div className="admin-panel-heading"><div><h2>آخر التغييرات</h2><p>آخر التعديلات التي تمت داخل اللوحة</p></div><span className="admin-muted-label">سجل النشاط</span></div>
+      <AdminSectionHeading title="آخر التغييرات" description="آخر التعديلات التي تمت داخل اللوحة" action={<span className="admin-muted-label">سجل النشاط</span>}/>
       {activity.length === 0 ? <p className="admin-no-activity">سيظهر هنا سجل التغييرات عند إضافة أو تحديث الطلبات والمشاريع والوسائط.</p> :
         <div className="admin-activity-list">{activity.map((item) => <div className="admin-activity-row" key={item.id}>
           <i/><span><strong>{item.summary}</strong><small>{item.actor}</small></span><time>{formatAdminDate(item.createdAt, true)}</time>
@@ -84,6 +84,3 @@ export default function OverviewPage() {
   </div>;
 }
 
-function statusLabel(status: string) {
-  return ({ new: "جديد", in_progress: "قيد المتابعة", quoted: "تم التسعير", won: "مكتمل", lost: "غير متابع", archived: "مؤرشف" } as Record<string, string>)[status] || status;
-}

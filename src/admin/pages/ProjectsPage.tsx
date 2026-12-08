@@ -147,19 +147,19 @@ export default function ProjectsPage() {
         <form className="admin-editor-form" onSubmit={save}>
           <div className="admin-form-section-title">المعلومات الأساسية</div>
           <div className="admin-form-grid">
-            <AdminField label="العنوان بالعربية" required><input required maxLength={120} value={form.titleAr} onChange={(e) => change("titleAr", e.target.value)}/></AdminField>
-            <AdminField label="العنوان بالفرنسية" required><input required maxLength={120} value={form.titleFr} onChange={(e) => change("titleFr", e.target.value)}/></AdminField>
-            <AdminField label="تصنيف المشروع"><AdminSelect value={form.category} onChange={(value) => change("category", value)} options={Object.entries(categoryNames).map(([value,label]) => ({value,label}))} placeholder="اختر التصنيف" ariaLabel="تصنيف المشروع"/></AdminField>
-            <AdminField label="الموقع"><input maxLength={140} value={form.location} onChange={(e) => change("location", e.target.value)} placeholder="المدينة أو الولاية"/></AdminField>
-            <AdminField label="تاريخ الإنجاز"><input type="date" value={form.completedAt} onChange={(e) => change("completedAt", e.target.value)}/></AdminField>
-            <AdminField label="ترتيب العرض"><input type="number" min={0} max={9999} value={form.sortOrder} onChange={(e) => change("sortOrder", Number(e.target.value))}/></AdminField>
+            <AdminField label="العنوان بالعربية" htmlFor="project-title-ar" required><input id="project-title-ar" required maxLength={120} value={form.titleAr} onChange={(e) => change("titleAr", e.target.value)}/></AdminField>
+            <AdminField label="العنوان بالفرنسية" htmlFor="project-title-fr" required><input id="project-title-fr" required maxLength={120} value={form.titleFr} onChange={(e) => change("titleFr", e.target.value)}/></AdminField>
+            <AdminField label="تصنيف المشروع" htmlFor="project-category"><AdminSelect id="project-category" value={form.category} onChange={(value) => change("category", value)} options={Object.entries(categoryNames).map(([value,label]) => ({value,label}))} placeholder="اختر التصنيف" ariaLabel="تصنيف المشروع"/></AdminField>
+            <AdminField label="الموقع" htmlFor="project-location"><input id="project-location" maxLength={140} value={form.location} onChange={(e) => change("location", e.target.value)} placeholder="المدينة أو الولاية"/></AdminField>
+            <AdminField label="تاريخ الإنجاز" htmlFor="project-completed-at"><input id="project-completed-at" type="date" value={form.completedAt} onChange={(e) => change("completedAt", e.target.value)}/></AdminField>
+            <AdminField label="ترتيب العرض" htmlFor="project-sort-order"><input id="project-sort-order" type="number" min={0} max={9999} value={form.sortOrder} onChange={(e) => change("sortOrder", Number(e.target.value))}/></AdminField>
           </div>
           <div className="admin-form-section-title">الملخص والوصف · العربية والفرنسية</div>
           <div className="admin-form-grid">
-            <AdminField label="الملخص بالعربية"><textarea rows={2} maxLength={260} value={form.summaryAr} onChange={(e) => change("summaryAr", e.target.value)}/></AdminField>
-            <AdminField label="Résumé en français"><textarea rows={2} maxLength={260} value={form.summaryFr} onChange={(e) => change("summaryFr", e.target.value)}/></AdminField>
-            <AdminField label="الوصف بالعربية"><textarea rows={4} maxLength={2500} value={form.descriptionAr} onChange={(e) => change("descriptionAr", e.target.value)}/></AdminField>
-            <AdminField label="Description en français"><textarea rows={4} maxLength={2500} value={form.descriptionFr} onChange={(e) => change("descriptionFr", e.target.value)}/></AdminField>
+            <AdminField label="الملخص بالعربية" htmlFor="project-summary-ar"><textarea id="project-summary-ar" rows={2} maxLength={260} value={form.summaryAr} onChange={(e) => change("summaryAr", e.target.value)}/></AdminField>
+            <AdminField label="Résumé en français" htmlFor="project-summary-fr"><textarea id="project-summary-fr" rows={2} maxLength={260} value={form.summaryFr} onChange={(e) => change("summaryFr", e.target.value)}/></AdminField>
+            <AdminField label="الوصف بالعربية" htmlFor="project-description-ar"><textarea id="project-description-ar" rows={4} maxLength={2500} value={form.descriptionAr} onChange={(e) => change("descriptionAr", e.target.value)}/></AdminField>
+            <AdminField label="Description en français" htmlFor="project-description-fr"><textarea id="project-description-fr" rows={4} maxLength={2500} value={form.descriptionFr} onChange={(e) => change("descriptionFr", e.target.value)}/></AdminField>
           </div>
           <div className="admin-form-section-title">صورة الغلاف</div>
           <div className="admin-cover-upload">
@@ -168,8 +168,8 @@ export default function ProjectsPage() {
               <small>{isCloudinaryConfigured ? "JPG / PNG / WebP / AVIF · 8 ميغابايت كحد أقصى" : "أضف إعدادات رفع الصور لتمكين هذه الخاصية."}</small></div>
           </div>
           <div className="admin-form-grid admin-form-grid--bottom">
-            <AdminField label="حالة النشر"><AdminSelect value={form.status} onChange={(value) => change("status", value as ProjectForm["status"])} options={[{value:"draft",label:"مسودة"},{value:"published",label:"منشور"},{value:"archived",label:"مؤرشف"}]} placeholder="اختر الحالة" ariaLabel="حالة النشر"/></AdminField>
-            <AdminField label="الرابط المختصر للمشروع"><input maxLength={100} value={form.slug} onChange={(e) => change("slug", e.target.value)} placeholder="nom-du-projet"/></AdminField>
+            <AdminField label="حالة النشر" htmlFor="project-status"><AdminSelect id="project-status" value={form.status} onChange={(value) => change("status", value as ProjectForm["status"])} options={[{value:"draft",label:"مسودة"},{value:"published",label:"منشور"},{value:"archived",label:"مؤرشف"}]} placeholder="اختر الحالة" ariaLabel="حالة النشر"/></AdminField>
+            <AdminField label="الرابط المختصر للمشروع" htmlFor="project-slug"><input id="project-slug" maxLength={100} value={form.slug} onChange={(e) => change("slug", e.target.value)} placeholder="nom-du-projet"/></AdminField>
           </div>
           {message && <AdminFeedback message={message} tone={messageTone}/>}
           <div className="admin-modal-actions"><AdminButton type="button" variant="outline" onClick={() => setModalOpen(false)} disabled={busy}>إلغاء</AdminButton><AdminButton type="submit" loading={busy} loadingText="جارٍ الحفظ..." disabled={uploading} icon="↗">حفظ المشروع</AdminButton></div>

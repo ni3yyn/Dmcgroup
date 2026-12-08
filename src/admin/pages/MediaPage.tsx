@@ -4,6 +4,7 @@ import { db } from "../../lib/firebase";
 import { isCloudinaryConfigured, MAX_MEDIA_FILE_SIZE, uploadCloudinaryImage } from "../../lib/cloudinary";
 import { logAdminActivity, formatAdminDate } from "../data";
 import type { MediaItem } from "../types";
+import { AdminButton, AdminEmptyState, AdminFeedback, AdminField, AdminLoadingState, AdminModal, AdminPageHeading, AdminSearchInput, AdminSelect, AdminStatusPill } from "../components";
 
 type MediaForm = Pick<MediaItem, "altAr" | "altFr" | "captionAr" | "captionFr" | "category" | "status" | "sortOrder">;
 const emptyForm: MediaForm = { altAr: "", altFr: "", captionAr: "", captionFr: "", category: "cleaning", status: "draft", sortOrder: 0 };
@@ -25,13 +26,14 @@ export default function MediaPage() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [messageTone, setMessageTone] = useState<"error" | "success" | "notice">("error");
 
   useEffect(() => {
-    if (!db) { setMessage("قاعدة البيانات غير متاحة حالياً."); setLoading(false); return; }
+    if (!db) { setMessage("قاعدة البيانات غير متاحة حالياً."); setMessageTone("error"); setLoading(false); return; }
     return onSnapshot(collection(db, "media"), (snapshot) => {
       setItems(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as MediaItem).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0)));
       setLoading(false);
-    }, () => { setMessage("تعذر تحميل مكتبة الصور. تحقق من صلاحيات Firestore."); setLoading(false); });
+    }, () => { setMessage("تعذر تحميل مكتبة الصور. تحقق من صلاحيات Firestore."); setMessageTone("error"); setLoading(false); });
   }, []);
 
   const visible = useMemo(() => items.filter((item) => {
@@ -48,9 +50,9 @@ export default function MediaPage() {
     event.target.value = "";
     if (!files.length || !db) return;
     const unsupported = files.find((file) => !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type));
-    if (unsupported) { setMessage("نوع الملف غير مدعوم: " + unsupported.name); return; }
+    if (unsupported) { setMessage("نوع الملف غير مدعوم: " + unsupported.name); setMessageTone("error"); return; }
     const tooLarge = files.find((file) => file.size > MAX_MEDIA_FILE_SIZE);
-    if (tooLarge) { setMessage("الصورة " + tooLarge.name + " تتجاوز الحد الأقصى 8MB."); return; }
+    if (tooLarge) { setMessage("الصورة " + tooLarge.name + " تتجاوز الحد الأقصى 8MB."); setMessageTone("error"); return; }
     setUploading(true); setMessage("");
     let completed = 0;
     setUploadProgress({ completed, total: files.length });
@@ -75,28 +77,27 @@ export default function MediaPage() {
         setUploadProgress({ completed, total: files.length });
       }
       setMessage("تم رفع " + completed + " صورة وإضافتها كمسودات. أضف النصوص البديلة قبل النشر.");
+      setMessageTone("success");
     } catch (error) {
       setMessage(completed
         ? "تم رفع " + completed + " صورة، ثم حدث خطأ: " + (error instanceof Error ? error.message : "تعذر الرفع")
         : (error instanceof Error ? error.message : "تعذر رفع الصور."));
+      setMessageTone("error");
     } finally {
       setUploading(false);
       window.setTimeout(() => setUploadProgress({ completed: 0, total: 0 }), 2500);
     }
   }
 
-  useEffect(() => {
-    if (!editing) return;
-    const previousOverflow = document.body.style.overflow;
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape" && !busy) setEditing(null); };
-    document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", onKeyDown);
-    return () => { document.body.style.overflow = previousOverflow; document.removeEventListener("keydown", onKeyDown); };
-  }, [editing, busy]);
-
   async function copyImageUrl(item: MediaItem) {
-    try { await navigator.clipboard.writeText(item.downloadURL); setMessage("تم نسخ رابط الصورة."); }
-    catch { setMessage("تعذر نسخ الرابط من هذا المتصفح."); }
+    try {
+      await navigator.clipboard.writeText(item.downloadURL);
+      setMessage("تم نسخ رابط الصورة.");
+      setMessageTone("success");
+    } catch {
+      setMessage("تعذر نسخ الرابط من هذا المتصفح.");
+      setMessageTone("error");
+    }
   }
 
   function openEdit(item: MediaItem) {
@@ -114,14 +115,18 @@ export default function MediaPage() {
     event.preventDefault();
     if (!db || !editing || busy) return;
     if (form.status === "published" && (!form.altAr.trim() || !form.altFr.trim())) {
-      setMessage("أضف وصفاً بديلاً للصورة باللغتين قبل النشر."); return;
+      setMessage("أضف وصفاً بديلاً للصورة باللغتين قبل النشر.");
+      setMessageTone("notice");
+      return;
     }
     setBusy(true); setMessage("");
     try {
       await updateDoc(doc(db, "media", editing.id), { ...form, sortOrder: Number(form.sortOrder) || 0, updatedAt: serverTimestamp() });
       await logAdminActivity("media_updated", "media", editing.id, "تحديث صورة: " + (form.captionAr || editing.fileName));
       setEditing(null);
-    } catch { setMessage("تعذر حفظ بيانات الصورة."); }
+      setMessage("تم حفظ بيانات الصورة.");
+      setMessageTone("success");
+    } catch { setMessage("تعذر حفظ بيانات الصورة."); setMessageTone("error"); }
     finally { setBusy(false); }
   }
 
@@ -130,55 +135,51 @@ export default function MediaPage() {
     try {
       await updateDoc(doc(db, "media", item.id), { status: "archived", updatedAt: serverTimestamp() });
       await logAdminActivity("media_archived", "media", item.id, "أرشفة صورة: " + item.fileName);
-    } catch { setMessage("تعذرت أرشفة الصورة."); }
+    } catch { setMessage("تعذرت أرشفة الصورة."); setMessageTone("error"); }
   }
 
   return <div className="admin-page">
-    <div className="admin-page-heading">
-      <div><h1>مكتبة الوسائط</h1><p>ارفع صور الموقع، ونظّم أوصافها وترتيبها وحالة ظهورها.</p></div>
+    <AdminPageHeading title="مكتبة الوسائط" description="ارفع صور الموقع، ونظّم أوصافها وترتيبها وحالة ظهورها.">
       <label className={"admin-primary-button admin-file-trigger" + (uploading || !isCloudinaryConfigured ? " is-disabled" : "")}>
         {uploading ? "جارٍ رفع الصور..." : "رفع صور جديدة"} <span>＋</span>
         <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading || !isCloudinaryConfigured} onChange={uploadFiles}/>
       </label>
-    </div>
-    {!isCloudinaryConfigured && <div className="admin-inline-alert">أكمل إعدادات خدمة الصور في إعدادات النشر لتمكين رفع الصور.</div>}
-    {message && <div className="admin-inline-alert" role="status">{message}</div>}
+    </AdminPageHeading>
+    {!isCloudinaryConfigured && <AdminFeedback message="أكمل إعدادات خدمة الصور في إعدادات النشر لتمكين رفع الصور." tone="notice"/>}
+    {message && <AdminFeedback message={message} tone={messageTone}/>}
     <div className="admin-toolbar">
-      <label className="admin-search"><span aria-hidden="true">⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث باسم الملف أو الوصف..." aria-label="بحث في الوسائط"/>{search && <button type="button" className="admin-search-clear" onClick={() => setSearch("")} aria-label="مسح البحث">×</button>}</label>
-      <select className="admin-filter-select" value={filter} onChange={(event) => setFilter(event.target.value)} aria-label="تصفية الوسائط حسب الحالة"><option value="all">كل الصور</option><option value="draft">مسودات</option><option value="published">منشورة</option><option value="archived">مؤرشفة</option></select>
-      <select className="admin-filter-select" value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} aria-label="تصفية الوسائط حسب التصنيف"><option value="all">كل التصنيفات</option>{Object.entries(categoryNames).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select>
+      <AdminSearchInput value={search} onChange={setSearch} placeholder="ابحث باسم الملف أو الوصف..." label="بحث في الوسائط"/>
+      <AdminSelect className="admin-filter-select" value={filter} onChange={setFilter} ariaLabel="تصفية الوسائط حسب الحالة" placeholder="كل الصور" options={[{value:"all",label:"كل الصور"},{value:"draft",label:"مسودات"},{value:"published",label:"منشورة"},{value:"archived",label:"مؤرشفة"}]}/>
+      <AdminSelect className="admin-filter-select" value={categoryFilter} onChange={setCategoryFilter} ariaLabel="تصفية الوسائط حسب التصنيف" placeholder="كل التصنيفات" options={[{value:"all",label:"كل التصنيفات"},...Object.entries(categoryNames).map(([value,label]) => ({value,label}))]}/>
       <span className="admin-result-count">{visible.length.toLocaleString("ar-DZ")} من {items.length.toLocaleString("ar-DZ")} صورة</span>
     </div>
-    {uploading && <div className="admin-upload-progress" role="status" aria-live="polite"><span>تم رفع {uploadProgress.completed} من {uploadProgress.total}</span><div><i style={{ width: (uploadProgress.total ? uploadProgress.completed / uploadProgress.total * 100 : 0) + "%" }}/></div></div>}
-    {loading ? <div className="admin-loading-block"><span className="admin-loader"/>جارٍ تحميل المكتبة...</div> :
-      visible.length === 0 ? <div className="admin-panel admin-empty-state"><span className="admin-empty-mark">02</span><h2>مكتبة الصور فارغة</h2><p>ارفع صوراً فعلية للمشاريع والخدمات. ستُحفظ الملفات في Cloudinary وتبقى بيانات العرض داخل لوحة DMC.</p></div> :
+    {uploading && <div className="admin-upload-progress" role="status" aria-live="polite"><span>تم رفع {uploadProgress.completed.toLocaleString("ar-DZ")} من {uploadProgress.total.toLocaleString("ar-DZ")}</span><div><i style={{ width: (uploadProgress.total ? uploadProgress.completed / uploadProgress.total * 100 : 0) + "%" }}/></div></div>}
+    {loading ? <AdminLoadingState>جارٍ تحميل المكتبة...</AdminLoadingState> :
+      visible.length === 0 ? <AdminEmptyState marker="02" title="مكتبة الصور فارغة" description="ارفع صوراً فعلية للمشاريع والخدمات. ستُحفظ الملفات في Cloudinary وتبقى بيانات العرض داخل لوحة DMC."/> :
       <div className="admin-media-grid">{visible.map((item) => <article className="admin-media-card" key={item.id}>
-        <div className="admin-media-image"><img src={item.downloadURL} alt={item.altAr || item.fileName} loading="lazy" decoding="async"/><span className={"admin-status-pill admin-status-pill--" + item.status}>{statusNames[item.status] || item.status}</span></div>
+        <div className="admin-media-image"><img src={item.downloadURL} alt={item.altAr || item.fileName} loading="lazy" decoding="async"/><AdminStatusPill status={item.status} label={statusNames[item.status] || item.status}/></div>
         <div className="admin-media-card-body"><div className="admin-media-card-top"><span>{categoryNames[item.category] || item.category}</span><small>{formatBytes(item.size)}</small></div>
           <strong>{item.captionAr || item.fileName}</strong><small>{item.altAr || "لم يُضف وصف بديل بعد"}</small>
           <div className="admin-media-card-footer"><time>{formatAdminDate(item.updatedAt)}</time><div><button type="button" onClick={() => copyImageUrl(item)}>نسخ الرابط</button><button type="button" onClick={() => openEdit(item)}>تعديل</button>{item.status !== "archived" && <button type="button" onClick={() => archive(item)}>أرشفة</button>}</div></div>
         </div>
       </article>)}</div>}
     <p className="admin-media-footnote">الأرشفة تخفي الصورة من الموقع مع الاحتفاظ بالملف في مكتبة الصور. الحذف النهائي يتم من حساب خدمة الصور.</p>
-    {editing && <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setEditing(null); }}>
-      <section className="admin-editor-modal admin-media-editor" role="dialog" aria-modal="true" aria-labelledby="media-editor-title" aria-describedby="media-editor-help">
-        <div className="admin-modal-heading"><div><h2 id="media-editor-title">تعديل بيانات الصورة</h2><p id="media-editor-help">حسّن الوصف البديل والتسمية قبل نشر الصورة.</p></div><button className="admin-close-button" type="button" onClick={() => setEditing(null)} disabled={busy} aria-label="إغلاق">×</button></div>
-        <img className="admin-media-editor-preview" src={editing.downloadURL} alt={editing.altAr || editing.fileName}/>
+    {editing && <AdminModal title="تعديل بيانات الصورة" description="حسّن الوصف البديل والتسمية قبل نشر الصورة." className="admin-media-editor" onClose={() => setEditing(null)} preventClose={busy}>
+        <img className="admin-media-editor-preview" src={editing.downloadURL} alt={editing.altAr || editing.fileName} decoding="async"/>
         <form className="admin-editor-form" onSubmit={save}>
           <div className="admin-form-grid">
-            <label>الوصف البديل بالعربية<input required maxLength={180} value={form.altAr} onChange={(e) => setForm((v) => ({...v, altAr:e.target.value}))}/></label>
-            <label>Texte alternatif en français<input required maxLength={180} value={form.altFr} onChange={(e) => setForm((v) => ({...v, altFr:e.target.value}))}/></label>
-            <label>التسمية بالعربية<input maxLength={180} value={form.captionAr} onChange={(e) => setForm((v) => ({...v, captionAr:e.target.value}))}/></label>
-            <label>Légende en français<input maxLength={180} value={form.captionFr} onChange={(e) => setForm((v) => ({...v, captionFr:e.target.value}))}/></label>
-            <label>التصنيف<select value={form.category} onChange={(e) => setForm((v) => ({...v, category:e.target.value}))}>{Object.entries(categoryNames).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-            <label>ترتيب الظهور<input type="number" min={0} max={9999} value={form.sortOrder} onChange={(e) => setForm((v) => ({...v, sortOrder:Number(e.target.value)}))}/></label>
-            <label>حالة النشر<select value={form.status} onChange={(e) => setForm((v) => ({...v, status:e.target.value as MediaForm["status"]}))}><option value="draft">مسودة</option><option value="published">منشور</option><option value="archived">مؤرشف</option></select></label>
+            <AdminField label="الوصف البديل بالعربية" htmlFor="media-alt-ar" required><input id="media-alt-ar" required maxLength={180} value={form.altAr} onChange={(e) => setForm((v) => ({...v, altAr:e.target.value}))}/></AdminField>
+            <AdminField label="Texte alternatif en français" htmlFor="media-alt-fr" required><input id="media-alt-fr" required maxLength={180} value={form.altFr} onChange={(e) => setForm((v) => ({...v, altFr:e.target.value}))}/></AdminField>
+            <AdminField label="التسمية بالعربية" htmlFor="media-caption-ar"><input id="media-caption-ar" maxLength={180} value={form.captionAr} onChange={(e) => setForm((v) => ({...v, captionAr:e.target.value}))}/></AdminField>
+            <AdminField label="Légende en français" htmlFor="media-caption-fr"><input id="media-caption-fr" maxLength={180} value={form.captionFr} onChange={(e) => setForm((v) => ({...v, captionFr:e.target.value}))}/></AdminField>
+            <AdminField label="التصنيف" htmlFor="media-category"><AdminSelect id="media-category" value={form.category} onChange={(value) => setForm((v) => ({...v, category:value}))} options={Object.entries(categoryNames).map(([value,label]) => ({value,label}))} placeholder="اختر التصنيف" ariaLabel="تصنيف الصورة"/></AdminField>
+            <AdminField label="ترتيب الظهور" htmlFor="media-sort-order"><input id="media-sort-order" type="number" min={0} max={9999} value={form.sortOrder} onChange={(e) => setForm((v) => ({...v, sortOrder:Number(e.target.value)}))}/></AdminField>
+            <AdminField label="حالة النشر" htmlFor="media-publish-status"><AdminSelect id="media-publish-status" value={form.status} onChange={(value) => setForm((v) => ({...v, status:value as MediaForm["status"]}))} options={[{value:"draft",label:"مسودة"},{value:"published",label:"منشور"},{value:"archived",label:"مؤرشف"}]} placeholder="اختر الحالة" ariaLabel="حالة نشر الصورة"/></AdminField>
           </div>
-          {message && <p className="admin-form-feedback" role="status">{message}</p>}
-          <div className="admin-modal-actions"><button type="button" className="admin-outline-button" onClick={() => setEditing(null)} disabled={busy}>إلغاء</button><button type="submit" className="admin-primary-button" disabled={busy}>{busy ? "جارٍ الحفظ..." : "حفظ التعديلات"} <span>↗</span></button></div>
+          {message && <AdminFeedback message={message} tone={messageTone}/>}
+          <div className="admin-modal-actions"><AdminButton type="button" variant="outline" onClick={() => setEditing(null)} disabled={busy}>إلغاء</AdminButton><AdminButton type="submit" loading={busy} loadingText="جارٍ الحفظ..." icon="↗">حفظ التعديلات</AdminButton></div>
         </form>
-      </section>
-    </div>}
+    </AdminModal>}
   </div>;
 }
 

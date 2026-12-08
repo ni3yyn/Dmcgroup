@@ -681,3 +681,133 @@
   .admin-stat-card, .admin-project-card, .admin-media-card, .admin-project-image img, .admin-media-image img { transition: none; }
   .admin-stat-card:hover, .admin-project-card:hover, .admin-media-card:hover { transform: none; }
 }
+
+
+/* Shared admin component layer — second polish pass, 60 targeted refinements. */
+/* 01–10 · Shared dropdown: the same DMC control on public and admin forms */
+.admin-app .admin-select { width: 100%; min-width: 0; }
+.admin-app .branded-select.is-open { z-index: 86; }
+.admin-app .branded-select-trigger { min-height: 48px; padding: 10px 13px; border-color: var(--admin-line); background: #fff; color: var(--admin-ink); font-size: 14px; text-align: start; }
+.admin-app .branded-select-trigger:hover, .admin-app .branded-select.is-open .branded-select-trigger { border-color: var(--admin-gold); background: #fff; }
+.admin-app .branded-select-trigger:focus-visible { outline: 2px solid rgba(179,148,98,.65); outline-offset: 2px; }
+.admin-app .branded-select-menu { z-index: 90; max-height: 0; border-radius: 0; }
+.admin-app .branded-select.is-open .branded-select-menu { max-height: min(320px, 42vh); overflow-y: auto; }
+.admin-app .branded-select-option { min-height: 43px; padding: 10px 12px; font-size: 14px; }
+.admin-app .branded-select-option.is-active { background: #f3efe6; color: #876c43; }
+.admin-app .branded-select.is-disabled .branded-select-trigger { opacity: .58; cursor: not-allowed; background: #f4f3ef; }
+.admin-app .admin-filter-select { width: auto; min-height: 0; min-width: 155px; flex: 0 1 210px; padding: 0; border: 0; background: transparent; }
+.admin-app .admin-status-select { width: min(210px, 100%); min-width: 150px; min-height: 0; max-width: 210px; padding: 0; border: 0; background: transparent; }
+.admin-app .admin-status-select .branded-select-trigger { min-height: 42px; font-weight: 600; }
+.admin-app .admin-editor-form .branded-select-trigger { min-height: 47px; }
+.admin-app .admin-filter-select .branded-select-trigger { min-height: 49px; }
+
+/* 11–20 · Page headers, headings, buttons and feedback */
+.admin-page-heading-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.admin-page-heading > :first-child { min-width: 0; }
+.admin-panel-heading { min-width: 0; }
+.admin-panel-heading > div { min-width: 0; }
+.admin-panel-heading h2, .admin-panel-heading h3 { text-wrap: balance; }
+.admin-panel-heading p { max-width: 58ch; }
+.admin-button-icon { display: inline-flex; align-items: center; justify-content: center; }
+.admin-button-spinner { width: 13px; height: 13px; flex: 0 0 13px; display: inline-block; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: admin-spin .7s linear infinite; }
+.admin-button-spinner + .admin-button-icon { display: none; }
+.admin-text-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: transparent; color: #8b734d; cursor: pointer; }
+.admin-text-button:hover { color: var(--admin-navy); text-decoration: underline; text-underline-offset: 4px; }
+.admin-inline-alert { display: flex; align-items: flex-start; gap: 10px; }
+.admin-feedback-mark { width: 22px; height: 22px; flex: 0 0 22px; display: grid; place-items: center; border: 1px solid currentColor; border-radius: 50%; font: 600 12px/1 "DM Sans",sans-serif; }
+.admin-inline-alert--success { border-color: #63866b; background: #edf4ee; color: #456e4e; }
+.admin-inline-alert--notice { border-color: #b39462; background: #f8f3e9; color: #80643a; }
+.admin-inline-alert--error { border-color: #b56b62; background: #fbefed; color: #8e4942; }
+.admin-form-feedback { margin: 0; }
+.admin-form-field { min-width: 0; display: grid; gap: 8px; color: #68727c; font-size: 14px; line-height: 1.6; }
+.admin-form-field-label { display: block; color: #68727c; }
+.admin-form-field-label i { color: #a0443d; font-style: normal; }
+.admin-form-field-hint { color: #8c959c; font-size: 12px; line-height: 1.6; }
+
+/* 21–30 · Search, cards, empty states and repeated patterns */
+.admin-search { min-width: 0; }
+.admin-search-icon { width: 25px; height: 25px; flex: 0 0 25px; display: grid; place-items: center; color: #ad956d; cursor: text; }
+.admin-search-icon span { font: 23px/1 "DM Sans",sans-serif; }
+.admin-search input { flex: 1; }
+.admin-search input[type="search"]::-webkit-search-cancel-button { display: none; }
+.admin-empty-state { contain: layout paint; }
+.admin-empty-state .admin-empty-mark { flex: 0 0 auto; }
+.admin-empty-state > p { text-wrap: pretty; }
+.admin-empty-state > button { margin-top: 4px; }
+.admin-loading-block { gap: 13px; }
+.admin-loading-block > span:last-child { color: #737e87; }
+.admin-status-pill { font-weight: 600; letter-spacing: 0; }
+.admin-contact-value button { transition: border-color .18s ease, background .18s ease, color .18s ease; }
+.admin-contact-value button:focus-visible { outline: 2px solid #b39462; outline-offset: 2px; }
+.admin-result-count { white-space: nowrap; }
+.admin-project-card-footer, .admin-media-card-footer { min-width: 0; }
+.admin-project-card-footer div, .admin-media-card-footer div { flex-wrap: wrap; }
+.admin-project-card-footer button, .admin-media-card-footer button { min-height: 36px; }
+.admin-editor-form { min-width: 0; }
+.admin-editor-form .admin-form-field { align-content: start; }
+.admin-editor-form .admin-form-field > input, .admin-editor-form .admin-form-field > textarea { min-width: 0; }
+
+/* 31–40 · Modal ergonomics, focus, scroll and responsive safety */
+.admin-modal-backdrop { z-index: 140; padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
+.admin-editor-modal { width: min(900px, 100%); max-height: min(92dvh, 940px); overscroll-behavior: contain; }
+.admin-editor-modal:focus { outline: none; }
+.admin-modal-heading { gap: 20px; }
+.admin-modal-heading > div { min-width: 0; }
+.admin-modal-heading h2 { text-wrap: balance; }
+.admin-close-button { flex: 0 0 40px; }
+.admin-modal-actions { display: flex; flex-wrap: wrap; }
+.admin-modal-actions > button { min-width: 120px; }
+.admin-media-editor { width: min(720px, 100%); }
+.admin-media-editor-preview { width: calc(100% - 48px); margin-inline: 24px; border: 1px solid #e8e3d9; }
+.admin-editor-form :where(input, textarea, select):disabled { background: #f3f1eb; color: #838b91; cursor: not-allowed; }
+.admin-cover-upload { min-width: 0; }
+.admin-cover-upload > div { min-width: 0; }
+.admin-upload-button { max-width: 100%; }
+.admin-modal-backdrop { -webkit-overflow-scrolling: touch; }
+
+/* 41–50 · More reliable interaction and information density */
+.admin-enquiries-layout, .admin-overview-grid, .admin-project-grid, .admin-media-grid { min-width: 0; }
+.admin-enquiry-detail { min-width: 0; }
+.admin-enquiry-list { overscroll-behavior: contain; }
+.admin-enquiry-row-top { min-width: 0; }
+.admin-enquiry-row-top strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-contact-value a, .admin-contact-value strong { overflow-wrap: anywhere; }
+.admin-notes-list article { overflow-wrap: anywhere; }
+.admin-activity-row time { font-variant-numeric: tabular-nums; }
+.admin-stat-card > strong, .admin-result-count, .admin-upload-progress { font-variant-numeric: tabular-nums; }
+.admin-media-card-body > strong, .admin-media-card-body > small { overflow-wrap: anywhere; }
+.admin-media-card-body > strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.admin-media-card-body > small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.admin-file-trigger:focus-within { outline: 3px solid rgba(179,148,98,.55); outline-offset: 3px; }
+.admin-file-trigger input { cursor: pointer; }
+.admin-file-trigger.is-disabled input { cursor: not-allowed; }
+
+/* 51–60 · Mobile fit, contrast and motion preferences */
+@media (max-width: 900px) {
+  .admin-page-heading { align-items: flex-start; }
+  .admin-page-heading-actions { justify-content: flex-start; }
+  .admin-app .admin-filter-select { flex: 1 1 175px; min-width: 0; }
+  .admin-app .admin-status-select { width: 100%; }
+  .admin-form-field-hint { font-size: 12px; }
+}
+@media (max-width: 680px) {
+  .admin-page-heading-actions { width: 100%; }
+  .admin-page-heading-actions > * { max-width: 100%; }
+  .admin-heading-meta { width: 100%; }
+  .admin-toolbar > .admin-select { flex: 1 1 145px; }
+  .admin-project-toolbar .admin-select { flex: 0 1 180px; }
+  .admin-app .branded-select-trigger { min-height: 46px; font-size: 14px; }
+  .admin-app .branded-select-option { min-height: 46px; font-size: 14px; }
+  .admin-modal-backdrop { padding: 0; align-items: flex-end; }
+  .admin-editor-modal { max-height: 94dvh; border-top-width: 3px; }
+  .admin-modal-heading { padding: 16px; }
+  .admin-editor-form { padding: 17px 16px calc(20px + env(safe-area-inset-bottom)); }
+  .admin-modal-actions { padding-bottom: env(safe-area-inset-bottom); }
+  .admin-modal-actions > button { flex: 1 1 0; min-width: 0; }
+  .admin-feedback-mark { margin-top: 1px; }
+  .admin-media-editor-preview { max-height: 170px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-button-spinner { animation: none; }
+  .admin-app .branded-select-trigger, .admin-app .branded-select-menu, .admin-app .branded-select-chevron, .admin-app .branded-select-option { transition: none; }
+}

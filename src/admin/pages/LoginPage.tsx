@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { AdminButton } from "../components";
 
 type LoginPageProps = {
   onLogin: (email: string, password: string) => Promise<void>;
@@ -49,7 +50,7 @@ export default function LoginPage({ onLogin, onResetPassword }: LoginPageProps) 
           <span className="admin-password-field"><input type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required maxLength={128} disabled={busy} aria-label="كلمة المرور"/><button type="button" onClick={() => setShowPassword((value) => !value)} aria-pressed={showPassword} aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}>{showPassword ? "إخفاء" : "إظهار"}</button></span>
         </label>
         {message && <p className="admin-form-message" role="alert" aria-live="assertive">{message}</p>}
-        <button className="admin-primary-button" type="submit" disabled={busy}>{busy ? "جارٍ التحقق..." : "دخول إلى لوحة التحكم"}<span>↗</span></button>
+        <AdminButton type="submit" loading={busy} loadingText="جارٍ التحقق..." icon="↗">دخول إلى لوحة التحكم</AdminButton>
       </form>
       <button className="admin-text-button" type="button" onClick={resetPassword} disabled={busy}>نسيت كلمة المرور؟</button>
       <div className="admin-login-footnote">كل حساب مسجّل يمكنه الدخول والوصول إلى لوحة الإدارة.</div>

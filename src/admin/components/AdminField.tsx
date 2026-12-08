@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
-type Props = { label: string; children: ReactNode; required?: boolean; hint?: string; className?: string };
+type Props = { label: string; children: ReactNode; htmlFor: string; required?: boolean; hint?: string; className?: string };
 
-export function AdminField({ label, children, required = false, hint, className = "" }: Props) {
-  return <label className={`admin-form-field ${className}`.trim()}>
-    <span className="admin-form-field-label">{label}{required && <i aria-hidden="true"> *</i>}</span>
+export function AdminField({ label, children, htmlFor, required = false, hint, className = "" }: Props) {
+  return <div className={`admin-form-field ${className}`.trim()}>
+    <label className="admin-form-field-label" htmlFor={htmlFor}>{label}{required && <i aria-hidden="true"> *</i>}</label>
     {children}
     {hint && <small className="admin-form-field-hint">{hint}</small>}
-  </label>;
+  </div>;
 }
