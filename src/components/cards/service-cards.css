@@ -149,8 +149,7 @@
   transition: clip-path .5s cubic-bezier(.4,0,.2,1);
 }
 .service-cards .card:focus-within { border-color: #101f35; }
-.service-cards .card:focus-within .flood,
-.service-cards .card:focus-within .icon { clip-path: polygon(0 0, 230% 0, 0 230%); }
+.service-cards .card:focus-within .flood { clip-path: polygon(0 0, 230% 0, 0 230%); }
 .service-cards .card:focus-within .body h3 { color: #fff; }
 .service-cards .card:focus-within .body p { color: #d6dde6; }
 .service-cards .card:focus-within .btn {
@@ -186,11 +185,6 @@
     grid-template-columns: minmax(0, 1fr);
     max-width: 420px;
   }
-}
-@media (max-width: 390px) {
-  .service-cards .body { padding-inline: 25px; }
-  .service-cards .body h3 { font-size: 20px; }
-  .service-cards .body p { font-size: 16px; line-height: 1.9; }
 }
 @media (prefers-reduced-motion: reduce) {
   .service-cards .card,
