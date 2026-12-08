@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { content } from "../content";
 import { useSiteLanguage, localizedPath } from "../contexts/LanguageContext";
 import { type ContentBlock, type SiteContent } from "../lib/contentModel";
+import { BrandAtmosphere } from "../components/brand/BrandAtmosphere";
 import { getPublishedContentBySlug } from "../lib/publicContent";
 import { applyContentSEO } from "../seo";
 function formatDate(value: string, lang: "ar" | "fr") {
@@ -56,6 +57,7 @@ export default function ContentArticlePage() {
   const immersive = item.heroLayout === "immersive" && Boolean(showImage);
   return <article className={"public-article public-article--" + item.heroLayout}>
     <header className={"public-article-hero" + (immersive ? " public-article-hero--immersive" : "")}>
+      <BrandAtmosphere tone={immersive ? "dark" : "light"} placement="hero" />
       <div className="container public-article-hero-inner">
         <h1>{title}</h1>
         {subtitle && <p className="public-article-subtitle">{subtitle}</p>}

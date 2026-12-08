@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { content } from "../content";
 import { localizedPath, useSiteLanguage } from "../contexts/LanguageContext";
 import { logoSrc, heroArtworkSrc } from "../config/assets";
-import { SectorGlyph } from "../components/brand/BrandGraphics";
 import { BrandAtmosphere } from "../components/brand/BrandAtmosphere";
 import { SectionHeading } from "../components/common/SectionHeading";
 import { ClosingStrip } from "../components/sections/ClosingStrip";
@@ -22,6 +21,7 @@ export default function HomePage() {
   }, []);
   return <>
     <section className="hero">
+      <BrandAtmosphere tone="dark" placement="hero" />
       <div className="container hero-inner">
         <div className="hero-copy">
           <h1><span className={lang === "ar" ? "hero-title-line hero-title-line-ar" : "hero-title-line"}>{t.home.titleA}</span><br /><em>{t.home.titleB}</em></h1>
@@ -57,7 +57,7 @@ export default function HomePage() {
       <div className="sector-grid">
         {t.sectors.map((sector, i) => <div className="sector-item" key={sector.title}>
           <BrandAtmosphere tone="light" />
-          <span className="sector-index">0{i + 1}</span><SectorGlyph index={i} /><div className="sector-copy"><h3>{sector.title}</h3><p>{sector.text}</p></div>
+          <span className="sector-index">0{i + 1}</span><div className="sector-copy"><h3>{sector.title}</h3><p>{sector.text}</p></div>
         </div>)}
       </div>
     </div></section>
