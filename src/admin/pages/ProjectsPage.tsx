@@ -96,11 +96,12 @@ export default function ProjectsPage() {
     if (form.status === "published" && (!form.coverImageUrl || !form.titleAr.trim() || !form.titleFr.trim())) {
       setMessage("لنشر المشروع، أضف صورة غلاف وعنواناً باللغتين."); return;
     }
-    setBusy(true); setMessage("");
+    setMessage("");
     const slug = (form.slug || form.titleFr || form.titleAr).trim().toLocaleLowerCase()
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "project";
     const duplicateSlug = items.some((item) => item.slug === slug && item.id !== editing?.id);
     if (duplicateSlug) { setMessage("هذا الرابط المختصر مستخدم في مشروع آخر. اختر رابطاً مختلفاً."); return; }
+    setBusy(true);
     const data = { ...form, slug, sortOrder: Number(form.sortOrder) || 0, updatedAt: serverTimestamp() };
     try {
       let id = editing?.id || "";
@@ -147,7 +148,7 @@ export default function ProjectsPage() {
       </article>)}</div>}
     {modalOpen && <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setModalOpen(false); }}>
       <section className="admin-editor-modal" role="dialog" aria-modal="true" aria-labelledby="project-editor-title" aria-describedby="project-editor-help">
-        <div className="admin-modal-heading"><div><h2 id="project-editor-title">{editing ? "تعديل المشروع" : "مشروع جديد"}</h2><p id="project-editor-help">أكمل المعلومات المطلوبة ثم احفظ التغييرات.</p></div><button className="admin-close-button" type="button" onClick={() => setModalOpen(false)} aria-label="إغلاق">×</button></div>
+        <div className="admin-modal-heading"><div><h2 id="project-editor-title">{editing ? "تعديل المشروع" : "مشروع جديد"}</h2><p id="project-editor-help">أكمل المعلومات المطلوبة ثم احفظ التغييرات.</p></div><button className="admin-close-button" type="button" onClick={() => setModalOpen(false)} disabled={busy} aria-label="إغلاق">×</button></div>
         <form className="admin-editor-form" onSubmit={save}>
           <div className="admin-form-section-title">المعلومات الأساسية</div>
           <div className="admin-form-grid">

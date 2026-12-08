@@ -43,7 +43,7 @@ export default function LoginPage({ onLogin, onResetPassword }: LoginPageProps) 
       <p>أدخل بيانات حساب الإدارة للوصول إلى لوحة التحكم.</p>
       <form onSubmit={submit} aria-label="تسجيل الدخول إلى لوحة الإدارة">
         <label>البريد الإلكتروني
-          <input type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} autoFocus value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={160} disabled={busy} aria-label="البريد الإلكتروني"/>
+          <input type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={160} disabled={busy} aria-label="البريد الإلكتروني"/>
         </label>
         <label>كلمة المرور
           <span className="admin-password-field"><input type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required maxLength={128} disabled={busy} aria-label="كلمة المرور"/><button type="button" onClick={() => setShowPassword((value) => !value)} aria-pressed={showPassword} aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}>{showPassword ? "إخفاء" : "إظهار"}</button></span>

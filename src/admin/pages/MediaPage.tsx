@@ -162,7 +162,7 @@ export default function MediaPage() {
     <p className="admin-media-footnote">الأرشفة تخفي الصورة من الموقع مع الاحتفاظ بالملف في مكتبة الصور. الحذف النهائي يتم من حساب خدمة الصور.</p>
     {editing && <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setEditing(null); }}>
       <section className="admin-editor-modal admin-media-editor" role="dialog" aria-modal="true" aria-labelledby="media-editor-title" aria-describedby="media-editor-help">
-        <div className="admin-modal-heading"><div><h2 id="media-editor-title">تعديل بيانات الصورة</h2><p id="media-editor-help">حسّن الوصف البديل والتسمية قبل نشر الصورة.</p></div><button className="admin-close-button" type="button" onClick={() => setEditing(null)} aria-label="إغلاق">×</button></div>
+        <div className="admin-modal-heading"><div><h2 id="media-editor-title">تعديل بيانات الصورة</h2><p id="media-editor-help">حسّن الوصف البديل والتسمية قبل نشر الصورة.</p></div><button className="admin-close-button" type="button" onClick={() => setEditing(null)} disabled={busy} aria-label="إغلاق">×</button></div>
         <img className="admin-media-editor-preview" src={editing.downloadURL} alt={editing.altAr || editing.fileName}/>
         <form className="admin-editor-form" onSubmit={save}>
           <div className="admin-form-grid">
