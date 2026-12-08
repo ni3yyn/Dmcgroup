@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 176" role="img" aria-labelledby="title">
   <title id="title">DMC Group</title>
-  <g transform="translate(0 2) scale(.96)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M24 131C36 117 49 97 62 73C76 47 91 26 113 21C128 18 141 26 142 40C144 52 136 65 129 76L111 105C94 130 72 149 43 158" stroke="#F7F6F2" stroke-width="19"/>
-    <path d="M48 145C66 130 81 110 95 84C108 60 118 44 131 40C140 37 149 43 148 53C148 61 140 73 134 83" stroke="#D7B779" stroke-width="13"/>
-    <path d="M66 151C82 138 96 119 108 97C118 79 127 67 138 62" stroke="#F7F6F2" stroke-width="7"/>
+  <g transform="translate(0 35) scale(1.16)">
+    <path fill="#f7f6f2" d="M0 52.25L23 35V85H0ZM29 18L53 0V85H29Z"/>
+    <path fill="#b68e61" d="M59 17L79 32V85H59ZM85 49L100 60.25V85H85Z"/>
   </g>
-  <text x="188" y="103" fill="#F7F6F2" font-family="Georgia, 'Times New Roman', serif" font-size="88" font-weight="500" letter-spacing="-3">DMC</text>
-  <text x="197" y="145" fill="#D7B779" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="600" letter-spacing="11">GROUP</text>
+  <text x="158" y="105" fill="#f7f6f2" font-family="Georgia, 'Times New Roman', serif" font-size="79" font-weight="500" letter-spacing="-3">DMC</text>
+  <text x="165" y="145" fill="#b68e61" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" letter-spacing="10">GROUP</text>
 </svg>

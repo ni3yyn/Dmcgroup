@@ -74,8 +74,9 @@ for (const asset of requiredAssets) {
 
 const faviconSvg = readFileSync(join(root, "public/favicon.svg"), "utf8");
 if (faviconSvg.includes("<rect") || faviconSvg.includes("<text") ||
-    !faviconSvg.includes('stroke="#B9945B"') || !faviconSvg.includes('stroke="#101F35"')) {
-  throw new Error("The SVG favicon must be the transparent DMC ribbon symbol only, without a background or lettering.");
+    !faviconSvg.includes('fill="#b68e61"') || !faviconSvg.includes('fill="#1b3047"') ||
+    !faviconSvg.includes("M0 52.25L23 35V85H0Z")) {
+  throw new Error("The SVG favicon must use the selected transparent four-column DMC mark only, without a background or lettering.");
 }
 function verifyTransparentPng(path, expectedSize) {
   const png = readFileSync(join(root, path));
@@ -89,6 +90,7 @@ function verifyTransparentPng(path, expectedSize) {
 }
 verifyTransparentPng("public/favicon-48.png", 48);
 verifyTransparentPng("public/apple-touch-icon.png", 180);
+verifyTransparentPng("public/assets/dmc-group-mark.png", 512);
 
 const schemaScriptStart = '<script id="dmc-structured-data" type="application/ld+json">';
 for (const route of routes) {

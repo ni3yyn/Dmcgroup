@@ -2,61 +2,70 @@ import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { deflateSync } from "node:zlib";
 
-const ribbons = [
+const polygons = [
   {
-    color: [16, 31, 53],
-    width: 19,
-    points: [[24,131],[36,117],[49,97],[62,73],[76,47],[91,26],[113,21],[128,18],[141,26],[142,40],[144,52],[136,65],[129,76],[111,105],[94,130],[72,149],[43,158]],
+    color: [27, 48, 71],
+    points: [[0, 52.25], [23, 35], [23, 85], [0, 85]],
   },
   {
-    color: [185, 148, 91],
-    width: 13,
-    points: [[48,145],[66,130],[81,110],[95,84],[108,60],[118,44],[131,40],[140,37],[149,43],[148,53],[148,61],[140,73],[134,83]],
+    color: [27, 48, 71],
+    points: [[29, 18], [53, 0], [53, 85], [29, 85]],
   },
   {
-    color: [16, 31, 53],
-    width: 7,
-    points: [[66,151],[82,138],[96,119],[108,97],[118,79],[127,67],[138,62]],
+    color: [182, 142, 97],
+    points: [[59, 17], [79, 32], [79, 85], [59, 85]],
+  },
+  {
+    color: [182, 142, 97],
+    points: [[85, 49], [100, 60.25], [100, 85], [85, 85]],
   },
 ];
 
 const samples = 4;
 
-function segmentDistanceSquared(px, py, x1, y1, x2, y2) {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const lengthSquared = dx * dx + dy * dy;
-  const projection = lengthSquared === 0
-    ? 0
-    : Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lengthSquared));
-  const nearestX = x1 + projection * dx;
-  const nearestY = y1 + projection * dy;
-  return (px - nearestX) ** 2 + (py - nearestY) ** 2;
+function isInsidePolygon(x, y, points) {
+  let inside = false;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i, i += 1) {
+    const [xi, yi] = points[i];
+    const [xj, yj] = points[j];
+    const crosses = (yi > y) !== (yj > y) &&
+      x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
+    if (crosses) inside = !inside;
+  }
+  return inside;
 }
 
 function paint(size) {
   const stride = size * 4 + 1;
   const raw = Buffer.alloc(stride * size);
-  const scale = 172 / size;
+  const scale = size / 100;
+  const verticalOffset = (size - size * 0.85) / 2;
 
   for (let y = 0; y < size; y += 1) {
     const rowOffset = y * stride;
     raw[rowOffset] = 0;
+
     for (let x = 0; x < size; x += 1) {
-      let red = 0, green = 0, blue = 0, covered = 0;
+      let red = 0;
+      let green = 0;
+      let blue = 0;
+      let covered = 0;
+
       for (let sy = 0; sy < samples; sy += 1) {
         for (let sx = 0; sx < samples; sx += 1) {
-          const px = (x + (sx + .5) / samples) * scale;
-          const py = (y + (sy + .5) / samples) * scale;
+          const pixelX = x + (sx + 0.5) / samples;
+          const pixelY = y + (sy + 0.5) / samples;
+          const markX = pixelX / scale;
+          const markY = (pixelY - verticalOffset) / scale;
+          if (markY < 0 || markY > 85) continue;
+
           let sampleColor = null;
-          for (const ribbon of ribbons) {
-            const radiusSquared = (ribbon.width / 2) ** 2;
-            for (let i = 0; i < ribbon.points.length - 1; i += 1) {
-              if (segmentDistanceSquared(px, py, ...ribbon.points[i], ...ribbon.points[i + 1]) <= radiusSquared) {
-                sampleColor = ribbon.color;
-              }
+          for (const polygon of polygons) {
+            if (isInsidePolygon(markX, markY, polygon.points)) {
+              sampleColor = polygon.color;
             }
           }
+
           if (sampleColor) {
             red += sampleColor[0];
             green += sampleColor[1];
@@ -65,27 +74,33 @@ function paint(size) {
           }
         }
       }
-      if (covered) {
+
+      if (covered > 0) {
         const offset = rowOffset + 1 + x * 4;
         raw[offset] = Math.round(red / covered);
         raw[offset + 1] = Math.round(green / covered);
         raw[offset + 2] = Math.round(blue / covered);
-        raw[offset + 3] = Math.round(covered * 255 / (samples * samples));
+        raw[offset + 3] = Math.round((covered * 255) / (samples * samples));
       }
     }
   }
+
   return encodePng(size, size, raw);
 }
 
 const crcTable = Array.from({ length: 256 }, (_, index) => {
   let value = index;
-  for (let bit = 0; bit < 8; bit += 1) value = (value & 1) ? (0xedb88320 ^ (value >>> 1)) : (value >>> 1);
+  for (let bit = 0; bit < 8; bit += 1) {
+    value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+  }
   return value >>> 0;
 });
 
 function crc32(buffer) {
   let crc = 0xffffffff;
-  for (const byte of buffer) crc = crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+  for (const byte of buffer) {
+    crc = crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+  }
   return (crc ^ 0xffffffff) >>> 0;
 }
 
@@ -107,15 +122,24 @@ function encodePng(width, height, raw) {
   header[10] = 0;
   header[11] = 0;
   header[12] = 0;
+
   return Buffer.concat([
-    Buffer.from([137,80,78,71,13,10,26,10]),
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
     chunk("IHDR", header),
     chunk("IDAT", deflateSync(raw, { level: 9 })),
     chunk("IEND", Buffer.alloc(0)),
   ]);
 }
 
-for (const [path, size] of [["public/favicon-48.png",48],["public/apple-touch-icon.png",180],["public/icon-192.png",192],["public/icon-512.png",512]]) {
+const outputs = [
+  ["public/favicon-48.png", 48],
+  ["public/apple-touch-icon.png", 180],
+  ["public/icon-192.png", 192],
+  ["public/icon-512.png", 512],
+  ["public/assets/dmc-group-mark.png", 512],
+];
+
+for (const [path, size] of outputs) {
   writeFileSync(resolve(process.cwd(), path), paint(size));
-  process.stdout.write("Generated DMC ribbon icon: " + path + " (" + size + "px)\\n");
+  process.stdout.write("Generated DMC four-column icon: " + path + " (" + size + "px)\n");
 }

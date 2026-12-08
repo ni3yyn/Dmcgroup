@@ -139,9 +139,8 @@ export function SectorGlyph({ index }: { index: number }) {
 }
 
 /*
- * Section divider: a rule with a diamond datum in the centre. The viewBox stretches with the
- * container (preserveAspectRatio="none"), so strokes are non-scaling to keep line weight
- * constant at any width.
+ * Section divider: the selected four-column DMC mark centred between two rules. The viewBox
+ * stretches with the container (preserveAspectRatio="none"), while the mark retains its shape.
  */
 export function BrandDivider({ tone = "light", className = "" }: { tone?: "light" | "dark"; className?: string }) {
   return (
@@ -153,11 +152,10 @@ export function BrandDivider({ tone = "light", className = "" }: { tone?: "light
       focusable="false"
     >
       <path vectorEffect="non-scaling-stroke" className="divider-rule" d="M8 18H438M522 18H952" />
-      <path vectorEffect="non-scaling-stroke" className="divider-side" d="M438 13V23M522 13V23" />
-      <path vectorEffect="non-scaling-stroke" className="divider-diamond" d="M461 28C469 22 475 14 480 5" />
-      <path vectorEffect="non-scaling-stroke" className="divider-inner" d="M472 30C480 24 486 16 491 7" />
-      <path vectorEffect="non-scaling-stroke" className="divider-inner" d="M481 29C489 23 495 15 500 6" />
-      <circle className="divider-dot" cx="481" cy="18" r="1.7" />
+      <g transform="translate(459 .15) scale(.42)">
+        <path fill={tone === "dark" ? "#f7f6f2" : "#1b3047"} d="M0 52.25L23 35V85H0ZM29 18L53 0V85H29Z" />
+        <path fill="#b68e61" d="M59 17L79 32V85H59ZM85 49L100 60.25V85H85Z" />
+      </g>
     </svg>
   );
 }
