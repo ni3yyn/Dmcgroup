@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { CONTENT_TYPE_LABELS, type SiteContent } from "../../lib/contentModel";
 import { localizedPath } from "../../contexts/LanguageContext";
+import { BrandAtmosphere } from "../brand/BrandAtmosphere";
 type Props = { item: SiteContent; lang: "ar" | "fr" };
 function publishedDate(value: string, lang: "ar" | "fr") {
   if (!value) return "";
@@ -17,6 +18,7 @@ export default function ContentCard({ item, lang }: Props) {
     <Link className="public-update-card-link" to={localizedPath(lang, "/updates/" + item.slug)} aria-label={title}>
       {item.coverImageUrl && item.showCoverImage && <div className="public-update-image"><img src={item.coverImageUrl} alt={coverAlt || title} loading="lazy" decoding="async"/></div>}
       <div className="public-update-copy">
+        <BrandAtmosphere tone="light" />
         <div className="public-update-meta"><span className="public-update-type">{labels[lang]}</span>
           {item.publishedAt && <time dateTime={item.publishedAt}>{publishedDate(item.publishedAt, lang)}</time>}
         </div>

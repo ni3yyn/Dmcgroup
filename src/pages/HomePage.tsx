@@ -22,7 +22,6 @@ export default function HomePage() {
   }, []);
   return <>
     <section className="hero">
-      <BrandAtmosphere tone="dark" />
       <div className="container hero-inner">
         <div className="hero-copy">
           <h1><span className={lang === "ar" ? "hero-title-line hero-title-line-ar" : "hero-title-line"}>{t.home.titleA}</span><br /><em>{t.home.titleB}</em></h1>
@@ -57,6 +56,7 @@ export default function HomePage() {
       <SectionHeading eyebrow={t.home.sectorsEyebrow} title={t.home.sectorsTitle} text={t.home.sectorsText} />
       <div className="sector-grid">
         {t.sectors.map((sector, i) => <div className="sector-item" key={sector.title}>
+          <BrandAtmosphere tone="light" />
           <span className="sector-index">0{i + 1}</span><SectorGlyph index={i} /><div className="sector-copy"><h3>{sector.title}</h3><p>{sector.text}</p></div>
         </div>)}
       </div>

@@ -3,14 +3,12 @@ import { content } from "../content";
 import { localizedPath, useSiteLanguage } from "../contexts/LanguageContext";
 import { contactInfo } from "../config/contactInfo";
 import { BrandDivider } from "../components/brand/BrandGraphics";
-import { BrandAtmosphere } from "../components/brand/BrandAtmosphere";
 import { footerLogoSrc } from "../config/assets";
 
 export default function Footer() {
   const { lang } = useSiteLanguage();
   const t = content[lang];
   return <footer className="site-footer">
-    <BrandAtmosphere tone="dark" />
     <BrandDivider tone="dark" className="footer-divider" />
     <div className="container footer-main">
       <div className="footer-brand-block">

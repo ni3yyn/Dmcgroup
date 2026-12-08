@@ -67,78 +67,13 @@
 .page-main .public-updates-section { min-height: 0; }
 .page-main .public-content-loading { min-height: 160px; }
 
-/* Inclined ribbon texture repeated at section edges. */
-:is(
-  .section-services,
-  .section-sectors,
-  .section-about,
-  .section-services-detail,
-  .service-story,
-  .service-photo-section,
-  .gallery-section,
-  .public-projects-section,
-  .public-updates-section,
-  .contact-section
-) {
-  position: relative;
-  isolation: isolate;
-}
-:is(
-  .section-services,
-  .section-sectors,
-  .section-about,
-  .section-services-detail,
-  .service-story,
-  .service-photo-section,
-  .gallery-section,
-  .public-projects-section,
-  .public-updates-section,
-  .contact-section
-)::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset-block-start: 16px;
-  inset-inline-end: 0;
-  width: clamp(125px, 19vw, 230px);
-  height: clamp(150px, 19vw, 230px);
-  pointer-events: none;
-  opacity: .14;
-  background-image: repeating-linear-gradient(
-    112deg,
-    transparent 0 22px,
-    rgba(16,31,53,.28) 23px 24px,
-    transparent 25px 46px
-  );
-  transform: rotate(-8deg) scale(1.08);
-  transform-origin: center;
-  mask-image: radial-gradient(ellipse at 70% 25%, #000 0%, transparent 76%);
-}
-:is(
-  .section-services,
-  .section-sectors,
-  .section-about,
-  .section-services-detail,
-  .service-story,
-  .service-photo-section,
-  .gallery-section,
-  .public-projects-section,
-  .public-updates-section,
-  .contact-section
-) > .container {
-  position: relative;
-  z-index: 1;
-}
-
 /* Branded content panels instead of large unstructured blank areas. */
 .page-main .about-detail-grid {
   gap: clamp(30px, 4vw, 58px);
 }
 .about-detail-mark {
   overflow: hidden;
-  background:
-    linear-gradient(rgba(255,255,255,.82), rgba(255,255,255,.82)),
-    repeating-linear-gradient(112deg, transparent 0 20px, rgba(185,148,91,.16) 21px 22px, transparent 23px 42px);
+  background: linear-gradient(135deg, #fff 0%, #f7f5ef 100%);
   box-shadow: 0 15px 38px rgba(16,31,53,.045);
 }
 .about-detail-mark img {
@@ -168,19 +103,6 @@
   border: 1px solid #e5e0d6;
   background: linear-gradient(135deg, #fff 0%, #fbfaf7 100%);
 }
-.page-main .sector-grid-large .sector-item::after {
-  content: "";
-  position: absolute;
-  inset-inline-end: -29px;
-  inset-block-end: -43px;
-  width: 118px;
-  height: 118px;
-  border: 0;
-  background: repeating-linear-gradient(112deg, transparent 0 12px, rgba(177,151,96,.2) 13px 14px, transparent 15px 26px);
-  transform: rotate(-12deg) skewX(-18deg);
-  mask-image: linear-gradient(90deg, transparent, #000 32%, transparent);
-  pointer-events: none;
-}
 .page-main .sector-grid-large .sector-item > * {
   position: relative;
   z-index: 1;
@@ -201,8 +123,6 @@
   padding: 12px 8px;
   border: 1px solid #e5dfd3;
   background-color: #f2efe8;
-  background-image: repeating-linear-gradient(112deg, transparent 0 13px, rgba(177,151,96,.2) 14px 15px, transparent 16px 29px);
-  background-size: 30px 30px;
 }
 .page-main .section-services-detail .service-detail-body h2 {
   min-height: 70px;
@@ -228,17 +148,6 @@
   background: linear-gradient(145deg, #1a2e47 0%, #0d1b2f 100%);
   color: #fff;
   isolation: isolate;
-}
-.page-main .contact-aside::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  pointer-events: none;
-  opacity: .38;
-  background-image: repeating-linear-gradient(112deg, transparent 0 16px, rgba(223,200,158,.33) 17px 18px, transparent 19px 36px);
-  background-size: 42px 42px;
-  mask-image: linear-gradient(135deg, #000, transparent 78%);
 }
 .page-main .contact-aside > * {
   position: relative;
@@ -283,9 +192,7 @@
 .page-main .empty-projects {
   min-height: 270px;
   border-color: #e1dbcf;
-  background:
-    linear-gradient(rgba(255,255,255,.91), rgba(255,255,255,.91)),
-    repeating-linear-gradient(112deg, transparent 0 22px, rgba(185,148,91,.14) 23px 24px, transparent 25px 46px);
+  background: #fff;
 }
 .page-main .empty-projects h2 { margin-top: 18px; }
 .page-main .public-project-card {
@@ -301,46 +208,7 @@
   transform: translateY(-2px);
 }
 .page-main .public-project-copy { position: relative; }
-.page-main .public-project-copy::after {
-  content: "";
-  position: absolute;
-  inset-inline-end: 14px;
-  inset-block-end: 12px;
-  width: 24px;
-  height: 24px;
-  border: 0;
-  background: repeating-linear-gradient(112deg, transparent 0 7px, rgba(177,151,96,.35) 8px 9px, transparent 10px 16px);
-  transform: rotate(-16deg) skewX(-18deg);
-  pointer-events: none;
-}
-.page-main .public-media-card {
-  border: 0;
-  border-bottom: 2px solid #d9c49d;
-  background: #f1efe9;
-}
-.page-main .public-media-card figcaption {
-  padding: 12px 15px;
-  background: #fff;
-}
-.page-main .public-article-hero:not(.public-article-hero--immersive) {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  background: linear-gradient(110deg, #f7f6f2 0%, #efede7 100%);
-}
-.page-main .public-article-hero-inner {
-  position: relative;
-  z-index: 1;
-}
-.page-main .public-article-hero:not(.public-article-hero--immersive) h1 {
-  font-size: clamp(31px, 4.2vw, 51px);
-  line-height: 1.32;
-}
-.page-main .public-article-body {
-  padding-top: clamp(30px, 4vw, 48px);
-  padding-bottom: clamp(48px, 6vw, 72px);
-}
-.page-main .public-article-paragraph { font-size: 16px; line-height: 2.05; }
+
 
 /* Mobile page intro rhythm; background artwork remains independent and full bleed. */
 @media (max-width: 760px) {
@@ -451,4 +319,83 @@
 @media (max-width: 760px) {
   .site-header .brand-logo { width: 146px; max-height: 58px; }
   .site-footer .footer-logo { width: 168px; }
+}
+
+
+/* Brand atmosphere is a contained card-edge detail, never a page-wide overlay. */
+.dmc-brand-atmosphere {
+  position: absolute;
+  z-index: 0;
+  inset-block: 8px;
+  inset-inline-end: 0;
+  display: block;
+  width: clamp(48px, 18%, 68px);
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .72;
+  mask-image: linear-gradient(270deg, #000 0%, rgba(0,0,0,.78) 38%, transparent 100%);
+  -webkit-mask-image: linear-gradient(270deg, #000 0%, rgba(0,0,0,.78) 38%, transparent 100%);
+}
+.dmc-brand-atmosphere svg { display: block; width: 100%; height: 100%; }
+.dmc-brand-atmosphere .atmosphere-navy { fill: #1b3047; opacity: .14; }
+.dmc-brand-atmosphere .atmosphere-gold { fill: #b68e61; opacity: .19; }
+.dmc-brand-atmosphere--dark .atmosphere-navy { fill: #f7f6f2; opacity: .15; }
+.dmc-brand-atmosphere--dark .atmosphere-gold { fill: #b68e61; opacity: .2; }
+html[dir="rtl"] .dmc-brand-atmosphere {
+  mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.78) 38%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.78) 38%, transparent 100%);
+}
+
+/* Each card reserves its edge strip so the motif never sits beneath copy or controls. */
+.service-card {
+  overflow: hidden;
+  padding-inline-end: 70px;
+}
+.service-card .dmc-brand-atmosphere { width: 58px; }
+.service-card > :not(.dmc-brand-atmosphere):not(.service-card-frame) {
+  position: relative;
+  z-index: 1;
+}
+.public-update-copy {
+  position: relative;
+  overflow: hidden;
+  padding-inline-end: 68px;
+}
+.public-update-copy .dmc-brand-atmosphere { width: 58px; }
+.public-update-copy > :not(.dmc-brand-atmosphere) {
+  position: relative;
+  z-index: 1;
+}
+.public-project-copy {
+  position: relative;
+  overflow: hidden;
+  padding-inline-end: 68px;
+}
+.public-project-copy .dmc-brand-atmosphere { width: 58px; }
+.public-project-copy > :not(.dmc-brand-atmosphere) {
+  position: relative;
+  z-index: 1;
+}
+.sector-item {
+  position: relative;
+  overflow: hidden;
+  padding-inline-end: 76px;
+}
+.sector-item .dmc-brand-atmosphere { width: 62px; }
+.sector-item > :not(.dmc-brand-atmosphere) {
+  position: relative;
+  z-index: 1;
+}
+.page-main .sector-grid-large .sector-item { padding-inline-end: 78px; }
+
+@media (max-width: 760px) {
+  .service-card { padding-inline-end: 66px; }
+  .public-update-copy,
+  .public-project-copy { padding-inline-end: 64px; }
+  .sector-item,
+  .page-main .sector-grid-large .sector-item { padding-inline-end: 68px; }
+  .dmc-brand-atmosphere { inset-block: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dmc-brand-atmosphere { transition: none; }
 }
