@@ -1,9 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <title>DMC Group</title>
-  <rect width="512" height="512" rx="112" fill="#101F35"/>
-  <g transform="translate(40 36) scale(2.48)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M24 131C36 117 49 97 62 73C76 47 91 26 113 21C128 18 141 26 142 40C144 52 136 65 129 76L111 105C94 130 72 149 43 158" stroke="#F7F6F2" stroke-width="19"/>
-    <path d="M48 145C66 130 81 110 95 84C108 60 118 44 131 40C140 37 149 43 148 53C148 61 140 73 134 83" stroke="#D7B779" stroke-width="13"/>
-    <path d="M66 151C82 138 96 119 108 97C118 79 127 67 138 62" stroke="#F7F6F2" stroke-width="7"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="172" height="172" viewBox="0 0 172 172" role="img" aria-labelledby="title">
+  <title id="title">DMC Group ribbon mark</title>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 131C36 117 49 97 62 73C76 47 91 26 113 21C128 18 141 26 142 40C144 52 136 65 129 76L111 105C94 130 72 149 43 158" stroke="#101F35" stroke-width="19"/>
+    <path d="M48 145C66 130 81 110 95 84C108 60 118 44 131 40C140 37 149 43 148 53C148 61 140 73 134 83" stroke="#B9945B" stroke-width="13"/>
+    <path d="M66 151C82 138 96 119 108 97C118 79 127 67 138 62" stroke="#101F35" stroke-width="7"/>
   </g>
 </svg>
