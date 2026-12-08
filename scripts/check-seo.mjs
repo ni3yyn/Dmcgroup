@@ -44,6 +44,18 @@ if (!robots.includes("Sitemap: " + siteUrl + "/sitemap.xml")) {
   throw new Error("robots.txt does not reference the sitemap");
 }
 
+function assertIndexable(html, location) {
+  const robotsTags = [...html.matchAll(/<meta\s+name="(?:robots|googlebot)"[^>]*>/gi)].map(([tag]) => tag);
+  if (robotsTags.length < 2) throw new Error("Missing robots/googlebot index directives: " + location);
+  for (const tag of robotsTags) {
+    const content = tag.match(/content="([^"]*)"/i)?.[1]?.toLowerCase() || "";
+    if (!content.includes("index") || content.includes("noindex") || content.includes("none")) {
+      throw new Error("Public page is not indexable (" + tag + "): " + location);
+    }
+  }
+}
+assertIndexable(rootHtml, "/");
+
 const requiredAssets = [
   "public/favicon.svg",
   "public/favicon-48.png",
@@ -83,6 +95,8 @@ for (const route of routes) {
   if (!html.includes('<html lang="' + lang + '"')) throw new Error("Incorrect document language: " + route);
   if (!html.includes('id="root">') || !html.includes("<h1")) throw new Error("Missing server-rendered page content: " + route);
   if (!html.includes('rel="canonical" href="' + siteUrl + route + '"')) throw new Error("Missing or incorrect canonical: " + route);
+  assertIndexable(html, route);
+  if (html.includes('content="noindex')) throw new Error("Public page contains a noindex directive: " + route);
   if (!html.includes('href="' + basePath + '/favicon.svg"') ||
       !html.includes('href="' + basePath + '/favicon-48.png"') ||
       !html.includes('href="' + basePath + '/apple-touch-icon.png"')) {
@@ -131,4 +145,9 @@ for (const route of routes) {
   }
 }
 
-console.log("Production SEO checks passed: " + routes.length + " localized routes, transparent house-only favicons, canonical/hreflang, PNG social metadata, Organization/WebSite/WebPage/Service/Breadcrumb JSON-LD, sitemap and robots.");
+const adminHtml = readFileSync(join(root, "dist/admin/index.html"), "utf8");
+if (!adminHtml.includes('content="noindex,nofollow,noarchive"')) {
+  throw new Error("The private /admin app must remain excluded from search indexing.");
+}
+
+console.log("Production SEO checks passed: " + routes.length + " localized, indexable routes; private admin noindex; canonical/hreflang; JSON-LD, sitemap and robots.");
