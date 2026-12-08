@@ -3,10 +3,11 @@ import { Link, useParams } from "react-router-dom";
 import { content } from "../content";
 import { useSiteLanguage, localizedPath } from "../contexts/LanguageContext";
 import { type ContentBlock, type SiteContent } from "../lib/contentModel";
+import { usePrerenderedContent } from "../lib/PrerenderedContent";
 import { BrandAtmosphere } from "../components/brand/BrandAtmosphere";
 import { BannerAtmosphere } from "../components/brand/BannerAtmosphere";
 import { getPublishedContentBySlug } from "../lib/publicContent";
-import { applyContentSEO } from "../seo";
+import { applyContentSEO, applyContentUnavailableSEO } from "../seo";
 function formatDate(value: string, lang: "ar" | "fr") {
   if (!value) return "";
   const date = new Date(value + (value.length === 10 ? "T12:00:00" : ""));
@@ -34,16 +35,34 @@ export default function ContentArticlePage() {
   const { slug = "" } = useParams<{ slug: string }>();
   const { lang } = useSiteLanguage();
   const labels = content[lang];
-  const [item, setItem] = useState<SiteContent | null>(null);
-  const [loading, setLoading] = useState(true);
+  const prerenderedItem = usePrerenderedContent(slug);
+  const [item, setItem] = useState<SiteContent | null>(prerenderedItem);
+  const [loading, setLoading] = useState(!prerenderedItem);
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    getPublishedContentBySlug(slug).then((result) => { if (active) setItem(result); })
-      .catch(() => { if (active) setItem(null); }).finally(() => { if (active) setLoading(false); });
+    if (prerenderedItem) {
+      setItem(prerenderedItem);
+      setLoading(false);
+    } else {
+      setItem(null);
+      setLoading(true);
+    }
+
+    // Revalidate the static snapshot against Firestore so CMS edits and archives
+    // appear without requiring a new website deployment.
+    getPublishedContentBySlug(slug)
+      .then((result) => { if (active) setItem(result); })
+      .catch(() => {
+        // Keep generated content usable if the CMS is temporarily unavailable.
+        if (active && !prerenderedItem) setItem(null);
+      })
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [slug]);
-  useEffect(() => { if (item) applyContentSEO(item, lang); }, [item, lang]);
+  }, [slug, prerenderedItem]);
+  useEffect(() => {
+    if (item) applyContentSEO(item, lang);
+    else if (!loading) applyContentUnavailableSEO(lang);
+  }, [item, lang, loading]);
   if (loading) return <section className="section"><div className="container public-content-loading" aria-live="polite">{lang === "ar" ? "جارٍ تحميل المحتوى..." : "Chargement du contenu..."}</div></section>;
   if (!item) return <section className="section"><div className="container empty-projects">
     <h1>{lang === "ar" ? "هذا المحتوى غير متاح" : "Ce contenu n'est pas disponible"}</h1>

@@ -1,4 +1,4 @@
-import { collection, getDocs, limit, query, where } from "firebase/firestore";
+import { collection, documentId, getDocs, limit, orderBy, query, startAfter, where, type DocumentData, type QueryConstraint, type QueryDocumentSnapshot } from "firebase/firestore";
 import { db } from "./firebase";
 import type { ContentBlock, ContentType, SiteContent } from "./contentModel";
 export type PublicContent = SiteContent;
@@ -14,7 +14,7 @@ export type PublicMedia = {
 const isContentType = (value: unknown): value is ContentType =>
   value === "project" || value === "news" || value === "article" || value === "announcement" || value === "job";
 
-function normalizeContent(id: string, raw: Record<string, unknown>, source: "content" | "projects"): PublicContent {
+export function normalizeContent(id: string, raw: Record<string, unknown>, source: "content" | "projects"): PublicContent {
   const contentType = isContentType(raw.contentType) ? raw.contentType : "project";
   const descriptionAr = typeof raw.descriptionAr === "string" ? raw.descriptionAr : "";
   const descriptionFr = typeof raw.descriptionFr === "string" ? raw.descriptionFr : "";
@@ -54,21 +54,62 @@ function publishedOrder(a: PublicContent, b: PublicContent) {
   if (dateA !== dateB) return dateB - dateA;
   return (a.sortOrder || 0) - (b.sortOrder || 0);
 }
-export async function getPublishedContent(): Promise<PublicContent[]> {
-  if (!db) return [];
-  const [contentSnapshot, projectSnapshot] = await Promise.all([
-    getDocs(query(collection(db, "content"), where("status", "==", "published"), limit(200))),
-    getDocs(query(collection(db, "projects"), where("status", "==", "published"), limit(200))),
-  ]);
+const PUBLIC_CONTENT_PAGE_SIZE = 100;
+
+async function loadPublishedCollection(source: "content" | "projects", slug?: string): Promise<PublicContent[]> {
+  if (!db) {
+    if (slug) throw new Error("Firestore is unavailable; article content could not be revalidated.");
+    return [];
+  }
+
+  const items: PublicContent[] = [];
+  let cursor: QueryDocumentSnapshot<DocumentData> | undefined;
   const today = new Date().toISOString().slice(0, 10);
-  return [
-    ...contentSnapshot.docs.map((item) => normalizeContent(item.id, item.data(), "content")),
-    ...projectSnapshot.docs.map((item) => normalizeContent(item.id, item.data(), "projects")),
-  ].filter((item) => item.contentType !== "job" || !item.expiresAt || item.expiresAt >= today).sort(publishedOrder);
+
+  while (true) {
+    const constraints: QueryConstraint[] = [
+      where("status", "==", "published"),
+      orderBy(documentId(), "asc"),
+    ];
+    if (cursor) constraints.push(startAfter(cursor));
+    constraints.push(limit(PUBLIC_CONTENT_PAGE_SIZE));
+
+    const snapshot = await getDocs(query(collection(db, source), ...constraints));
+    for (const document of snapshot.docs) {
+      const item = normalizeContent(document.id, document.data(), source);
+      if (item.contentType === "job" && item.expiresAt && item.expiresAt < today) continue;
+      if (slug) {
+        if (item.slug === slug) return [item];
+      } else {
+        items.push(item);
+      }
+    }
+
+    if (snapshot.docs.length < PUBLIC_CONTENT_PAGE_SIZE) break;
+    const nextCursor = snapshot.docs[snapshot.docs.length - 1];
+    if (cursor?.id === nextCursor.id) {
+      throw new Error("Firestore pagination did not advance while reading " + source + ".");
+    }
+    cursor = nextCursor;
+  }
+
+  return items;
 }
+
+export async function getPublishedContent(): Promise<PublicContent[]> {
+  const [contentItems, projectItems] = await Promise.all([
+    loadPublishedCollection("content"),
+    loadPublishedCollection("projects"),
+  ]);
+  return [...contentItems, ...projectItems].sort(publishedOrder);
+}
+
 export async function getPublishedContentBySlug(slug: string): Promise<PublicContent | null> {
-  const items = await getPublishedContent();
-  return items.find((item) => item.slug === slug) || null;
+  const [contentItems, projectItems] = await Promise.all([
+    loadPublishedCollection("content", slug),
+    loadPublishedCollection("projects", slug),
+  ]);
+  return contentItems[0] || projectItems[0] || null;
 }
 export async function getPublishedProjects(): Promise<PublicProject[]> {
   const items = await getPublishedContent();

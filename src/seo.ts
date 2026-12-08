@@ -143,38 +143,66 @@ export function applyPageSEO(input: SEOInput) {
 }
 
 
-export function applyContentSEO(item: SiteContent, lang: Language) {
+export function getContentSEO(item: SiteContent, lang: Language) {
   const path = "/updates/" + encodeURIComponent(item.slug);
   const url = siteUrl + "/" + lang + path;
-  const alternateLanguage = lang === "ar" ? "fr" : "ar";
   const title = (lang === "ar" ? item.seoTitleAr : item.seoTitleFr) ||
     (lang === "ar" ? item.titleAr : item.titleFr) + " | DMC Group";
   const description = ((lang === "ar" ? item.seoDescriptionAr : item.seoDescriptionFr) ||
     (lang === "ar" ? item.summaryAr : item.summaryFr) ||
     (lang === "ar" ? item.titleAr : item.titleFr)).slice(0, 170);
   const image = item.coverImageUrl || socialImage;
+  const imageAlt = (lang === "ar" ? item.coverImageAltAr : item.coverImageAltFr) || title;
   const author = lang === "ar" ? item.authorAr : item.authorFr;
-  document.title = title;
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": item.contentType === "job" ? "JobPosting" : item.contentType === "news" ? "NewsArticle" : "Article",
+    headline: lang === "ar" ? item.titleAr : item.titleFr,
+    description,
+    image,
+    datePublished: item.publishedAt || undefined,
+    inLanguage: lang === "ar" ? "ar-DZ" : "fr-DZ",
+    author: author ? { "@type": "Person", name: author } : { "@type": "Organization", name: brand },
+    publisher: { "@type": "Organization", name: brand, logo: { "@type": "ImageObject", url: siteUrl + "/assets/dmc-group-mark.png" } },
+    mainEntityOfPage: url,
+  };
+  return {
+    title, description, url, image, imageAlt,
+    alternates: [
+      { lang: "ar-DZ", url: siteUrl + "/ar" + path },
+      { lang: "fr-DZ", url: siteUrl + "/fr" + path },
+      { lang: "x-default", url: siteUrl + "/ar" + path },
+    ],
+    structuredData,
+  };
+}
+
+export function applyContentSEO(item: SiteContent, lang: Language) {
+  const seo = getContentSEO(item, lang);
+  document.title = seo.title;
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-  setMeta("description", description);
+  setMeta("description", seo.description);
   setMeta("robots", "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1");
+  setMeta("googlebot", "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1");
   setMeta("og:type", "article", "property");
   setMeta("og:site_name", brand, "property");
-  setMeta("og:title", title, "property");
-  setMeta("og:description", description, "property");
-  setMeta("og:url", url, "property");
-  setMeta("og:image", image, "property");
-  setMeta("og:image:secure_url", image, "property");
-  setMeta("og:image:alt", (lang === "ar" ? item.coverImageAltAr : item.coverImageAltFr) || title, "property");
+  setMeta("og:title", seo.title, "property");
+  setMeta("og:description", seo.description, "property");
+  setMeta("og:url", seo.url, "property");
+  setMeta("og:image", seo.image, "property");
+  setMeta("og:image:secure_url", seo.image, "property");
+  setMeta("og:image:alt", seo.imageAlt, "property");
+  setMeta("og:locale", lang === "ar" ? "ar_DZ" : "fr_DZ", "property");
+  setMeta("og:locale:alternate", lang === "ar" ? "fr_DZ" : "ar_DZ", "property");
   setMeta("twitter:card", "summary_large_image");
-  setMeta("twitter:title", title);
-  setMeta("twitter:description", description);
-  setMeta("twitter:image", image);
-  setLink("canonical", url);
-  setLink("alternate", siteUrl + "/ar" + path, "ar-DZ");
-  setLink("alternate", siteUrl + "/fr" + path, "fr-DZ");
-  setLink("alternate", siteUrl + "/ar" + path, "x-default");
+  setMeta("twitter:title", seo.title);
+  setMeta("twitter:description", seo.description);
+  setMeta("twitter:image", seo.image);
+  setMeta("twitter:image:alt", seo.imageAlt);
+  setLink("canonical", seo.url);
+  seo.alternates.forEach((alternate) => setLink("alternate", alternate.url, alternate.lang));
+
   let script = document.getElementById("dmc-structured-data") as HTMLScriptElement | null;
   if (!script) {
     script = document.createElement("script");
@@ -182,14 +210,18 @@ export function applyContentSEO(item: SiteContent, lang: Language) {
     script.type = "application/ld+json";
     document.head.appendChild(script);
   }
-  script.textContent = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": item.contentType === "job" ? "JobPosting" : item.contentType === "news" ? "NewsArticle" : "Article",
-    headline: lang === "ar" ? item.titleAr : item.titleFr,
-    description, image, datePublished: item.publishedAt || undefined,
-    inLanguage: lang === "ar" ? "ar-DZ" : "fr-DZ",
-    author: author ? { "@type": "Person", name: author } : { "@type": "Organization", name: brand },
-    publisher: { "@type": "Organization", name: brand, logo: { "@type": "ImageObject", url: siteUrl + "/assets/dmc-group-mark.png" } },
-    mainEntityOfPage: url,
-  });
+  script.textContent = JSON.stringify(seo.structuredData);
+}
+
+export function applyContentUnavailableSEO(lang: Language) {
+  document.title = lang === "ar" ? "المحتوى غير متاح | DMC Group" : "Contenu indisponible | DMC Group";
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  setMeta("robots", "noindex,nofollow");
+  setMeta("googlebot", "noindex,nofollow");
+  setMeta("description", lang === "ar"
+    ? "هذا المحتوى غير منشور أو لم يعد متاحاً."
+    : "Ce contenu n'est pas publié ou n'est plus disponible.");
+  document.head.querySelectorAll('link[rel="canonical"], link[rel="alternate"]').forEach((element) => element.remove());
+  document.getElementById("dmc-structured-data")?.remove();
 }

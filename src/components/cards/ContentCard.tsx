@@ -15,7 +15,7 @@ export default function ContentCard({ item, lang }: Props) {
   const coverAlt = lang === "ar" ? item.coverImageAltAr : item.coverImageAltFr;
   const labels = CONTENT_TYPE_LABELS[item.contentType];
   return <article className="public-update-card">
-    <Link className="public-update-card-link" to={localizedPath(lang, "/updates/" + item.slug)} aria-label={title}>
+    <Link className="public-update-card-link" to={localizedPath(lang, "/updates/" + encodeURIComponent(item.slug))} aria-label={title}>
       {item.coverImageUrl && item.showCoverImage && <div className="public-update-image"><img src={item.coverImageUrl} alt={coverAlt || title} loading="lazy" decoding="async"/></div>}
       <div className="public-update-copy">
         <BrandAtmosphere tone="light" />

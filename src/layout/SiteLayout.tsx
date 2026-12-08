@@ -55,7 +55,11 @@ export default function SiteLayout() {
     if (lenis) lenis.scrollTo(0, { immediate: true });
     else window.scrollTo({ top: 0, behavior: "auto" });
     const path = location.pathname.replace(/^\/(?:ar|fr)(?=\/|$)/, "") || "/";
-    applyPageSEO({ lang, path, services: content[lang].services });
+    // Article documents carry their own build-time or CMS-derived SEO metadata.
+    // Preserve that metadata rather than briefly replacing it with the updates-listing SEO.
+    if (!/^\/updates\/[^/]+$/.test(path)) {
+      applyPageSEO({ lang, path, services: content[lang].services });
+    }
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [location.pathname, lang]);

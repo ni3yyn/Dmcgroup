@@ -16,7 +16,15 @@
       },
       {
         "source": "/admin/**",
-        "destination": "/index.html"
+        "destination": "/admin/index.html"
+      },
+      {
+        "source": "/ar/**",
+        "destination": "/app-shell.html"
+      },
+      {
+        "source": "/fr/**",
+        "destination": "/app-shell.html"
       }
     ],
     "headers": [

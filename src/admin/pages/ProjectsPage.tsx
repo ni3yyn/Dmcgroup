@@ -241,8 +241,10 @@ export default function ProjectsPage() {
       setMessage("قبل النشر، أضف ملخصاً أو محتوى فعلياً باللغتين."); setMessageTone("notice"); return;
     }
     const slug = safeSlug(form.slug || form.titleFr, form.contentType);
+    const normalizedSlug = slug.toLocaleLowerCase("en-US");
     const duplicate = items.some((item) =>
-      item.slug === slug && !(editing && item.id === editing.id && item.source === editing.source)
+      item.slug.toLocaleLowerCase("en-US") === normalizedSlug &&
+      !(editing && item.id === editing.id && item.source === editing.source)
     );
     if (duplicate) { setMessage("هذا الرابط مستخدم في محتوى آخر. اختر رابطاً مختلفاً."); setMessageTone("error"); return; }
     setBusy(true); setMessage("");
