@@ -63,6 +63,8 @@ const requiredAssets = [
   "public/favicon.svg",
   "public/favicon-48.png",
   "public/apple-touch-icon.png",
+  "public/icon-192.png",
+  "public/icon-512.png",
   "public/assets/dmc-social-card.png",
   "public/assets/dmc-group-mark.png"
 ];
@@ -72,8 +74,8 @@ for (const asset of requiredAssets) {
 
 const faviconSvg = readFileSync(join(root, "public/favicon.svg"), "utf8");
 if (faviconSvg.includes("<rect") || faviconSvg.includes("<text") ||
-    !faviconSvg.includes('stroke="#B39462"') || !faviconSvg.includes('stroke="#18283D"')) {
-  throw new Error("The SVG favicon must be the transparent house mark only, without a background or lettering.");
+    !faviconSvg.includes('stroke="#B9945B"') || !faviconSvg.includes('stroke="#101F35"')) {
+  throw new Error("The SVG favicon must be the transparent DMC ribbon symbol only, without a background or lettering.");
 }
 function verifyTransparentPng(path, expectedSize) {
   const png = readFileSync(join(root, path));
