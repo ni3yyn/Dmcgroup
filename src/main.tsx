@@ -12,6 +12,9 @@ import "./components/common/brand-layout.css";
 import "./components/brand/banner-atmosphere.css";
 import "./layout/header.css";
 
+// Enable the preloaded Google Fonts stylesheet without an inline HTML event handler.
+document.getElementById("dmc-google-fonts")?.setAttribute("media", "all");
+
 hydrateRoot(
   document.getElementById("root")!,
   <React.StrictMode>
