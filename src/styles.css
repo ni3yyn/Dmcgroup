@@ -726,3 +726,67 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
   }
 }
 
+/* Subject-led service illustration motion: each drawing performs one quiet action. */
+@media (hover: hover) and (pointer: fine) {
+  .service-card .art-mop,
+  .service-card .art-crane-hook,
+  .service-card .art-wrench,
+  .service-card .art-property-sign {
+    transform-box: fill-box;
+  }
+
+  .service-card .art-mop {
+    transform-origin: 64% 0%;
+  }
+  .service-card:hover .art-mop {
+    animation: dmc-mop-sweep .82s cubic-bezier(.45,0,.55,1) infinite;
+  }
+
+  .service-card .art-crane-hook {
+    transform-origin: 50% 0%;
+  }
+  .service-card:hover .art-crane-hook {
+    animation: dmc-crane-lift 1.05s ease-in-out infinite alternate;
+  }
+
+  .service-card .art-wrench {
+    transform-origin: 0% 50%;
+  }
+  .service-card:hover .art-wrench {
+    animation: dmc-wrench-turn .72s ease-in-out infinite alternate;
+  }
+
+  .service-card .art-property-sign {
+    transform-origin: 0% 25%;
+  }
+  .service-card:hover .art-property-sign {
+    animation: dmc-sign-sway 1.15s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes dmc-mop-sweep {
+  0%, 100% { transform: rotate(-1.8deg) translateX(-1px); }
+  50% { transform: rotate(1.8deg) translateX(1.5px); }
+}
+@keyframes dmc-crane-lift {
+  from { transform: translateY(0); }
+  to { transform: translateY(2.5px); }
+}
+@keyframes dmc-wrench-turn {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
+}
+@keyframes dmc-sign-sway {
+  from { transform: rotate(-1.8deg); }
+  to { transform: rotate(1.8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-card:hover .art-mop,
+  .service-card:hover .art-crane-hook,
+  .service-card:hover .art-wrench,
+  .service-card:hover .art-property-sign {
+    animation: none !important;
+  }
+}
+

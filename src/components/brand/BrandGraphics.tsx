@@ -45,11 +45,13 @@ export function ServiceIllustration({ kind, className = "" }: ServiceIllustratio
           <path className="art-structure" d="M32 76H84" />
           <path className="art-outline" d="M35 76L41 112H75L81 76" />
           <path className="art-detail" d="M38 76C38 54 78 54 78 76M39 88Q44 84 49 88T59 88T69 88T79 88" />
-          <path className="art-outline" d="M124 76L132 14" />
-          <circle className="art-dot" cx="132" cy="14" r="2.5" />
-          <path className="art-panel" d="M110 84C102 86 97 94 98 102V106a5.2 5.2 0 0 0 10.4 0a5.2 5.2 0 0 0 10.4 0a5.2 5.2 0 0 0 10.4 0a5.2 5.2 0 0 0 10.4 0a5.2 5.2 0 0 0 10.4 0V102C151 94 146 86 138 84Z" />
-          <path className="art-detail" d="M108.4 90V106M118.8 90V106M129.2 90V106M139.6 90V106" />
-          <path className="art-accent art-draw" pathLength="1" d="M109 76H139V84H109ZM110 84C102 86 97 94 98 102V106a5.2 5.2 0 0 0 10.4 0a5.2 5.2 0 0 0 10.4 0a5.2 5.2 0 0 0 10.4 0a5.2 5.2 0 0 0 10.4 0a5.2 5.2 0 0 0 10.4 0V102C151 94 146 86 138 84Z" />
+          <g className="art-mop">
+            <path className="art-outline" d="M124 76L132 14" />
+            <circle className="art-dot" cx="132" cy="14" r="2.5" />
+            <path className="art-panel" d="M110 84C102 86 97 94 98 102V106a5.2 5.2 0 0 0 10.4 0a5.2 5.2 0 0 0 10.4 0a5.2 5.2 0 0 0 10.4 0a5.2 5.2 0 0 0 10.4 0a5.2 5.2 0 0 0 10.4 0V102C151 94 146 86 138 84Z" />
+            <path className="art-detail" d="M108.4 90V106M118.8 90V106M129.2 90V106M139.6 90V106" />
+            <path className="art-accent art-draw" pathLength="1" d="M109 76H139V84H109ZM110 84C102 86 97 94 98 102V106a5.2 5.2 0 0 0 10.4 0a5.2 5.2 0 0 0 10.4 0a5.2 5.2 0 0 0 10.4 0a5.2 5.2 0 0 0 10.4 0a5.2 5.2 0 0 0 10.4 0V102C151 94 146 86 138 84Z" />
+          </g>
         </g>
       )}
 
@@ -65,7 +67,9 @@ export function ServiceIllustration({ kind, className = "" }: ServiceIllustratio
           <path className="art-panel" d="M138 24H150V36H138Z" />
           <path className="art-outline" d="M138 24H150V36H138Z" />
           <circle className="art-dot" cx="122" cy="6" r="2" />
-          <path className="art-accent art-draw" pathLength="1" d="M86 24V31L79 40M86 31L93 40M76 40H96V44H76Z" />
+          <g className="art-crane-hook">
+            <path className="art-accent art-draw" pathLength="1" d="M86 24V31L79 40M86 31L93 40M76 40H96V44H76Z" />
+          </g>
         </g>
       )}
 
@@ -76,8 +80,12 @@ export function ServiceIllustration({ kind, className = "" }: ServiceIllustratio
           <circle className="art-ring-inner" cx="82" cy="62" r="13" />
           <path className="art-detail" d="M81.8 87.2L77.3 88.9L73.6 85.8L74.4 81.1L78.9 79.4L82.6 82.5ZM64.5 72.8L60.0 74.4L56.3 71.3L57.2 66.6L61.7 65.0L65.4 68.1ZM68.4 50.6L63.9 52.3L60.3 49.2L61.1 44.5L65.6 42.8L69.3 45.9ZM89.6 42.9L85.1 44.6L81.4 41.5L82.2 36.8L86.7 35.1L90.4 38.2ZM106.8 57.4L102.3 59.0L98.6 55.9L99.5 51.2L104.0 49.6L107.7 52.7Z" />
           <path className="art-outline" d="M102.9 79.5L98.4 81.2L94.7 78.1L95.6 73.4L100.1 71.7L103.7 74.8Z" />
-          <path className="art-panel" d={WRENCH} transform={WRENCH_PLACEMENT} />
-          <path className="art-accent art-draw" pathLength="1" d={WRENCH} transform={WRENCH_PLACEMENT} />
+          <g transform={WRENCH_PLACEMENT}>
+            <g className="art-wrench">
+              <path className="art-panel" d={WRENCH} />
+              <path className="art-accent art-draw" pathLength="1" d={WRENCH} />
+            </g>
+          </g>
         </g>
       )}
 
@@ -88,8 +96,10 @@ export function ServiceIllustration({ kind, className = "" }: ServiceIllustratio
           <path className="art-structure" d="M32 76L66 46L100 76" />
           <path className="art-detail" d="M60 94H72V112H60ZM46 84H56V94H46ZM76 84H86V94H76Z" />
           <path className="art-outline" d="M156 112V54H122" />
-          <path className="art-detail" d="M126 54V62M146 54V62M127 70H145M127 76H138" />
-          <path className="art-accent art-draw" pathLength="1" d="M122 62H150V86H122Z" />
+          <g className="art-property-sign">
+            <path className="art-detail" d="M126 54V62M146 54V62M127 70H145M127 76H138" />
+            <path className="art-accent art-draw" pathLength="1" d="M122 62H150V86H122Z" />
+          </g>
         </g>
       )}
     </svg>
