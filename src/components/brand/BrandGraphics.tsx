@@ -154,9 +154,10 @@ export function BrandDivider({ tone = "light", className = "" }: { tone?: "light
     >
       <path vectorEffect="non-scaling-stroke" className="divider-rule" d="M8 18H438M522 18H952" />
       <path vectorEffect="non-scaling-stroke" className="divider-side" d="M438 13V23M522 13V23" />
-      <path vectorEffect="non-scaling-stroke" className="divider-diamond" d="M480 4L494 18L480 32L466 18Z" />
-      <path vectorEffect="non-scaling-stroke" className="divider-inner" d="M480 11L487 18L480 25L473 18Z" />
-      <circle className="divider-dot" cx="480" cy="18" r="2" />
+      <path vectorEffect="non-scaling-stroke" className="divider-diamond" d="M461 28C469 22 475 14 480 5" />
+      <path vectorEffect="non-scaling-stroke" className="divider-inner" d="M472 30C480 24 486 16 491 7" />
+      <path vectorEffect="non-scaling-stroke" className="divider-inner" d="M481 29C489 23 495 15 500 6" />
+      <circle className="divider-dot" cx="481" cy="18" r="1.7" />
     </svg>
   );
 }
