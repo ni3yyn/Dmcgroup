@@ -27,13 +27,10 @@ service cloud.firestore {
         && data.company is string && data.company.size() <= 120
         && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 24
         && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
-        && (data.service == 'cleaning'
-          || data.service == 'construction'
-          || data.service == 'maintenance'
-          || data.service == 'real-estate')
+        && data['service'] in ['cleaning', 'construction', 'maintenance', 'real-estate']
         && data.location is string && data.location.size() >= 2 && data.location.size() <= 180
         && data.details is string && data.details.size() >= 10 && data.details.size() <= 2000
-        && (data.locale == 'ar' || data.locale == 'fr')
+        && data['locale'] in ['ar', 'fr']
         && data.status == 'new'
         && data.source == 'website'
         && data.createdAt == request.time
