@@ -193,7 +193,7 @@ html[dir="rtl"] .page-main .public-article-hero:not(.public-article-hero--immers
     --fade: linear-gradient(to bottom, #000 0%, #000 30%, rgba(0,0,0,.7) 55%, rgba(0,0,0,.25) 80%, transparent 100%);
   }
   .dmc-page-banner .page-intro-inner,
-  .page-main .public-article-hero:not(.public-article-hero).dmc-article-banner .public-article-hero-inner {
+  .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-hero-inner {
     grid-column: 1;
     grid-row: 2;
     min-height: 0;
