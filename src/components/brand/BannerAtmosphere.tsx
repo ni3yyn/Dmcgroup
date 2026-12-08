@@ -77,7 +77,7 @@ export function BannerAtmosphere({ variant = "banner", direction = "ltr" }: { va
             ? (direction === "rtl" ? x / width : 1 - x / width) + (y / height) * 0.12
             : narrow
               ? y / height
-              : (x + y) / (width + 0.55 * height);
+              : ((direction === "rtl" ? x : width - x) + y * 0.55) / (width + 0.55 * height);
         const opacity = 0.96 * (1 - smooth(0.18, 0.98, t));
         if (opacity < 0.025) continue;
 
@@ -101,7 +101,7 @@ export function BannerAtmosphere({ variant = "banner", direction = "ltr" }: { va
   }, [size, variant, direction]);
 
   return (
-    <div className={"dmc-banner-art" + (variant === "home-hero" ? " dmc-banner-art--home-hero dmc-banner-art--" + direction : "")} ref={artRef} aria-hidden="true">
+    <div className={"dmc-banner-art dmc-banner-art--" + direction + (variant === "home-hero" ? " dmc-banner-art--home-hero" : "")} ref={artRef} aria-hidden="true">
       <div className="dmc-banner-wash" />
       <svg viewBox={"0 0 " + Math.max(1, size.width) + " " + Math.max(1, size.height)} fill="currentColor" focusable="false">
         <defs>

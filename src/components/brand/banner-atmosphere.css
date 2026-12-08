@@ -2,9 +2,9 @@
    with the SVG marks kept upright. */
 .dmc-page-banner,
 .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner {
-  direction: ltr;
+  direction: inherit;
   display: grid;
-  grid-template-columns: minmax(0, 37%) minmax(0, 63%);
+  grid-template-columns: minmax(0, 63%) minmax(0, 37%);
   grid-template-rows: minmax(320px, auto) auto;
   min-height: 321px;
   overflow: hidden;
@@ -16,14 +16,14 @@
 
 .dmc-banner-art {
   position: relative;
-  grid-column: 1;
+  grid-column: 2;
   grid-row: 1;
   min-width: 0;
   min-height: 320px;
   overflow: hidden;
   container-type: size;
-  -webkit-mask-image: linear-gradient(to right, #000 68%, rgba(0,0,0,.65) 81%, rgba(0,0,0,.22) 92%, transparent 100%);
-  mask-image: linear-gradient(to right, #000 68%, rgba(0,0,0,.65) 81%, rgba(0,0,0,.22) 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, #000 68%, rgba(0,0,0,.65) 81%, rgba(0,0,0,.22) 92%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 68%, rgba(0,0,0,.65) 81%, rgba(0,0,0,.22) 92%, transparent 100%);
 }
 .dmc-banner-art > svg {
   position: absolute;
@@ -41,12 +41,14 @@
   position: absolute;
   inset: 0;
   --end: calc(70.7cqw + 39cqh);
+  --wash-angle: 225deg;
+  --wash-edge: 100%;
   background:
-    radial-gradient(55% 60% at 0% 108%, rgba(222,178,118,.75), transparent 100%),
-    radial-gradient(80% 80% at 0% -10%, rgba(74,112,150,.6), transparent 100%),
-    linear-gradient(135deg, #20374f, #0f2033);
+    radial-gradient(55% 60% at var(--wash-edge) 108%, rgba(222,178,118,.75), transparent 100%),
+    radial-gradient(80% 80% at var(--wash-edge) -10%, rgba(74,112,150,.6), transparent 100%),
+    linear-gradient(var(--wash-angle), #20374f, #0f2033);
   --fade: linear-gradient(
-    135deg,
+    var(--wash-angle),
     #000 0,
     #000 calc(var(--end) * .3),
     rgba(0,0,0,.93) calc(var(--end) * .41),
@@ -62,32 +64,37 @@
   pointer-events: none;
 }
 
+html[dir="rtl"] .dmc-page-banner,
+html[dir="rtl"] .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner {
+  background: linear-gradient(270deg, #f1efe9 0%, #efede6 50%, #eeece5 66%, #e8e4db 100%);
+}
+.dmc-banner-art--rtl {
+  -webkit-mask-image: linear-gradient(to right, #000 68%, rgba(0,0,0,.65) 81%, rgba(0,0,0,.22) 92%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 68%, rgba(0,0,0,.65) 81%, rgba(0,0,0,.22) 92%, transparent 100%);
+}
+.dmc-banner-art--rtl .dmc-banner-wash {
+  --wash-angle: 135deg;
+  --wash-edge: 0%;
+}
+
 .dmc-page-banner .page-intro-inner,
 .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-hero-inner {
   direction: inherit;
-  grid-column: 2;
+  grid-column: 1;
   grid-row: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  width: auto;
+  width: 100%;
   max-width: none;
   min-width: 0;
   min-height: 320px;
   margin: 0;
-  padding: 48px clamp(24px, 11.15vw, 212px) 52px 32px;
+  padding: 48px clamp(24px, 4vw, 56px) 52px;
   position: relative;
   z-index: 1;
-}
-html[dir="rtl"] .dmc-page-banner .page-intro-inner,
-html[dir="rtl"] .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-hero-inner {
-  direction: rtl;
-}
-html[dir="ltr"] .dmc-page-banner .page-intro-inner,
-html[dir="ltr"] .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-hero-inner {
-  direction: ltr;
-  padding: 48px 32px 52px clamp(24px, 11.15vw, 212px);
+  text-align: start;
 }
 
 .dmc-page-banner .page-intro-copy {
@@ -186,17 +193,12 @@ html[dir="ltr"] .page-main .public-article-hero:not(.public-article-hero--immers
     --fade: linear-gradient(to bottom, #000 0%, #000 30%, rgba(0,0,0,.7) 55%, rgba(0,0,0,.25) 80%, transparent 100%);
   }
   .dmc-page-banner .page-intro-inner,
-  .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-hero-inner {
+  .page-main .public-article-hero:not(.public-article-hero).dmc-article-banner .public-article-hero-inner {
     grid-column: 1;
     grid-row: 2;
     min-height: 0;
     width: 100%;
-    padding: 16px 24px 36px;
-  }
-  html[dir="rtl"] .dmc-page-banner .page-intro-inner,
-  html[dir="ltr"] .dmc-page-banner .page-intro-inner,
-  html[dir="rtl"] .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-hero-inner,
-  html[dir="ltr"] .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-hero-inner {
+    margin: 0;
     padding: 16px 24px 36px;
   }
   .dmc-page-banner .page-intro h1,
