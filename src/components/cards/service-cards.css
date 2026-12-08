@@ -127,6 +127,26 @@
   fill-opacity: 1;
 }
 
+/* In French, keep the card artwork anchored to the opposite (right) edge. */
+.service-cards:dir(ltr) .corner {
+  left: auto;
+  right: 0;
+}
+.service-cards:dir(ltr) .corner::before {
+  left: auto;
+  right: 0;
+  background:
+    radial-gradient(90% 90% at 100% 0%, rgba(74,112,150,.65), transparent 100%),
+    linear-gradient(225deg, #20374f, #0f2033);
+  --fade: linear-gradient(225deg, #000 0%, #000 17%, rgba(0,0,0,.92) 22%, rgba(0,0,0,.72) 27%, rgba(0,0,0,.46) 32%, rgba(0,0,0,.22) 37%, rgba(0,0,0,.06) 41%, transparent 44%);
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
+.service-cards:dir(ltr) .icon {
+  left: auto;
+  right: -24px;
+}
+
 /* Hover and keyboard focus flood the card diagonally from its corner. */
 .service-cards .flood {
   position: absolute;

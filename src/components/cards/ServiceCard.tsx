@@ -96,9 +96,10 @@ export default function ServiceCard({ service, ctaLabel, seed }: ServiceCardProp
     const result: { key: string; opacity: number; transform: string; lit: boolean }[] = [];
     for (let row = 0; row < 12; row += 1) {
       for (let column = row % 2; column < 12; column += 2) {
-        const x = 16 + column * MARK_STEP;
+        const logicalX = 16 + column * MARK_STEP;
+        const x = lang === "fr" ? cornerSize - logicalX : logicalX;
         const y = 15 + row * MARK_STEP;
-        const distance = (x + y) / cornerSize;
+        const distance = (logicalX + y) / cornerSize;
         const opacity = 0.96 * (1 - smooth(0.25, 1.1, distance));
         if (distance > 1.02 || opacity < 0.05) continue;
 
@@ -113,7 +114,7 @@ export default function ServiceCard({ service, ctaLabel, seed }: ServiceCardProp
       }
     }
     return result;
-  }, [cornerSize, seed]);
+  }, [cornerSize, seed, lang]);
 
   return (
     <article className="card">
