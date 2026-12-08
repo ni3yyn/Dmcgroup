@@ -22,7 +22,7 @@ export default function HomePage() {
   }, []);
   return <>
     <section className="hero">
-      <BannerAtmosphere variant="home-hero" />
+      <BannerAtmosphere variant="home-hero" direction={lang === "ar" ? "rtl" : "ltr"} />
       <div className="container hero-inner">
         <div className="hero-copy">
           <h1><span className={lang === "ar" ? "hero-title-line hero-title-line-ar" : "hero-title-line"}>{t.home.titleA}</span><br /><em>{t.home.titleB}</em></h1>

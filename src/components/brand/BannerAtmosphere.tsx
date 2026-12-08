@@ -22,7 +22,7 @@ function smooth(start: number, end: number, value: number) {
  * Repeated DMC wordmark atmosphere for page banners.
  * The mark itself stays upright; only the repeating lattice runs at 45 degrees.
  */
-export function BannerAtmosphere({ variant = "banner" }: { variant?: "banner" | "home-hero" }) {
+export function BannerAtmosphere({ variant = "banner", direction = "ltr" }: { variant?: "banner" | "home-hero"; direction?: "rtl" | "ltr" }) {
   const artRef = useRef<HTMLDivElement>(null);
   const markId = "dmc-banner-mark-" + useId().replace(/:/g, "");
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -72,7 +72,14 @@ export function BannerAtmosphere({ variant = "banner" }: { variant?: "banner" | 
         const y = (v - u) * Math.SQRT1_2 + 8;
         if (x < -20 || x > width + 20 || y < -20 || y > height + 20) continue;
 
-        const t = narrow ? y / height : (x + y) / (width + 0.55 * height);
+        const t =
+          variant === "home-hero"
+            ? narrow
+              ? 1 - y / height
+              : (direction === "rtl" ? x : width - x) / width + (y / height) * 0.12
+            : narrow
+              ? y / height
+              : (x + y) / (width + 0.55 * height);
         const opacity = 0.96 * (1 - smooth(0.18, 0.98, t));
         if (opacity < 0.025) continue;
 
@@ -93,7 +100,7 @@ export function BannerAtmosphere({ variant = "banner" }: { variant?: "banner" | 
     }
 
     return result;
-  }, [size]);
+  }, [size, variant, direction]);
 
   return (
     <div className={"dmc-banner-art" + (variant === "home-hero" ? " dmc-banner-art--home-hero" : "")} ref={artRef} aria-hidden="true">
