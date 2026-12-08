@@ -22,7 +22,7 @@ function smooth(start: number, end: number, value: number) {
  * Repeated DMC wordmark atmosphere for page banners.
  * The mark itself stays upright; only the repeating lattice runs at 45 degrees.
  */
-export function BannerAtmosphere() {
+export function BannerAtmosphere({ variant = "banner" }: { variant?: "banner" | "home-hero" }) {
   const artRef = useRef<HTMLDivElement>(null);
   const markId = "dmc-banner-mark-" + useId().replace(/:/g, "");
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -96,7 +96,7 @@ export function BannerAtmosphere() {
   }, [size]);
 
   return (
-    <div className="dmc-banner-art" ref={artRef} aria-hidden="true">
+    <div className={"dmc-banner-art" + (variant === "home-hero" ? " dmc-banner-art--home-hero" : "")} ref={artRef} aria-hidden="true">
       <div className="dmc-banner-wash" />
       <svg viewBox={"0 0 " + Math.max(1, size.width) + " " + Math.max(1, size.height)} fill="currentColor" focusable="false">
         <defs>

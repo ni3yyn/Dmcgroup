@@ -236,3 +236,72 @@ html[dir="ltr"] .page-main .public-article-hero:not(.public-article-hero--immers
   .dmc-banner-art,
   .dmc-banner-art * { transition: none; }
 }
+
+
+/* Homepage hero: the same upright 45-degree DMC lattice, softened to sit
+   behind the existing copy and architectural illustration rather than
+   becoming a second banner layout. */
+.hero > .dmc-banner-art--home-hero {
+  position: absolute;
+  z-index: 0;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: block;
+  width: 58%;
+  height: 100%;
+  min-height: 0;
+  grid-column: auto;
+  grid-row: auto;
+  container-type: size;
+  -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.88) 46%, rgba(0,0,0,.36) 78%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.88) 46%, rgba(0,0,0,.36) 78%, transparent 100%);
+}
+html[dir="rtl"] .hero > .dmc-banner-art--home-hero {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.88) 46%, rgba(0,0,0,.36) 78%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.88) 46%, rgba(0,0,0,.36) 78%, transparent 100%);
+}
+.hero > .dmc-banner-art--home-hero > svg {
+  opacity: .26;
+  color: #d9b47f;
+}
+.hero > .dmc-banner-art--home-hero use { fill-opacity: .58; }
+.hero > .dmc-banner-art--home-hero use.lit {
+  fill: #fff0d4;
+  fill-opacity: .82;
+}
+.hero > .dmc-banner-art--home-hero .dmc-banner-wash {
+  background:
+    radial-gradient(58% 68% at 100% 100%, rgba(201,170,115,.22), transparent 100%),
+    radial-gradient(78% 76% at 100% 0%, rgba(93,129,165,.25), transparent 100%),
+    linear-gradient(135deg, rgba(43,68,96,.30), rgba(16,31,53,.08));
+  opacity: .72;
+  -webkit-mask-image: linear-gradient(135deg, transparent 0%, rgba(0,0,0,.28) 35%, #000 100%);
+  mask-image: linear-gradient(135deg, transparent 0%, rgba(0,0,0,.28) 35%, #000 100%);
+}
+
+@media (max-width: 760px) {
+  .hero > .dmc-banner-art--home-hero {
+    inset-inline: 0;
+    inset-block: auto 0;
+    width: 100%;
+    height: 43%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.28) 35%, #000 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.28) 35%, #000 100%);
+  }
+  .hero > .dmc-banner-art--home-hero > svg { opacity: .23; }
+  .hero > .dmc-banner-art--home-hero .dmc-banner-wash {
+    background:
+      radial-gradient(85% 75% at 52% 100%, rgba(201,170,115,.20), transparent 100%),
+      radial-gradient(90% 80% at 18% 100%, rgba(93,129,165,.24), transparent 100%),
+      linear-gradient(180deg, rgba(32,55,79,.04), rgba(32,55,79,.22));
+    opacity: .62;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero > .dmc-banner-art--home-hero,
+  .hero > .dmc-banner-art--home-hero * { transition: none; }
+}
