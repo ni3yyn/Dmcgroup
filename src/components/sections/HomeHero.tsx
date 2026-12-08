@@ -12,7 +12,7 @@ export default function HomeHero() {
     <BannerAtmosphere variant="home-hero" direction={lang === "ar" ? "rtl" : "ltr"} />
     <div className="container hero-inner">
       <div className="hero-copy">
-        <h1><span className={lang === "ar" ? "hero-title-line hero-title-line-ar" : "hero-title-line"}>{t.home.titleA}</span><br /><em>{t.home.titleB}</em></h1>
+        <h1 className={lang === "fr" ? "hero-title-fr" : undefined}><span className={lang === "ar" ? "hero-title-line hero-title-line-ar" : "hero-title-line"}>{t.home.titleA}</span><br /><em>{t.home.titleB}</em></h1>
         <p className="hero-description">{t.home.description}</p>
         <div className="hero-actions">
           <Link className="button button-gold" to={localizedPath(lang, "/contact")}>{t.common.quote}<span>↗</span></Link>
