@@ -13,6 +13,10 @@
 .hero-description { max-width:510px; margin:0; color:rgba(255,255,255,.7); font-size:16px; line-height:2.1; }
 .hero-actions { display:flex; align-items:center; gap:28px; margin-top:34px; flex-wrap:wrap; }
 .text-link-light { color:rgba(255,255,255,.88); }
+/* Keep the secondary hero action readable against the navy surface. */
+.hero-actions .text-link-light { color:#fff; }
+.hero-actions .text-link-light span { color:var(--gold-light); }
+.hero-actions .text-link-light:hover { color:var(--gold-light); }
 .hero-note { display:flex; align-items:center; gap:12px; margin:48px 0 0; color:rgba(255,255,255,.45); font-size:11px; }
 .note-line { display:inline-block; width:32px; height:1px; background:rgba(201,170,115,.75); }
 .hero-visual { height:440px; position:relative; display:flex; justify-content:center; align-items:center; animation:hero-art-in 1.05s .2s cubic-bezier(.2,.7,.2,1) both; }
