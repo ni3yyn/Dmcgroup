@@ -115,7 +115,7 @@ function encodePng(width, height, raw) {
   ]);
 }
 
-for (const [path, size] of [["public/favicon-48.png",48],["public/apple-touch-icon.png",180]]) {
+for (const [path, size] of [["public/favicon-48.png",48],["public/apple-touch-icon.png",180],["public/icon-192.png",192],["public/icon-512.png",512]]) {
   writeFileSync(resolve(process.cwd(), path), paint(size));
   process.stdout.write("Generated DMC ribbon icon: " + path + " (" + size + "px)\\n");
 }
