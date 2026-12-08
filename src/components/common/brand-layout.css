@@ -517,8 +517,8 @@ html[dir="rtl"] .dmc-brand-atmosphere {
   pointer-events: none;
 }
 .dmc-brand-atmosphere--page-hero-grid.dmc-brand-atmosphere--dark {
-  mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.88) 34%, rgba(0,0,0,.38) 72%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.88) 34%, rgba(0,0,0,.38) 72%, transparent 100%);
+  mask-image: linear-gradient(270deg, #000 0%, rgba(0,0,0,.88) 34%, rgba(0,0,0,.38) 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(270deg, #000 0%, rgba(0,0,0,.88) 34%, rgba(0,0,0,.38) 72%, transparent 100%);
 }
 .dmc-brand-atmosphere--page-hero-grid.dmc-brand-atmosphere--dark svg {
   filter: brightness(1.45);
