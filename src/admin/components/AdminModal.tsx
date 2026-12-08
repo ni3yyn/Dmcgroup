@@ -13,9 +13,17 @@ export function AdminModal({ title, description, children, onClose, preventClose
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const getFocusable = () => Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(
+      "button, input, textarea, select, a[href], [tabindex]"
+    ) || []).filter((element) =>
+      element.tabIndex >= 0 &&
+      !element.closest('[aria-hidden="true"]') &&
+      element.getAttribute("aria-disabled") !== "true" &&
+      element.offsetParent !== null
+    );
     const frame = window.requestAnimationFrame(() => {
       const close = dialogRef.current?.querySelector<HTMLElement>("[data-modal-close]");
-      const first = dialogRef.current?.querySelector<HTMLElement>("button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])");
+      const first = getFocusable()[0];
       (close || first || dialogRef.current)?.focus();
     });
     const onKeyDown = (event: KeyboardEvent) => {
@@ -25,11 +33,11 @@ export function AdminModal({ title, description, children, onClose, preventClose
         return;
       }
       if (event.key !== "Tab" || !dialogRef.current) return;
-      const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])")).filter((element) => element.offsetParent !== null);
+      const focusable = getFocusable();
       if (!focusable.length) { event.preventDefault(); dialogRef.current.focus(); return; }
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     };
     document.addEventListener("keydown", onKeyDown);
