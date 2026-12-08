@@ -790,3 +790,109 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
   }
 }
 
+
+
+/* Enquiry success: replace the form with an in-place confirmation, without reflow. */
+.quote-form-fields {
+  display: grid;
+  gap: 20px;
+}
+.quote-form.is-sent {
+  position: relative;
+  overflow: hidden;
+}
+.quote-form.is-sent .quote-form-fields {
+  visibility: hidden;
+  pointer-events: none;
+}
+.form-success-panel {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 17px;
+  padding: clamp(28px, 4.5vw, 58px);
+  background: linear-gradient(145deg, #fff 0%, #faf8f3 100%);
+  text-align: center;
+  animation: form-success-fade .32s ease both;
+}
+.form-success-kicker {
+  color: #a18457;
+  font: 600 10px/1.6 "DM Sans","IBM Plex Sans Arabic",sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.form-success-mark {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 1px solid rgba(179,148,98,.7);
+  border-radius: 50%;
+  background: rgba(201,170,115,.11);
+  color: var(--navy);
+}
+.form-success-mark svg {
+  display: block;
+  width: 38px;
+  height: 38px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.form-success-panel h2 {
+  margin: 1px 0 0;
+  color: var(--navy);
+  font-size: clamp(23px, 2.5vw, 29px);
+  font-weight: 500;
+  line-height: 1.55;
+}
+.form-success-panel p {
+  max-width: 470px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 2;
+}
+.form-success-restart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 46px;
+  margin-top: 7px;
+  padding: 0 19px;
+  border: 1px solid rgba(179,148,98,.72);
+  background: transparent;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background .22s ease, color .22s ease, border-color .22s ease;
+}
+.form-success-restart span {
+  color: #a18457;
+  font: 17px/1 "DM Sans",sans-serif;
+  transition: color .22s ease, translate .22s ease;
+}
+.form-success-restart:hover {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+.form-success-restart:hover span {
+  color: var(--gold-light);
+  translate: 2px -2px;
+}
+@keyframes form-success-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .form-success-panel { animation: none; }
+  .form-success-restart, .form-success-restart span { transition: none; }
+}
