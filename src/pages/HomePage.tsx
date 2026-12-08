@@ -41,6 +41,9 @@ export default function HomePage() {
       </div>
       <div className="hero-bottom-rule" />
     </section>
+
+    <UpdatesSection items={updates} lang={lang}/>
+
     <section className="section section-services"><div className="container">
       <SectionHeading eyebrow={t.home.servicesEyebrow} title={t.home.servicesTitle} text={t.home.servicesText} />
       <div className="service-grid">
@@ -59,8 +62,6 @@ export default function HomePage() {
         </div>)}
       </div>
     </div></section>
-
-    <UpdatesSection items={updates} lang={lang}/>
 
     <section className="section section-about"><div className="container about-panel">
       <div className="about-emblem"><img src={logoSrc} alt="DMC Group" loading="lazy" decoding="async" /><i /></div>
