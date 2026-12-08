@@ -422,7 +422,7 @@
 .site-header .brand-logo {
   width: 166px;
   height: auto;
-  max-height: 50px;
+  max-height: 68px;
   object-fit: contain;
 }
 .site-footer {
@@ -444,11 +444,11 @@
   width: 188px;
   max-width: 100%;
   height: auto;
-  max-height: 60px;
+  max-height: 68px;
   object-fit: contain;
   object-position: left center;
 }
 @media (max-width: 760px) {
-  .site-header .brand-logo { width: 146px; max-height: 43px; }
+  .site-header .brand-logo { width: 146px; max-height: 58px; }
   .site-footer .footer-logo { width: 168px; }
 }
