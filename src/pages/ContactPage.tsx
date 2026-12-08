@@ -88,7 +88,6 @@ export default function ContactPage() {
         </div>
         {status === "sent" && (
           <div className="form-success-panel" role="status" aria-live="polite">
-            <span className="form-success-kicker">{t.common.receivedLabel}</span>
             <span className="form-success-mark" aria-hidden="true">
               <svg viewBox="0 0 48 48" focusable="false">
                 <circle cx="24" cy="24" r="21" />
