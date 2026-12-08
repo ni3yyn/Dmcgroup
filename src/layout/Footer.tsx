@@ -14,7 +14,7 @@ export default function Footer() {
     <BrandDivider tone="dark" className="footer-divider" />
     <div className="container footer-main">
       <div className="footer-brand-block">
-        <Link className="brand brand-footer" to={localizedPath(lang)} aria-label="DMC Group"><img className="footer-logo" src={footerLogoSrc} alt="DMC Group" width="176" height="46" loading="lazy" decoding="async" /></Link>
+        <Link className="brand brand-footer" to={localizedPath(lang)} aria-label="DMC Group"><img className="footer-logo" src={footerLogoSrc} alt="DMC Group" width="188" height="75" loading="lazy" decoding="async" /></Link>
         <p>{t.footer.description}</p>
       </div>
       <div className="footer-links"><h3>{t.footer.links}</h3>
