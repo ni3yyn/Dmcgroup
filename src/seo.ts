@@ -5,9 +5,9 @@ type Service = { id: string; title: string; summary: string };
 type SEOInput = { lang: Language; path: string; services: readonly Service[] };
 
 const defaultSiteOrigin = import.meta.env.BASE_URL === "/" ? "https://dmcgroupe.com" : "https://ni3yyn.github.io";
-const siteOrigin = (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, "") || defaultSiteOrigin;
+const configuredSiteOrigin = (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, "");
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
-const siteUrl = `${siteOrigin}${basePath}`;
+const siteUrl = configuredSiteOrigin || `${defaultSiteOrigin}${basePath}`;
 const brand = "DMC Group";
 const socialImage = `${siteUrl}/assets/dmc-social-card.png`;
 

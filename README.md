@@ -71,7 +71,7 @@ npm run preview
 
 ## Firebase Hosting
 
-The repository keeps GitHub Pages and Firebase Hosting as separate deployment targets. GitHub Pages continues to use the `/Dmcgroup/` base path; Firebase builds from the domain root. Each build prerenders all 22 Arabic and French routes and generates canonical URLs, `sitemap.xml`, and `robots.txt` for its own deployment origin.
+The repository keeps GitHub Pages and Firebase Hosting as separate deployment targets. GitHub Pages continues to use the `/Dmcgroup/` base path; Firebase builds from the domain root. Each build prerenders all 24 Arabic and French routes. Both hosting outputs use `https://dmcgroupe.com` as the canonical origin, so the GitHub Pages copy does not advertise a competing canonical domain.
 
 The Firebase workflow publishes the generated `dist/` directory using `firebase.json`. It reads the Firebase project ID from the service-account JSON, so a `.firebaserc` file is not required.
 
@@ -82,7 +82,7 @@ To enable deployment, add a repository Actions secret in **Settings → Secrets 
 
 Never commit the service-account JSON key. The account needs permission to deploy to Firebase Hosting. The workflow runs on pushes to `main` and can also be started manually from **Actions → Deploy Firebase Hosting → Run workflow**. If the secret is not present, it validates the Firebase build and skips deployment; after adding the secret, run the workflow manually once. Later pushes to `main` deploy automatically.
 
-The public canonical origin is `https://dmcgroupe.com`. Firebase Hosting remains the deployment provider, but all public canonical URLs, Arabic/French language alternates, structured-data URLs, social metadata, `sitemap.xml`, and `robots.txt` must use the custom domain—not the Firebase `web.app` hostname. The Firebase workflow sets `VITE_SITE_URL` to the custom domain before the production build.
+The public canonical origin is `https://dmcgroupe.com`. Firebase Hosting remains the deployment provider, but all public canonical URLs, Arabic/French language alternates, structured-data URLs, social metadata, `sitemap.xml`, and `robots.txt` must use the custom domain—not the Firebase `web.app` hostname. The CI workflow sets `VITE_SITE_URL` to the custom domain for both builds; Firebase Hosting remains the production host.
 
 
 ## Private administration

@@ -26,8 +26,10 @@ const trimTrailingSlashes = (value) => {
   return value;
 };
 const defaultSiteOrigin = basePath ? "https://ni3yyn.github.io" : "https://dmcgroupe.com";
-const siteOrigin = trimTrailingSlashes(process.env.VITE_SITE_URL || defaultSiteOrigin);
-const siteUrl = siteOrigin + basePath;
+const configuredSiteOrigin = process.env.VITE_SITE_URL?.trim();
+const siteUrl = configuredSiteOrigin
+  ? trimTrailingSlashes(configuredSiteOrigin)
+  : trimTrailingSlashes(defaultSiteOrigin) + basePath;
 
 const sitemap = readFileSync(join(root, "dist/sitemap.xml"), "utf8");
 const robots = readFileSync(join(root, "dist/robots.txt"), "utf8");

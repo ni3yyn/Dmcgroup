@@ -29,8 +29,8 @@ try {
   const entryPath = new URL(entryScript, "https://placeholder.invalid").pathname;
   const basePath = entryPath.replace(/\/assets\/[^/]+\.js$/, "").replace(/\/$/, "");
   const defaultSiteOrigin = mode === "firebase" ? "https://dmcgroupe.com" : "https://ni3yyn.github.io";
-  const siteOrigin = (process.env.VITE_SITE_URL || defaultSiteOrigin).replace(/\/+$/, "");
-  const siteUrl = `${siteOrigin}${basePath}`;
+  const configuredSiteOrigin = process.env.VITE_SITE_URL?.replace(/\/+$/, "");
+  const siteUrl = configuredSiteOrigin || `${defaultSiteOrigin}${basePath}`;
   const esc = (value) => String(value).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
   const headMarkup = (seo) => {
     const meta = (name, value, property = false) => `<meta ${property ? "property" : "name"}="${esc(name)}" content="${esc(value)}">`;
