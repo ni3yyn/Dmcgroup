@@ -16,7 +16,6 @@
   --line: #e5e1d8;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
 body { margin: 0; min-width: 320px; background: var(--paper); }
 body, button, input, select, textarea { font-family: "IBM Plex Sans Arabic", "DM Sans", sans-serif; }
 button, input, select, textarea { font: inherit; }

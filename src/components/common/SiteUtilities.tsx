@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Lenis from "lenis";
 import { useLocation } from "react-router-dom";
 import { useSiteLanguage } from "../../contexts/LanguageContext";
 
@@ -39,7 +40,11 @@ export default function SiteUtilities() {
     <button className={"back-to-top" + (showTop ? " is-visible" : "")} type="button"
       aria-label={lang === "ar" ? "العودة إلى أعلى الصفحة" : "Retour en haut de page"}
       tabIndex={showTop ? 0 : -1}
-      onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>
+      onClick={() => {
+        const lenis = Lenis.get(document.documentElement);
+        if (lenis) lenis.scrollTo(0);
+        else window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      }}>
       <span aria-hidden="true">↑</span>
     </button>
   </>;

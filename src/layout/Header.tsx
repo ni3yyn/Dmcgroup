@@ -129,6 +129,7 @@ export default function Header() {
           ref={navRef}
           id="site-navigation"
           className={"main-nav" + (menuOpen ? " is-open" : "")}
+          data-lenis-prevent
           aria-label={lang === "ar" ? "التنقل الرئيسي" : "Navigation principale"}
         >
           <div className="main-nav-inner">

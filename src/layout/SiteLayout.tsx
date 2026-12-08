@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import Lenis from "lenis";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { content } from "../content";
 import { useSiteLanguage } from "../contexts/LanguageContext";
@@ -39,7 +40,20 @@ export default function SiteLayout() {
   const { lang } = useSiteLanguage();
   const location = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
+    const lenis = new Lenis({
+      autoRaf: true,
+      anchors: true,
+      stopInertiaOnNavigate: true,
+      respectReducedMotion: true,
+      syncTouch: false,
+    });
+
+    return () => lenis.destroy();
+  }, []);
+  useEffect(() => {
+    const lenis = Lenis.get(document.documentElement);
+    if (lenis) lenis.scrollTo(0, { immediate: true });
+    else window.scrollTo({ top: 0, behavior: "auto" });
     const path = location.pathname.replace(/^\/(?:ar|fr)(?=\/|$)/, "") || "/";
     applyPageSEO({ lang, path, services: content[lang].services });
     document.documentElement.lang = lang;

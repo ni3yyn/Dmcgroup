@@ -23,3 +23,5 @@ hydrateRoot(
     </BrowserRouter>
   </React.StrictMode>,
 );
+
+import "lenis/dist/lenis.css";

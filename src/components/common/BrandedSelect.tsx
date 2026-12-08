@@ -123,7 +123,7 @@ export function BrandedSelect({
       <span className={selected ? "has-value" : "is-placeholder"}>{selected?.label || placeholder}</span>
       <svg className="branded-select-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
     </button>
-    <div className="branded-select-menu" id={listId} role="listbox" aria-hidden={!open} aria-label={ariaLabel || placeholder}>
+    <div className="branded-select-menu" data-lenis-prevent id={listId} role="listbox" aria-hidden={!open} aria-label={ariaLabel || placeholder}>
       {options.map((option, index) => <button
         id={`${listId}-option-${index}`}
         type="button"
