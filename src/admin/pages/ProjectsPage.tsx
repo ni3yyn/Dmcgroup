@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { addDoc, collection, doc, onSnapshot, serverTimestamp, updateDoc } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { isCloudinaryConfigured, uploadCloudinaryImage } from "../../lib/cloudinary";
@@ -20,6 +20,8 @@ const statusNames: Record<string, string> = { draft: "مسودة", published: "�
 
 export default function ProjectsPage() {
   const [items, setItems] = useState<Project[]>([]);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [editing, setEditing] = useState<Project | null>(null);
   const [form, setForm] = useState<ProjectForm>(emptyForm);
   const [modalOpen, setModalOpen] = useState(false);
@@ -29,12 +31,30 @@ export default function ProjectsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!db) return;
+    if (!db) { setMessage("قاعدة البيانات غير متاحة حالياً."); setLoading(false); return; }
     return onSnapshot(collection(db, "projects"), (snapshot) => {
       setItems(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as Project).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0)));
       setLoading(false);
     }, () => { setMessage("تعذر تحميل المشاريع. تحقق من صلاحيات Firestore."); setLoading(false); });
   }, []);
+
+  const visibleItems = useMemo(() => {
+    const term = search.trim().toLocaleLowerCase();
+    return items.filter((project) => {
+      const statusMatch = statusFilter === "all" || project.status === statusFilter;
+      const searchable = [project.titleAr, project.titleFr, project.slug, project.location, categoryNames[project.category]].filter(Boolean).join(" ").toLocaleLowerCase();
+      return statusMatch && (!term || searchable.includes(term));
+    });
+  }, [items, search, statusFilter]);
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape" && !busy) setModalOpen(false); };
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
+    return () => { document.body.style.overflow = previousOverflow; document.removeEventListener("keydown", onKeyDown); };
+  }, [modalOpen, busy]);
 
   function openNew() {
     setEditing(null); setForm({ ...emptyForm }); setMessage(""); setModalOpen(true);
@@ -79,6 +99,8 @@ export default function ProjectsPage() {
     setBusy(true); setMessage("");
     const slug = (form.slug || form.titleFr || form.titleAr).trim().toLocaleLowerCase()
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "project";
+    const duplicateSlug = items.some((item) => item.slug === slug && item.id !== editing?.id);
+    if (duplicateSlug) { setMessage("هذا الرابط المختصر مستخدم في مشروع آخر. اختر رابطاً مختلفاً."); return; }
     const data = { ...form, slug, sortOrder: Number(form.sortOrder) || 0, updatedAt: serverTimestamp() };
     try {
       let id = editing?.id || "";
@@ -98,6 +120,7 @@ export default function ProjectsPage() {
     try {
       await updateDoc(doc(db, "projects", project.id), { status: "archived", updatedAt: serverTimestamp() });
       await logAdminActivity("project_archived", "project", project.id, "أرشفة مشروع: " + project.titleAr);
+      setMessage("تمت أرشفة المشروع.");
     } catch { setMessage("تعذرت أرشفة المشروع."); }
   }
 
@@ -106,19 +129,25 @@ export default function ProjectsPage() {
       <div><h1>إدارة المشاريع</h1><p>جهّز المشاريع باللغتين، ثم انشرها على الموقع بعد مراجعتها.</p></div>
       <button className="admin-primary-button" onClick={openNew}>إضافة مشروع جديد <span>＋</span></button>
     </div>
-    {message && !modalOpen && <div className="admin-inline-alert" role="status">{message}</div>}
+    {message && !modalOpen && <div className="admin-inline-alert" role="status" aria-live="polite">{message}</div>}
+    <div className="admin-toolbar admin-project-toolbar">
+      <label className="admin-search"><span aria-hidden="true">⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث باسم المشروع أو الموقع..." aria-label="بحث في المشاريع"/>{search && <button type="button" className="admin-search-clear" onClick={() => setSearch("")} aria-label="مسح البحث">×</button>}</label>
+      <select className="admin-filter-select" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="تصفية المشاريع حسب الحالة"><option value="all">كل الحالات</option><option value="published">منشورة</option><option value="draft">مسودات</option><option value="archived">مؤرشفة</option></select>
+      <span className="admin-result-count">{visibleItems.length.toLocaleString("ar-DZ")} من {items.length.toLocaleString("ar-DZ")} مشروع</span>
+    </div>
     {loading ? <div className="admin-loading-block"><span className="admin-loader"/>جارٍ تحميل المشاريع...</div> :
       items.length === 0 ? <div className="admin-panel admin-empty-state"><span className="admin-empty-mark">01</span><h2>ابدأ بإضافة أول مشروع</h2><p>أضف عنوان المشروع ووصفه وصورة الغلاف. المشاريع المنشورة فقط ستظهر في الموقع.</p><button className="admin-primary-button" onClick={openNew}>إنشاء مشروع <span>＋</span></button></div> :
-      <div className="admin-project-grid">{items.map((project) => <article className="admin-project-card" key={project.id}>
-        <div className="admin-project-image">{project.coverImageUrl ? <img src={project.coverImageUrl} alt={project.titleAr || project.titleFr}/> : <span>لا توجد صورة غلاف</span>}<span className={"admin-status-pill admin-status-pill--" + project.status}>{statusNames[project.status] || project.status}</span></div>
+      visibleItems.length === 0 ? <div className="admin-panel admin-empty-state"><span className="admin-empty-mark">02</span><h2>لا توجد مشاريع مطابقة</h2><p>غيّر عبارة البحث أو حالة النشر لعرض المشاريع.</p><button type="button" className="admin-outline-button" onClick={() => { setSearch(""); setStatusFilter("all"); }}>مسح التصفية</button></div> :
+      <div className="admin-project-grid">{visibleItems.map((project) => <article className="admin-project-card" key={project.id}>
+        <div className="admin-project-image">{project.coverImageUrl ? <img src={project.coverImageUrl} alt={project.titleAr || project.titleFr} loading="lazy" decoding="async"/> : <span>لا توجد صورة غلاف</span>}<span className={"admin-status-pill admin-status-pill--" + project.status}>{statusNames[project.status] || project.status}</span></div>
         <div className="admin-project-card-body"><div className="admin-project-meta"><span>{categoryNames[project.category] || project.category}</span><time>{project.completedAt || "—"}</time></div>
           <h2>{project.titleAr || "مشروع بدون عنوان"}</h2><p>{project.titleFr || "لا يوجد عنوان بالفرنسية"}</p>
           <div className="admin-project-card-footer"><small>آخر تعديل: {formatAdminDate(project.updatedAt)}</small><div><button onClick={() => openEdit(project)}>تعديل</button>{project.status !== "archived" && <button onClick={() => archive(project)}>أرشفة</button>}</div></div>
         </div>
       </article>)}</div>}
     {modalOpen && <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setModalOpen(false); }}>
-      <section className="admin-editor-modal" role="dialog" aria-modal="true" aria-labelledby="project-editor-title">
-        <div className="admin-modal-heading"><div><h2 id="project-editor-title">{editing ? "تعديل المشروع" : "مشروع جديد"}</h2></div><button className="admin-close-button" type="button" onClick={() => setModalOpen(false)} aria-label="إغلاق">×</button></div>
+      <section className="admin-editor-modal" role="dialog" aria-modal="true" aria-labelledby="project-editor-title" aria-describedby="project-editor-help">
+        <div className="admin-modal-heading"><div><h2 id="project-editor-title">{editing ? "تعديل المشروع" : "مشروع جديد"}</h2><p id="project-editor-help">أكمل المعلومات المطلوبة ثم احفظ التغييرات.</p></div><button className="admin-close-button" type="button" onClick={() => setModalOpen(false)} aria-label="إغلاق">×</button></div>
         <form className="admin-editor-form" onSubmit={save}>
           <div className="admin-form-section-title">المعلومات الأساسية</div>
           <div className="admin-form-grid">

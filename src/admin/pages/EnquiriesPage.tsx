@@ -32,7 +32,7 @@ export default function EnquiriesPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!db) return;
+    if (!db) { setMessage("قاعدة البيانات غير متاحة حالياً."); setLoading(false); return; }
     return onSnapshot(query(collection(db, "enquiries"), orderBy("createdAt", "desc"), limit(300)), (snapshot) => {
       const next = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as Enquiry);
       setItems(next);
@@ -52,6 +52,15 @@ export default function EnquiriesPage() {
   }, [items, statusFilter, search]);
 
   const selected = items.find((item) => item.id === selectedId) || null;
+  const statusCounts = useMemo(() => ({
+    all: items.length,
+    new: items.filter((item) => item.status === "new").length,
+    in_progress: items.filter((item) => item.status === "in_progress").length,
+    quoted: items.filter((item) => item.status === "quoted").length,
+    won: items.filter((item) => item.status === "won").length,
+    lost: items.filter((item) => item.status === "lost").length,
+    archived: items.filter((item) => item.status === "archived").length,
+  }), [items]);
 
   async function changeStatus(status: EnquiryStatus) {
     if (!db || !selected || selected.status === status) return;
@@ -59,6 +68,7 @@ export default function EnquiriesPage() {
     try {
       await updateDoc(doc(db, "enquiries", selected.id), { status, updatedAt: serverTimestamp() });
       await logAdminActivity("status_changed", "enquiry", selected.id, "تغيير حالة طلب " + selected.name + " إلى " + statusName(status));
+      setMessage("تم تحديث حالة الطلب بنجاح.");
     } catch { setMessage("تعذر تحديث حالة الطلب. حاول مجدداً."); }
     finally { setBusy(false); }
   }
@@ -78,6 +88,7 @@ export default function EnquiriesPage() {
       });
       await logAdminActivity("note_added", "enquiry", selected.id, "إضافة ملاحظة داخلية لطلب " + selected.name);
       setNote("");
+      setMessage("تمت إضافة الملاحظة الداخلية.");
     } catch { setMessage("تعذرت إضافة الملاحظة."); }
     finally { setBusy(false); }
   }
@@ -94,7 +105,7 @@ export default function EnquiriesPage() {
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url; link.download = "dmc-enquiries.csv"; link.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   return <div className="admin-page">
@@ -103,18 +114,18 @@ export default function EnquiriesPage() {
       <button className="admin-outline-button" onClick={exportCsv} disabled={!filtered.length}>↓ <span>تصدير CSV</span></button>
     </div>
     <div className="admin-toolbar">
-      <label className="admin-search"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث بالاسم أو الهاتف أو الخدمة..." aria-label="بحث في الطلبات"/></label>
-      <select className="admin-filter-select" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as EnquiryStatus | "all")} aria-label="تصفية حسب الحالة">
-        {statuses.map((status) => <option key={status.value} value={status.value}>{status.label}</option>)}
-      </select>
-      <span className="admin-result-count">{filtered.length.toLocaleString("ar-DZ")} طلب</span>
+      <label className="admin-search"><span aria-hidden="true">⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث بالاسم أو الهاتف أو الخدمة..." aria-label="بحث في الطلبات"/>{search && <button type="button" className="admin-search-clear" onClick={() => setSearch("")} aria-label="مسح البحث">×</button>}</label>
+      <span className="admin-result-count">{filtered.length.toLocaleString("ar-DZ")} من {items.length.toLocaleString("ar-DZ")} طلب</span>
+    </div>
+    <div className="admin-filter-chips" role="group" aria-label="تصفية الطلبات حسب الحالة">
+      {statuses.map((status) => <button key={status.value} type="button" className={statusFilter === status.value ? "is-active" : ""} aria-pressed={statusFilter === status.value} onClick={() => setStatusFilter(status.value)}><span>{status.label}</span><small>{statusCounts[status.value]}</small></button>)}
     </div>
     {message && <div className="admin-inline-alert" role="alert">{message}</div>}
     {loading ? <div className="admin-loading-block"><span className="admin-loader"/>جارٍ تحميل الطلبات...</div> :
       <div className="admin-enquiries-layout">
         <section className="admin-panel admin-enquiry-list" aria-label="قائمة الطلبات">
-          {filtered.length === 0 ? <div className="admin-empty-inline"><span className="admin-empty-mark">01</span><strong>لا توجد نتائج</strong><p>جرّب تغيير كلمات البحث أو حالة الطلب.</p></div> :
-            filtered.map((item) => <button type="button" key={item.id} onClick={() => { setSelectedId(item.id); setSearchParams({ selected: item.id }); }} className={"admin-enquiry-row" + (item.id === selectedId ? " is-selected" : "")}>
+          {filtered.length === 0 ? <div className="admin-empty-inline"><span className="admin-empty-mark">01</span><strong>لا توجد نتائج</strong><p>جرّب تغيير كلمات البحث أو حالة الطلب.</p><button type="button" className="admin-text-button" onClick={() => { setSearch(""); setStatusFilter("all"); }}>مسح عوامل التصفية</button></div> :
+            filtered.map((item) => <button type="button" key={item.id} onClick={() => { setSelectedId(item.id); setSearchParams({ selected: item.id }); }} className={"admin-enquiry-row" + (item.id === selectedId ? " is-selected" : "")} aria-pressed={item.id === selectedId}>
               <span className="admin-enquiry-row-top"><strong>{item.name}</strong><time>{formatAdminDate(item.createdAt)}</time></span>
               <span className="admin-enquiry-row-meta">{item.company || item.phone} <i>·</i> {serviceNames[item.service] || item.service}</span>
               <span className={"admin-status-pill admin-status-pill--" + item.status}>{statusName(item.status)}</span>
@@ -139,7 +150,7 @@ export default function EnquiriesPage() {
               <div className="admin-panel-heading"><div><h3>ملاحظات داخلية</h3></div><span className="admin-muted-label">لا تظهر للعميل</span></div>
               {(selected.internalNotes || []).length === 0 ? <p className="admin-note-empty">لا توجد ملاحظات لهذا الطلب.</p> :
                 <div className="admin-notes-list">{(selected.internalNotes || []).map((entry) => <article key={entry.id}><p>{entry.text}</p><small>{entry.author} · {formatAdminDate(entry.createdAt, true)}</small></article>)}</div>}
-              <form className="admin-note-form" onSubmit={addNote}><textarea value={note} onChange={(event) => setNote(event.target.value)} rows={3} maxLength={1200} placeholder="أضف ملاحظة للفريق الداخلي..." aria-label="ملاحظة داخلية"/><button className="admin-primary-button" type="submit" disabled={busy || !note.trim()}>إضافة ملاحظة <span>↗</span></button></form>
+              <form className="admin-note-form" onSubmit={addNote}><div className="admin-note-input-wrap"><textarea value={note} onChange={(event) => setNote(event.target.value)} rows={3} maxLength={1200} placeholder="أضف ملاحظة للفريق الداخلي..." aria-label="ملاحظة داخلية"/><small>{note.length.toLocaleString("ar-DZ")} / ١٢٠٠</small></div><button className="admin-primary-button" type="submit" disabled={busy || !note.trim()}>{busy ? "جارٍ الإضافة..." : "إضافة ملاحظة"} <span>↗</span></button></form>
             </div>
           </>}
         </section>
@@ -148,7 +159,12 @@ export default function EnquiriesPage() {
 }
 
 function ContactValue({ label, value, href }: { label: string; value: string; href?: string }) {
-  return <div><span>{label}</span>{href ? <a href={href}>{value}</a> : <strong>{value}</strong>}</div>;
+  const [copied, setCopied] = useState(false);
+  async function copyValue() {
+    try { await navigator.clipboard.writeText(value); setCopied(true); window.setTimeout(() => setCopied(false), 1600); }
+    catch { setCopied(false); }
+  }
+  return <div><span>{label}</span><div className="admin-contact-value">{href ? <a href={href} dir="auto">{value}</a> : <strong dir="auto">{value}</strong>}<button type="button" onClick={copyValue} aria-label={"نسخ " + label}>{copied ? "تم النسخ" : "نسخ"}</button></div></div>;
 }
 
 function statusName(status: string) {

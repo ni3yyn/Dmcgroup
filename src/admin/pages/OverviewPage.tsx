@@ -14,7 +14,7 @@ export default function OverviewPage() {
   const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
-    if (!db) return;
+    if (!db) { setLoadError("إعداد قاعدة البيانات غير متاح حالياً."); setReady(true); return; }
     let pending = 4;
     const markReady = () => { pending -= 1; if (pending <= 0) setReady(true); };
     const fail = () => { setLoadError("تعذر تحميل بعض بيانات اللوحة. تحقق من صلاحيات Firestore."); markReady(); };
@@ -37,28 +37,28 @@ export default function OverviewPage() {
   const publishedMedia = media.filter((item) => item.status === "published").length;
 
   const stats = [
-    { label: "إجمالي الاستفسارات", value: enquiries.length, note: "آخر 120 طلباً مستلماً", icon: "01", tone: "navy" },
-    { label: "طلبات جديدة", value: newEnquiries, note: "تحتاج إلى مراجعة", icon: "02", tone: "gold" },
-    { label: "طلبات قيد المتابعة", value: activeEnquiries, note: "قيد المعالجة أو التسعير", icon: "03", tone: "navy" },
-    { label: "مشاريع منشورة", value: publishedProjects, note: publishedMedia + " صورة منشورة في المكتبة", icon: "04", tone: "gold" },
+    { label: "الاستفسارات المسجلة", value: enquiries.length, note: "أحدث 120 طلباً مستلماً", icon: "01", tone: "navy", to: "/admin/enquiries" },
+    { label: "طلبات جديدة", value: newEnquiries, note: "تحتاج إلى مراجعة", icon: "02", tone: "gold", to: "/admin/enquiries" },
+    { label: "طلبات قيد المتابعة", value: activeEnquiries, note: "قيد المعالجة أو التسعير", icon: "03", tone: "navy", to: "/admin/enquiries" },
+    { label: "مشاريع منشورة", value: publishedProjects, note: publishedMedia + " صورة منشورة في المكتبة", icon: "04", tone: "gold", to: "/admin/projects" },
   ];
 
   return <div className="admin-page">
     <div className="admin-page-heading">
       <div><h1>نظرة عامة</h1><p>متابعة الطلبات والمحتوى المنشور من مكان واحد.</p></div>
-      <span className="admin-date-stamp">{new Intl.DateTimeFormat("ar-DZ", { dateStyle: "full" }).format(new Date())}</span>
+      <div className="admin-heading-meta"><span className="admin-live-status"><i aria-hidden="true"/>بيانات مباشرة</span><time className="admin-date-stamp" dateTime={new Date().toISOString()}>{new Intl.DateTimeFormat("ar-DZ", { dateStyle: "full" }).format(new Date())}</time></div>
     </div>
     {loadError && <div className="admin-inline-alert" role="alert">{loadError}</div>}
     {!ready ? <div className="admin-loading-block"><span className="admin-loader"/>جارٍ تحميل مؤشرات اللوحة...</div> :
       <section className="admin-stats-grid" aria-label="مؤشرات اللوحة">
-        {stats.map((stat) => <article className={"admin-stat-card admin-stat-card--" + stat.tone} key={stat.label}>
-          <div className="admin-stat-top"><span>{stat.label}</span><i>{stat.icon}</i></div>
-          <strong>{stat.value.toLocaleString("ar-DZ")}</strong><small>{stat.note}</small>
-        </article>)}
+        {stats.map((stat) => <Link to={stat.to} className={"admin-stat-card admin-stat-card--" + stat.tone} key={stat.label} aria-label={stat.label + ": " + stat.value.toLocaleString("ar-DZ")}>
+          <div className="admin-stat-top"><span>{stat.label}</span><i aria-hidden="true">{stat.icon}</i></div>
+          <strong>{stat.value.toLocaleString("ar-DZ")}</strong><small>{stat.note}</small><span className="admin-stat-hint">فتح القسم <b aria-hidden="true">↗</b></span>
+        </Link>)}
       </section>}
     <div className="admin-overview-grid">
       <section className="admin-panel admin-overview-enquiries">
-        <div className="admin-panel-heading"><div><h2>أحدث الطلبات</h2></div><Link to="/admin/enquiries" className="admin-inline-link">عرض الكل <span>↗</span></Link></div>
+        <div className="admin-panel-heading"><div><h2>أحدث الطلبات</h2><p>آخر الطلبات الواردة من الموقع</p></div><Link to="/admin/enquiries" className="admin-inline-link">عرض الكل <span>↗</span></Link></div>
         {enquiries.length === 0 ? <div className="admin-empty-inline"><span className="admin-empty-mark">01</span><strong>لا توجد طلبات مستلمة بعد</strong><p>ستظهر هنا طلبات عروض الأسعار القادمة من الموقع.</p></div> :
           <div className="admin-recent-list">{enquiries.slice(0, 6).map((item) => <Link to={"/admin/enquiries?selected=" + item.id} className="admin-recent-row" key={item.id}>
             <span className="admin-recent-avatar">{item.name.trim().charAt(0) || "؟"}</span>
@@ -75,7 +75,7 @@ export default function OverviewPage() {
       </section>
     </div>
     <section className="admin-panel admin-activity-panel">
-      <div className="admin-panel-heading"><div><h2>آخر التغييرات</h2></div><span className="admin-muted-label">سجل نشاط الإدارة</span></div>
+      <div className="admin-panel-heading"><div><h2>آخر التغييرات</h2><p>آخر التعديلات التي تمت داخل اللوحة</p></div><span className="admin-muted-label">سجل النشاط</span></div>
       {activity.length === 0 ? <p className="admin-no-activity">سيظهر هنا سجل التغييرات عند إضافة أو تحديث الطلبات والمشاريع والوسائط.</p> :
         <div className="admin-activity-list">{activity.map((item) => <div className="admin-activity-row" key={item.id}>
           <i/><span><strong>{item.summary}</strong><small>{item.actor}</small></span><time>{formatAdminDate(item.createdAt, true)}</time>

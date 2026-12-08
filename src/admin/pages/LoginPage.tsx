@@ -8,6 +8,7 @@ type LoginPageProps = {
 export default function LoginPage({ onLogin, onResetPassword }: LoginPageProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -15,7 +16,7 @@ export default function LoginPage({ onLogin, onResetPassword }: LoginPageProps) 
     event.preventDefault();
     setBusy(true);
     setMessage("");
-    try { await onLogin(email.trim(), password); }
+    try { await onLogin(email.trim().toLocaleLowerCase(), password); }
     catch { setMessage("تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور وصلاحية الحساب."); }
     finally { setBusy(false); }
   }
@@ -25,7 +26,7 @@ export default function LoginPage({ onLogin, onResetPassword }: LoginPageProps) 
     setBusy(true);
     setMessage("");
     try {
-      await onResetPassword(email.trim());
+      await onResetPassword(email.trim().toLocaleLowerCase());
       setMessage("تم إرسال رابط إعادة تعيين كلمة المرور إذا كان الحساب مسجلاً.");
     } catch {
       setMessage("تعذر إرسال الرابط حالياً. تحقق من البريد أو إعدادات المصادقة.");
@@ -40,14 +41,14 @@ export default function LoginPage({ onLogin, onResetPassword }: LoginPageProps) 
     <section className="admin-login-panel">
       <h1>تسجيل الدخول</h1>
       <p>أدخل بيانات حساب الإدارة للوصول إلى لوحة التحكم.</p>
-      <form onSubmit={submit}>
+      <form onSubmit={submit} aria-label="تسجيل الدخول إلى لوحة الإدارة">
         <label>البريد الإلكتروني
-          <input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={160} />
+          <input type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} autoFocus value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={160} disabled={busy} aria-label="البريد الإلكتروني"/>
         </label>
         <label>كلمة المرور
-          <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required maxLength={128} />
+          <span className="admin-password-field"><input type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required maxLength={128} disabled={busy} aria-label="كلمة المرور"/><button type="button" onClick={() => setShowPassword((value) => !value)} aria-pressed={showPassword} aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}>{showPassword ? "إخفاء" : "إظهار"}</button></span>
         </label>
-        {message && <p className="admin-form-message" role="alert">{message}</p>}
+        {message && <p className="admin-form-message" role="alert" aria-live="assertive">{message}</p>}
         <button className="admin-primary-button" type="submit" disabled={busy}>{busy ? "جارٍ التحقق..." : "دخول إلى لوحة التحكم"}<span>↗</span></button>
       </form>
       <button className="admin-text-button" type="button" onClick={resetPassword} disabled={busy}>نسيت كلمة المرور؟</button>
