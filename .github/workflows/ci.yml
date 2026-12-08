@@ -50,6 +50,12 @@ jobs:
             ${{ runner.os }}-node-24-npm-
       - name: Install dependencies
         run: npm install --include=optional --no-audit --no-fund
+      - name: Ensure Rollup Linux native binary
+        shell: bash
+        run: |
+          rollup_version="$(node -p "require('./node_modules/rollup/package.json').version")"
+          npm install --no-save --package-lock=false --include=optional --no-audit --no-fund "@rollup/rollup-linux-x64-gnu@$rollup_version"
+          node -e "require('rollup')"
       - name: Type-check and build
         run: npm run build
       - name: Prepare GitHub Pages route fallback
@@ -95,6 +101,12 @@ jobs:
 
       - name: Install dependencies
         run: npm install --include=optional --no-audit --no-fund
+      - name: Ensure Rollup Linux native binary
+        shell: bash
+        run: |
+          rollup_version="$(node -p "require('./node_modules/rollup/package.json').version")"
+          npm install --no-save --package-lock=false --include=optional --no-audit --no-fund "@rollup/rollup-linux-x64-gnu@$rollup_version"
+          node -e "require('rollup')"
 
       - name: Resolve Firebase project from service account
         id: firebase-config
