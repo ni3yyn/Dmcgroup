@@ -351,40 +351,74 @@
 }
 
 
-/* Brand atmosphere is a contained card-edge detail, never a page-wide overlay. */
+/* One contained DMC mark per card/hero edge — never a repeated or stretched tile. */
 .dmc-brand-atmosphere {
   position: absolute;
   z-index: 0;
-  inset-block: 8px;
+  inset-block: 0;
   inset-inline-end: 0;
   display: block;
-  width: clamp(48px, 18%, 68px);
+  width: clamp(44px, 18%, 58px);
   overflow: hidden;
   pointer-events: none;
-  opacity: .72;
-  mask-image: linear-gradient(270deg, #000 0%, rgba(0,0,0,.78) 38%, transparent 100%);
-  -webkit-mask-image: linear-gradient(270deg, #000 0%, rgba(0,0,0,.78) 38%, transparent 100%);
+  opacity: .82;
+  mask-image: linear-gradient(270deg, #000 0%, rgba(0,0,0,.76) 52%, transparent 100%);
+  -webkit-mask-image: linear-gradient(270deg, #000 0%, rgba(0,0,0,.76) 52%, transparent 100%);
 }
-.dmc-brand-atmosphere svg { display: block; width: 100%; height: 100%; }
-.dmc-brand-atmosphere .atmosphere-navy { fill: #1b3047; opacity: .14; }
-.dmc-brand-atmosphere .atmosphere-gold { fill: #b68e61; opacity: .19; }
-.dmc-brand-atmosphere--dark .atmosphere-navy { fill: #f7f6f2; opacity: .15; }
+.dmc-brand-atmosphere svg {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0;
+  display: block;
+  width: 108px;
+  height: 91.8px;
+  max-width: none;
+  overflow: visible;
+  transform: translateY(-50%);
+}
+.dmc-brand-atmosphere .atmosphere-navy { fill: #1b3047; opacity: .16; }
+.dmc-brand-atmosphere .atmosphere-gold { fill: #b68e61; opacity: .22; }
+.dmc-brand-atmosphere--dark .atmosphere-navy { fill: #f7f6f2; opacity: .16; }
 .dmc-brand-atmosphere--dark .atmosphere-gold { fill: #b68e61; opacity: .2; }
-html[dir="rtl"] .dmc-brand-atmosphere {
-  mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.78) 38%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.78) 38%, transparent 100%);
+
+/* Hero version uses a larger single mark, still clipped to the outer edge and faded inward. */
+.dmc-brand-atmosphere--hero {
+  width: clamp(104px, 15vw, 180px);
+  opacity: .76;
+}
+.dmc-brand-atmosphere--hero svg {
+  width: clamp(250px, 27vw, 360px);
+  height: auto;
+  aspect-ratio: 100 / 85;
 }
 
-/* Each card reserves its edge strip so the motif never sits beneath copy or controls. */
+html[dir="rtl"] .dmc-brand-atmosphere {
+  mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.76) 52%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.76) 52%, transparent 100%);
+}
+
+/* Keep the atmosphere at the side and preserve a clean text measure. */
 .service-card {
   overflow: hidden;
-  padding-inline-end: 70px;
+  padding-inline-end: 62px;
 }
 .service-card .dmc-brand-atmosphere { width: 58px; }
-.service-card > :not(.dmc-brand-atmosphere):not(.service-card-frame) {
+.service-card > :not(.dmc-brand-atmosphere) {
   position: relative;
   z-index: 1;
 }
+.service-card h3 {
+  margin: 0 0 10px;
+  padding-top: 14px;
+}
+.service-card p {
+  min-height: 54px;
+}
+.service-card .card-link {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
 .public-update-copy {
   position: relative;
   overflow: hidden;
@@ -417,14 +451,43 @@ html[dir="rtl"] .dmc-brand-atmosphere {
 }
 .page-main .sector-grid-large .sector-item { padding-inline-end: 78px; }
 
+/* The hero artwork and copy remain above the edge atmosphere. */
+.hero,
+.page-intro,
+.page-main .public-article-hero {
+  position: relative;
+  isolation: isolate;
+}
+.hero > .dmc-brand-atmosphere,
+.page-intro > .dmc-brand-atmosphere,
+.page-main .public-article-hero > .dmc-brand-atmosphere {
+  z-index: 0;
+}
+.page-main .public-article-hero--immersive > .dmc-brand-atmosphere { z-index: 2; }
+.page-main .public-article-hero--immersive .public-article-hero-inner { z-index: 3; }
+
 @media (max-width: 760px) {
-  .service-card { padding-inline-end: 66px; }
+  .service-card { padding-inline-end: 50px; }
+  .service-card .dmc-brand-atmosphere { width: 46px; }
+  .service-card h3 { padding-top: 8px; }
   .public-update-copy,
   .public-project-copy { padding-inline-end: 64px; }
   .sector-item,
   .page-main .sector-grid-large .sector-item { padding-inline-end: 68px; }
   .dmc-brand-atmosphere { inset-block: 6px; }
+  .dmc-brand-atmosphere svg {
+    width: 94px;
+    height: 79.9px;
+  }
+  .dmc-brand-atmosphere--hero { width: 78px; }
+  .dmc-brand-atmosphere--hero svg {
+    width: clamp(205px, 58vw, 260px);
+    height: auto;
+  }
+  .page-intro-inner { padding-inline-end: 38px; }
+  .hero-inner { padding-inline-end: 0; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .dmc-brand-atmosphere { transition: none; }
+@media (max-width: 420px) {
+  .service-card { padding-inline-end: 44px; }
+  .service-card .dmc-brand-atmosphere { width: 40px; }
 }
