@@ -160,7 +160,6 @@
 .service-cards .card:focus-within .icon {
   color: #e8cf9a;
   opacity: .28;
-  clip-path: none;
 }
 @media (hover: hover) {
   .service-cards .card:hover { border-color: #101f35; }
