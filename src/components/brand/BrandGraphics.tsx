@@ -76,7 +76,8 @@ export function ServiceIllustration({ kind, className = "" }: ServiceIllustratio
       {/* Maintenance: a pipe flange with a spanner on one bolt */}
       {kind === "maintenance" && (
         <g className="art-object">
-          <circle className="art-ring" cx="82" cy="62" r="32" />
+          {/* The flange rim has a deliberate gap where the wrench jaw sits. */}
+          <path className="art-ring" d="M98.96 89.13A32 32 0 1 1 111 75.52" />
           <circle className="art-ring-inner" cx="82" cy="62" r="13" />
           <path className="art-detail" d="M81.8 87.2L77.3 88.9L73.6 85.8L74.4 81.1L78.9 79.4L82.6 82.5ZM64.5 72.8L60.0 74.4L56.3 71.3L57.2 66.6L61.7 65.0L65.4 68.1ZM68.4 50.6L63.9 52.3L60.3 49.2L61.1 44.5L65.6 42.8L69.3 45.9ZM89.6 42.9L85.1 44.6L81.4 41.5L82.2 36.8L86.7 35.1L90.4 38.2ZM106.8 57.4L102.3 59.0L98.6 55.9L99.5 51.2L104.0 49.6L107.7 52.7Z" />
           <path className="art-outline" d="M102.9 79.5L98.4 81.2L94.7 78.1L95.6 73.4L100.1 71.7L103.7 74.8Z" />
