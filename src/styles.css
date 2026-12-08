@@ -701,3 +701,28 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
   .service-card .card-arrow { inset-inline-end: 15px; top: 19px; }
 }
 
+/* Service-card illustrations: quiet, hover-only SVG detailing. */
+@media (hover: hover) and (pointer: fine) {
+  .service-card .service-illustration .art-halo {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform .6s cubic-bezier(.2,.7,.2,1), fill .45s ease, stroke .45s ease;
+  }
+  .service-card:hover .service-illustration .art-halo {
+    transform: scale(1.055);
+    fill: rgba(201,170,115,.085);
+    stroke: rgba(201,170,115,.48);
+  }
+  .service-card .service-illustration .art-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform .42s cubic-bezier(.2,.7,.2,1);
+  }
+  .service-card:hover .service-illustration .art-dot {
+    transform: translateY(-2px) scale(1.22);
+  }
+  .service-card:hover .service-illustration .art-draw {
+    animation-delay: .06s;
+  }
+}
+
