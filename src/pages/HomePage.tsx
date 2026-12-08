@@ -42,15 +42,19 @@ export default function HomePage() {
 
     <UpdatesSection items={updates} lang={lang}/>
 
-    <section className="section section-services"><div className="container">
-      <SectionHeading eyebrow={t.home.servicesEyebrow} title={t.home.servicesTitle} text={t.home.servicesText} />
-      <div className="service-grid">
-        {t.services.map((service) => (
-          <ServiceCard key={service.id} service={service} ctaLabel={t.common.viewDetails} />
+    <section className="section section-services">
+      <div className="container">
+        <SectionHeading eyebrow={t.home.servicesEyebrow} title={t.home.servicesTitle} text={t.home.servicesText} />
+      </div>
+      <div className="service-cards">
+        {t.services.map((service, index) => (
+          <ServiceCard key={service.id} service={service} ctaLabel={t.common.viewDetails} seed={index + 1} />
         ))}
       </div>
-      <div className="section-link-row"><Link className="text-link" to={localizedPath(lang, "/services")}>{t.common.allServices}<span>↗</span></Link></div>
-    </div></section>
+      <div className="container">
+        <div className="section-link-row"><Link className="text-link" to={localizedPath(lang, "/services")}>{t.common.allServices}<span>↗</span></Link></div>
+      </div>
+    </section>
 
     <section className="section section-sectors"><div className="container">
       <SectionHeading eyebrow={t.home.sectorsEyebrow} title={t.home.sectorsTitle} text={t.home.sectorsText} />

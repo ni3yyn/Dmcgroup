@@ -9,6 +9,7 @@ import "./components/common/typography.css";
 import "./components/common/gallery-services.css";
 import "./components/common/public-content.css";
 import "./components/common/brand-layout.css";
+import "./components/cards/service-cards.css";
 
 hydrateRoot(
   document.getElementById("root")!,
