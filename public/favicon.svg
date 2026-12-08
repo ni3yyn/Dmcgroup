@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 48 48" fill="none">
-  <g transform="translate(0 2)" stroke-linecap="square" stroke-linejoin="miter">
-    <path d="M5 38V18L24 5L43 18V38" stroke="#B39462" stroke-width="2.4"/>
-    <path d="M12 38V22L24 14L36 22V38" stroke="#18283D" stroke-width="2.1"/>
-    <path d="M19 38V28H29V38" stroke="#B39462" stroke-width="2.2"/>
-    <path d="M3 40H45" stroke="#B39462" stroke-width="2.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>DMC Group</title>
+  <rect width="512" height="512" rx="112" fill="#101F35"/>
+  <g transform="translate(40 36) scale(2.48)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 131C36 117 49 97 62 73C76 47 91 26 113 21C128 18 141 26 142 40C144 52 136 65 129 76L111 105C94 130 72 149 43 158" stroke="#F7F6F2" stroke-width="19"/>
+    <path d="M48 145C66 130 81 110 95 84C108 60 118 44 131 40C140 37 149 43 148 53C148 61 140 73 134 83" stroke="#D7B779" stroke-width="13"/>
+    <path d="M66 151C82 138 96 119 108 97C118 79 127 67 138 62" stroke="#F7F6F2" stroke-width="7"/>
   </g>
 </svg>
