@@ -554,7 +554,7 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
   left: 50%;
   width: 24px;
   height: 22px;
-  background: url("/Dmcgroup/assets/dmc-separator-mark.svg") center / contain no-repeat;
+  background: url("./assets/dmc-separator-mark.svg") center / contain no-repeat;
   transform: translateX(-50%);
   pointer-events: none;
 }
