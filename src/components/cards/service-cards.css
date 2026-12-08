@@ -1,12 +1,4 @@
 /* DMC service cards — direct port of the supplied card design. */
-.service-cards {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
-  width: calc(100% - 28px);
-  max-width: 1448px;
-  margin: 0 auto;
-}
 .service-cards .card {
   container-type: inline-size;
   position: relative;
@@ -174,15 +166,6 @@
   .service-cards .card:hover .icon {
     color: #e8cf9a;
     opacity: .28;
-  }
-}
-@media (max-width: 1199px) {
-  .service-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 679px) {
-  .service-cards {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 420px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

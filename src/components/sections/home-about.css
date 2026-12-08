@@ -1,0 +1,18 @@
+/* Homepage about section and its emblem/copy composition. */
+.section-about { padding-block:90px; }
+.about-panel { display:grid; grid-template-columns:.8fr 1.2fr; gap:90px; align-items:center; padding-block:28px; }
+.about-emblem { position:relative; display:flex; align-items:center; justify-content:center; width:min(100%,360px); aspect-ratio:1.2; border:1px solid #ddd5c6; background:rgba(255,255,255,.32); color:var(--navy); }
+.about-emblem img { position:relative; z-index:1; display:block; width:88%; height:auto; object-fit:contain; }
+.about-emblem::before { content:""; position:absolute; inset:12px; border:1px solid #e9e3d8; pointer-events:none; }
+.about-emblem::after { display:none; }
+.about-emblem::before,.about-emblem::after { content:""; position:absolute; inset:15px; border:1px solid #e5dfd3; border-radius:50%; }
+.about-emblem::after { inset:38px; border-style:dashed; }
+.about-emblem i { position:absolute; top:15%; inset-inline-end:25%; width:10px; height:10px; border-radius:50%; background:var(--gold); }
+.about-copy h2 { max-width:560px; margin:0 0 15px; color:var(--navy); font-size:clamp(30px,3.5vw,45px); font-weight:500; line-height:1.5; }
+.about-copy p { max-width:570px; margin:0 0 22px; color:var(--muted); font-size:14px; line-height:2.1; }
+@media (max-width:1000px) { .about-panel { gap:48px; } }
+@media (max-width:760px) {
+  .about-panel { display:flex; flex-direction:column; align-items:flex-start; gap:38px; }
+  .about-emblem { width:210px; font-size:44px; align-self:center; }
+  .about-copy h2 { font-size:30px; }
+}

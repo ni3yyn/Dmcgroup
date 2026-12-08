@@ -1,0 +1,6 @@
+/* Closing contact call-to-action at the end of the homepage. */
+.closing-section { padding-block:52px; background:var(--navy); color:#fff; }
+.closing-inner { display:flex; align-items:center; justify-content:space-between; gap:30px; }
+.closing-inner h2 { margin:0 0 10px; font-size:clamp(22px,2.7vw,31px); font-weight:500; }
+.closing-inner p { margin:0; color:rgba(255,255,255,.6); font-size:12px; line-height:1.9; }
+@media (max-width:760px) { .closing-inner { align-items:flex-start; flex-direction:column; } .closing-inner .button { min-height:48px; } }

@@ -3,6 +3,7 @@ import { useSiteLanguage } from "../contexts/LanguageContext";
 import { PageIntro } from "../components/common/PageIntro";
 import { ContactStrip } from "../components/sections/ContactStrip";
 import { BrandAtmosphere } from "../components/brand/BrandAtmosphere";
+import "../components/sections/home-sectors.css";
 
 export default function SectorsPage() {
   const { lang } = useSiteLanguage();
