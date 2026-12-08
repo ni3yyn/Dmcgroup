@@ -25,7 +25,8 @@ const trimTrailingSlashes = (value) => {
   while (value.endsWith("/")) value = value.slice(0, -1);
   return value;
 };
-const siteOrigin = trimTrailingSlashes(process.env.VITE_SITE_URL || "https://ni3yyn.github.io");
+const defaultSiteOrigin = basePath ? "https://ni3yyn.github.io" : "https://dmcgroupe.com";
+const siteOrigin = trimTrailingSlashes(process.env.VITE_SITE_URL || defaultSiteOrigin);
 const siteUrl = siteOrigin + basePath;
 
 const sitemap = readFileSync(join(root, "dist/sitemap.xml"), "utf8");

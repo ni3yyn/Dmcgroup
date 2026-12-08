@@ -82,7 +82,7 @@ To enable deployment, add a repository Actions secret in **Settings → Secrets 
 
 Never commit the service-account JSON key. The account needs permission to deploy to Firebase Hosting. The workflow runs on pushes to `main` and can also be started manually from **Actions → Deploy Firebase Hosting → Run workflow**. If the secret is not present, it validates the Firebase build and skips deployment; after adding the secret, run the workflow manually once. Later pushes to `main` deploy automatically.
 
-The default canonical origin is `https://<project-id>.web.app`, derived from the key. A custom domain can be wired in later once the domain is connected and verified in Firebase Hosting.
+The public canonical origin is `https://dmcgroupe.com`. Firebase Hosting remains the deployment provider, but all public canonical URLs, Arabic/French language alternates, structured-data URLs, social metadata, `sitemap.xml`, and `robots.txt` must use the custom domain—not the Firebase `web.app` hostname. The Firebase workflow sets `VITE_SITE_URL` to the custom domain before the production build.
 
 
 ## Private administration

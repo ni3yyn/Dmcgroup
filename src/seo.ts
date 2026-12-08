@@ -4,7 +4,8 @@ import type { SiteContent } from "./lib/contentModel";
 type Service = { id: string; title: string; summary: string };
 type SEOInput = { lang: Language; path: string; services: readonly Service[] };
 
-const siteOrigin = (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, "") || "https://ni3yyn.github.io";
+const defaultSiteOrigin = import.meta.env.BASE_URL === "/" ? "https://dmcgroupe.com" : "https://ni3yyn.github.io";
+const siteOrigin = (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, "") || defaultSiteOrigin;
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 const siteUrl = `${siteOrigin}${basePath}`;
 const brand = "DMC Group";

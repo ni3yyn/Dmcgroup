@@ -127,7 +127,8 @@ jobs:
           fi
           echo "configured=true" >> "$GITHUB_OUTPUT"
           echo "project_id=$project_id" >> "$GITHUB_OUTPUT"
-          echo "site_url=https://$project_id.web.app" >> "$GITHUB_OUTPUT"
+          # The custom domain is the public canonical origin; Firebase remains the hosting provider.
+          echo "site_url=https://dmcgroupe.com" >> "$GITHUB_OUTPUT"
 
       - name: Deploy Firestore security rules
         if: steps.firebase-config.outputs.configured == 'true'

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ni3yyn.github.io/Dmcgroup/sitemap.xml
+Sitemap: https://dmcgroupe.com/sitemap.xml
