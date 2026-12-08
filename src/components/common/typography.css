@@ -1,80 +1,91 @@
-/* DMC typography system — 30 readability refinements.
-   Larger text, consistent hierarchy and comfortable Arabic/French reading rhythm. */
-/* 01 — Establish a readable default text size. */
-body { font-size: 16px; line-height: 1.75; }
-/* 02 — Keep body copy comfortable across long sections. */
-p { text-wrap: pretty; }
-/* 03 — Use a consistent display-heading rhythm. */
-:where(h1,h2,h3,h4) { text-wrap: balance; }
-/* 04 — Make hero supporting copy easier to read. */
-.hero-description { font-size: clamp(16px,1.25vw,18px); line-height: 1.95; }
-/* 05 — Keep the hero title bold in hierarchy without over-tight leading. */
-.hero h1 { line-height: 1.24; }
-/* 06 — Strengthen section heading scale. */
-.section-heading h2 { font-size: clamp(34px,4vw,52px); line-height: 1.32; }
-/* 07 — Enlarge section supporting text. */
-.section-heading p { font-size: 15px; line-height: 1.95; }
-/* 08 — Improve service card title legibility. */
-.service-card h3 { font-size: 18px; line-height: 1.55; }
-/* 09 — Give service descriptions a readable minimum size. */
-.service-card p { font-size: 14px; line-height: 1.9; }
-/* 10 — Make service links readable and easy to identify. */
-.card-link { font-size: 13px; line-height: 1.7; }
-/* 11 — Increase sector titles. */
-.sector-item h3, .sector-item h2 { font-size: 19px; line-height: 1.5; }
-/* 12 — Improve sector description contrast through size and leading. */
-.sector-item p { font-size: 14px; line-height: 1.95; }
-/* 13 — Enlarge about-page body copy. */
-.about-copy p { font-size: 16px; line-height: 2; }
-/* 14 — Give principle headings more presence. */
-.principle h3 { font-size: 17px; line-height: 1.55; }
-/* 15 — Make principle descriptions comfortably readable. */
-.principle p { font-size: 14px; line-height: 1.95; }
-/* 16 — Strengthen page-intro supporting text. */
-.page-intro p { font-size: clamp(16px,1.25vw,18px); line-height: 2; }
-/* 17 — Give service detail titles a clearer scale. */
-.service-detail h2 { font-size: clamp(25px,2.2vw,30px); line-height: 1.5; }
-/* 18 — Enlarge service detail summaries. */
-.service-detail-summary { font-size: 15px; line-height: 2; }
-/* 19 — Improve service list readability. */
-.service-detail li { font-size: 14px; line-height: 1.9; }
-/* 20 — Make contact intro copy easier to scan. */
-.contact-aside > p { font-size: 15px; line-height: 2; }
-/* 21 — Make contact labels readable without competing with values. */
-.contact-details span { font-size: 12px; line-height: 1.6; }
-/* 22 — Improve contact value sizing and wrapping. */
-.contact-details strong { font-size: 15px; line-height: 1.65; }
-/* 23 — Enlarge form labels. */
-.quote-form label { font-size: 14px; line-height: 1.6; }
-/* 24 — Keep typed form text at a comfortable size. */
-.quote-form :where(input,select,textarea) { font-size: 16px; line-height: 1.6; }
-/* 25 — Make form helper and validation copy readable. */
-.form-note, .form-status, .form-validation, .file-hint { font-size: 13px; line-height: 1.8; }
-/* 26 — Improve footer brand description. */
-.footer-brand-block p { max-width: 38ch; font-size: 14px; line-height: 2; }
-/* 27 — Make footer section titles easy to distinguish. */
-.footer-links h3 { font-size: 15px; line-height: 1.6; }
-/* 28 — Raise footer links and contact details above caption size. */
-.footer-links a, .footer-links span { font-size: 14px; line-height: 1.8; }
-/* 29 — Make footer legal/location text readable. */
-.footer-bottom { font-family: inherit; font-size: 12px; line-height: 1.8; }
-/* 30 — Keep footer content in two balanced columns on mobile. */
-@media (max-width: 760px) {
- .footer-main { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 22px; row-gap: 32px; }
- .footer-brand-block { grid-column: 1 / -1; }
- .footer-brand-block p { max-width: 42ch; font-size: 15px; }
- .footer-links { min-width: 0; gap: 14px; }
- .footer-links h3 { font-size: 16px; }
- .footer-links a, .footer-links span { font-size: 14px; line-height: 1.9; }
- .footer-bottom { gap: 8px; padding-block: 17px; font-size: 12px; }
- .hero-description, .section-heading p, .page-intro p, .about-copy p, .service-detail-summary, .contact-aside > p { font-size: 16px; }
- .service-card h3 { font-size: 17px; }
- .service-card p { min-height: 0; font-size: 14px; line-height: 1.9; }
- .sector-item h3, .sector-item h2 { font-size: 18px; }
- .sector-item p, .principle p, .service-detail li { font-size: 14px; }
- .card-link, .quote-form label { font-size: 14px; }
+/* DMC readable content scale — matches the service-card type scale site-wide. */
+:root {
+  --dmc-content-title-size: 22px;
+  --dmc-content-copy-size: 17.6px;
+  --dmc-content-leading: 1.9;
 }
+
+/* Main public reading text defaults. */
+body { font-size: var(--dmc-content-copy-size); line-height: 1.75; }
+p { text-wrap: pretty; }
+:where(h1,h2,h3,h4) { text-wrap: balance; }
+
+/* Hero and section introductions. */
+.hero-description { font-size: clamp(17.6px, 1.25vw, 19px); line-height: 1.95; }
+.hero h1 { line-height: 1.24; }
+.section-heading h2 { font-size: clamp(34px,4vw,52px); line-height: 1.32; }
+.section-heading p { font-size: var(--dmc-content-copy-size); line-height: 1.95; }
+.page-intro p { font-size: var(--dmc-content-copy-size); line-height: 2; }
+
+/* Repeating content titles and descriptions. */
+.service-card h3,
+.sector-item h3,
+.sector-item h2,
+.principle h3,
+.service-story-item h3,
+.public-update-copy h3,
+.public-project-copy h2 {
+  font-size: var(--dmc-content-title-size);
+  line-height: 1.5;
+}
+.service-card p,
+.sector-item p,
+.about-copy p,
+.principle p,
+.service-detail-summary,
+.service-detail li,
+.contact-aside > p,
+.gallery-intro-row p,
+.service-story-overview,
+.service-story-item p,
+.public-project-copy p,
+.public-update-copy > p,
+.public-article-summary,
+.public-article-paragraph,
+.public-article-callout,
+.public-article-list {
+  font-size: var(--dmc-content-copy-size);
+  line-height: var(--dmc-content-leading);
+}
+
+/* Detail-page display titles remain larger than card titles. */
+.service-detail h2 { font-size: clamp(25px,2.2vw,30px); line-height: 1.5; }
+
+/* Forms and action labels stay clear without competing with content headings. */
+.card-link,
+.quote-form label { font-size: 16px; line-height: 1.7; }
+.quote-form :where(input,select,textarea) { font-size: 17px; line-height: 1.6; }
+.form-note, .form-status, .form-validation, .file-hint { font-size: 15px; line-height: 1.8; }
+.contact-details span { font-size: 14px; line-height: 1.6; }
+.contact-details strong { font-size: var(--dmc-content-copy-size); line-height: 1.65; }
+
+/* Footer content uses readable text; dates and legal metadata remain secondary. */
+.footer-brand-block p { max-width: 42ch; font-size: 16px; line-height: 2; }
+.footer-links h3 { font-size: 17px; line-height: 1.6; }
+.footer-links a, .footer-links span { font-size: 16px; line-height: 1.8; }
+.footer-bottom { font-family: inherit; font-size: 13px; line-height: 1.8; }
+
+@media (max-width: 760px) {
+  .footer-main { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 22px; row-gap: 32px; }
+  .footer-brand-block { grid-column: 1 / -1; }
+  .footer-brand-block p { max-width: 42ch; font-size: 16px; }
+  .footer-links { min-width: 0; gap: 14px; }
+  .footer-links h3 { font-size: 17px; }
+  .footer-links a, .footer-links span { font-size: 15px; line-height: 1.9; }
+  .footer-bottom { gap: 8px; padding-block: 17px; font-size: 13px; }
+  .hero-description, .section-heading p, .page-intro p, .about-copy p, .service-detail-summary, .contact-aside > p {
+    font-size: var(--dmc-content-copy-size);
+  }
+  .service-card h3, .sector-item h3, .sector-item h2, .principle h3, .service-story-item h3,
+  .public-update-copy h3, .public-project-copy h2 { font-size: 21px; }
+  .service-card p, .sector-item p, .principle p, .service-detail li, .service-story-item p,
+  .public-project-copy p, .public-update-copy > p, .public-article-paragraph, .public-article-list {
+    font-size: 17px;
+  }
+  .card-link, .quote-form label { font-size: 15px; }
+}
+
 @media (max-width: 360px) {
- .footer-main { column-gap: 16px; }
- .footer-links a, .footer-links span { font-size: 13px; }
+  .footer-main { column-gap: 16px; }
+  .footer-links a, .footer-links span { font-size: 15px; }
 }

@@ -108,7 +108,7 @@
   z-index: 1;
 }
 .page-main .sector-grid-large .sector-copy { flex: 1; }
-.page-main .sector-grid-large .sector-item p { font-size: 14px; line-height: 1.85; }
+.page-main .sector-grid-large .sector-item p { font-size: var(--dmc-content-copy-size,17.6px); line-height: 1.9; }
 
 /* Service index rows carry a repeat motif in the illustration rail. */
 .page-main .section-services-detail { padding-top: clamp(24px, 3vw, 42px); }
@@ -162,7 +162,7 @@
 .page-main .contact-aside > p {
   max-width: 390px;
   color: rgba(255,255,255,.72);
-  font-size: 15px;
+  font-size: var(--dmc-content-copy-size,17.6px);
   line-height: 1.9;
 }
 .page-main .contact-details {
@@ -237,7 +237,7 @@
   padding-top: clamp(30px, 4vw, 48px);
   padding-bottom: clamp(48px, 6vw, 72px);
 }
-.page-main .public-article-paragraph { font-size: 16px; line-height: 2.05; }
+.page-main .public-article-paragraph { font-size: var(--dmc-content-copy-size,17.6px); line-height: 2.05; }
 
 /* Mobile page intro rhythm; card-edge atmosphere stays clipped to card bounds. */
 @media (max-width: 760px) {
@@ -276,7 +276,7 @@
     padding: 19px 17px;
     gap: 14px;
   }
-  .page-main .sector-grid-large .sector-item p { font-size: 13px; }
+  .page-main .sector-grid-large .sector-item p { font-size: 17px; }
   .page-main .contact-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;

@@ -7,8 +7,8 @@
 .sector-item:hover .sector-index { translate:0 -3px; color:var(--navy); }
 .sector-item:nth-child(odd) { border-inline-end:1px solid #dcd8ce; }
 .sector-item:nth-child(even) { padding-inline-start:30px; }
-.sector-item h3,.sector-item h2 { margin:0 0 9px; color:var(--navy); font-size:17px; font-weight:600; }
-.sector-item p { max-width:430px; margin:0; color:var(--muted); font-size:12px; line-height:1.9; }
+.sector-item h3,.sector-item h2 { margin:0 0 9px; color:var(--navy); font-size:var(--dmc-content-title-size,22px); font-weight:600; line-height:1.5; }
+.sector-item p { max-width:520px; margin:0; color:var(--muted); font-size:var(--dmc-content-copy-size,17.6px); line-height:1.9; }
 .sector-grid-large .sector-item { min-height:170px; }
 .sector-glyph { display:block; width:48px; height:48px; flex:0 0 48px; overflow:visible; fill:none; stroke:rgba(28,48,73,.82); stroke-width:1.45; stroke-linecap:round; stroke-linejoin:round; transition:transform .4s cubic-bezier(.2,.7,.2,1); }
 .sector-glyph-accent { stroke:#b39462; stroke-width:1.8; }
