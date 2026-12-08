@@ -315,13 +315,6 @@
 }
 
 
-/* The new wordmark is a single, consistent SVG lockup across both languages. */
-.site-header .brand-logo {
-  width: 166px;
-  height: auto;
-  max-height: 68px;
-  object-fit: contain;
-}
 .site-footer {
   position: relative;
   isolation: isolate;
@@ -346,7 +339,6 @@
   object-position: left center;
 }
 @media (max-width: 760px) {
-  .site-header .brand-logo { width: 146px; max-height: 58px; }
   .site-footer .footer-logo { width: 168px; }
 }
 
