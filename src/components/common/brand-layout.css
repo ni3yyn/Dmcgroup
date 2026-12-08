@@ -308,8 +308,9 @@
   inset-block-end: 12px;
   width: 24px;
   height: 24px;
-  border: 1px solid rgba(177,151,96,.28);
-  transform: rotate(45deg);
+  border: 0;
+  background: repeating-linear-gradient(112deg, transparent 0 7px, rgba(177,151,96,.35) 8px 9px, transparent 10px 16px);
+  transform: rotate(-16deg) skewX(-18deg);
   pointer-events: none;
 }
 .page-main .public-media-card {
