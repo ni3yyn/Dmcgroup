@@ -28,7 +28,7 @@ try {
   if (!entryScript) throw new Error("Could not determine the built Vite entry asset.");
   const entryPath = new URL(entryScript, "https://placeholder.invalid").pathname;
   const basePath = entryPath.replace(/\/assets\/[^/]+\.js$/, "").replace(/\/$/, "");
-  const defaultSiteOrigin = mode === "firebase" ? "https://dmcgroupe.com" : "https://ni3yyn.github.io";
+  const defaultSiteOrigin = "https://dmcgroupe.com";
   const configuredSiteOrigin = process.env.VITE_SITE_URL?.replace(/\/+$/, "");
   const siteUrl = configuredSiteOrigin || `${defaultSiteOrigin}${basePath}`;
   const esc = (value) => String(value).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
