@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { content } from "../content";
 import { useSiteLanguage, localizedPath } from "../contexts/LanguageContext";
-import { CONTENT_TYPE_LABELS, type ContentBlock, type SiteContent } from "../lib/contentModel";
+import { type ContentBlock, type SiteContent } from "../lib/contentModel";
 import { getPublishedContentBySlug } from "../lib/publicContent";
 import { applyContentSEO } from "../seo";
 function formatDate(value: string, lang: "ar" | "fr") {
@@ -52,7 +52,6 @@ export default function ContentArticlePage() {
   const subtitle = lang === "ar" ? item.subtitleAr : item.subtitleFr;
   const summary = lang === "ar" ? item.summaryAr : item.summaryFr;
   const author = lang === "ar" ? item.authorAr : item.authorFr;
-  const typeLabel = CONTENT_TYPE_LABELS[item.contentType][lang];
   const showImage = item.showCoverImage && item.coverImageUrl;
   const immersive = item.heroLayout === "immersive" && Boolean(showImage);
   return <article className={"public-article public-article--" + item.heroLayout}>
