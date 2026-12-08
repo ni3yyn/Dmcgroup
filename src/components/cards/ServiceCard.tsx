@@ -107,7 +107,7 @@ export default function ServiceCard({ service, ctaLabel, seed }: ServiceCardProp
         result.push({
           key: row + "-" + column,
           opacity,
-          transform: \`translate(\${x} \${y}) scale(\${scale.toFixed(4)}) translate(-50 -42.5)\`,
+          transform: "translate(" + x + " " + y + ") scale(" + scale.toFixed(4) + ") translate(-50 -42.5)",
           lit,
         });
       }
