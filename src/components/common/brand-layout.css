@@ -67,7 +67,7 @@
 .page-main .public-updates-section { min-height: 0; }
 .page-main .public-content-loading { min-height: 160px; }
 
-/* Repeating diamond texture in the edges of major content sections. */
+/* Inclined ribbon texture repeated at section edges. */
 :is(
   .section-services,
   .section-sectors,
@@ -103,11 +103,15 @@
   width: clamp(125px, 19vw, 230px);
   height: clamp(150px, 19vw, 230px);
   pointer-events: none;
-  opacity: .11;
-  background-image:
-    linear-gradient(45deg, transparent 47.5%, rgba(177,151,96,.8) 49%, rgba(177,151,96,.8) 51%, transparent 52.5%),
-    linear-gradient(-45deg, transparent 47.5%, rgba(177,151,96,.8) 49%, rgba(177,151,96,.8) 51%, transparent 52.5%);
-  background-size: 32px 32px;
+  opacity: .14;
+  background-image: repeating-linear-gradient(
+    112deg,
+    transparent 0 22px,
+    rgba(16,31,53,.28) 23px 24px,
+    transparent 25px 46px
+  );
+  transform: rotate(-8deg) scale(1.08);
+  transform-origin: center;
   mask-image: radial-gradient(ellipse at 70% 25%, #000 0%, transparent 76%);
 }
 :is(
