@@ -143,7 +143,7 @@ html[dir="ltr"] .service-card::before { transform-origin: left center; }
 .closing-inner h2 { margin: 0 0 10px; font-size: clamp(22px,2.7vw,31px); font-weight: 500; }
 .closing-inner p { margin: 0; color: rgba(255,255,255,.6); font-size: 12px; line-height: 1.9; }
 
-.page-intro { position: relative; padding-block: 62px 44px; background: #efede7; border-bottom: 0; }
+.page-intro { position: relative; padding-block: 46px 36px; background: #efede7; border-bottom: 0; }
 .page-intro h1 { max-width: 820px; margin: 0 0 12px; color: var(--navy); font-size: clamp(35px,5vw,58px); font-weight: 500; line-height: 1.5; }
 .page-intro p { max-width: 700px; margin: 0; color: var(--muted); font-size: 15px; line-height: 2.1; }
 .about-detail-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 80px; align-items: start; }
@@ -287,7 +287,7 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
   .about-copy h2 { font-size: 30px; }
   .closing-inner { align-items: flex-start; flex-direction: column; }
   .closing-inner .button { min-height: 48px; }
-  .page-intro { padding-block: 44px 32px; }
+  .page-intro { padding-block: 34px 26px; }
   .page-intro h1 { font-size: 37px; }
   .page-intro p { font-size: 13px; }
   .about-detail-grid { grid-template-columns: 1fr; gap: 45px; }

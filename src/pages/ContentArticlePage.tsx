@@ -58,10 +58,6 @@ export default function ContentArticlePage() {
   return <article className={"public-article public-article--" + item.heroLayout}>
     <header className={"public-article-hero" + (immersive ? " public-article-hero--immersive" : "")}>
       <div className="container public-article-hero-inner">
-        <nav className="public-article-breadcrumbs" aria-label={lang === "ar" ? "مسار التنقل" : "Fil d’Ariane"}>
-          <Link to={localizedPath(lang)}>{labels.nav.home}</Link><span>/</span>
-          <Link to={localizedPath(lang, "/updates")}>{labels.nav.updates}</Link><span>/</span><span aria-current="page">{typeLabel}</span>
-        </nav>
         <h1>{title}</h1>
         {subtitle && <p className="public-article-subtitle">{subtitle}</p>}
         {summary && <p className="public-article-summary">{summary}</p>}

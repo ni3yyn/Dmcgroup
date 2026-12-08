@@ -18,12 +18,6 @@ button:active:not(:disabled), .button:active { filter: brightness(.96); }
 :where(input,textarea) { user-select: text; }
 :where(a,button,input,select,textarea) { scroll-margin-block: 110px; }
 :where(.section,.page-intro,.closing-section) { scroll-margin-block-start: 96px; }
-.breadcrumbs { margin: 0 0 12px; }
-.breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; padding: 0; list-style: none; color: #7a7f82; font-size: 11px; }
-.breadcrumbs a { color: #9b8056; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color .2s ease; }
-.breadcrumbs a:hover { text-decoration-color: currentColor; }
-.breadcrumbs [aria-current="page"] { color: var(--navy); font-weight: 600; }
-.breadcrumbs li[aria-hidden="true"] { color: var(--gold); }
 :where(.main-nav a,.footer-links a,.contact-details a,.text-link,.card-link):focus-visible { border-radius: 2px; }
 .main-nav a, .footer-links a { min-height: 36px; display: inline-flex; align-items: center; }
 .footer-links a { padding-block: 3px; }
@@ -51,9 +45,7 @@ button:active:not(:disabled), .button:active { filter: brightness(.96); }
 ::selection { background: rgba(201,170,115,.36); color: var(--navy); }
 @media (max-width: 760px) {
   html { scroll-padding-top: 78px; }
-  .breadcrumbs { margin-bottom: 8px; }
-  .breadcrumbs ol { gap: 7px; font-size: 10px; }
-  .page-intro { padding-block: 44px 32px; }
+  .page-intro { padding-block: 34px 26px; }
   .section { padding-block: 72px; }
   .quote-form { padding: 22px 18px; }
   .form-row { grid-template-columns: minmax(0,1fr); }
@@ -238,10 +230,6 @@ html, body, #root { -webkit-tap-highlight-color: transparent; }
 
 /* 11 — Make the artwork caption more legible. */
 .visual-caption { line-height: 1.7; }
-
-/* 13 — Keep breadcrumbs visually subordinate to the page title. */
-.breadcrumbs { opacity: .82; }
-.breadcrumbs a { text-decoration-thickness: 1px; }
 
 /* 14 — Strengthen page title contrast and legibility. */
 .page-intro h1 { color: #101f35; text-wrap: balance; }
@@ -603,7 +591,6 @@ html[dir="rtl"] .text-link:hover span { transform: translate(-3px,-3px); }
 /* 11 card arrow movement */ .service-card .card-link-arrow{transition:transform .22s ease,color .22s ease}.service-card:hover .card-link-arrow{transform:translate(3px,-2px)}
 /* 12 sector icon response */ .sector-glyph{transition:transform .25s ease}.sector-item:hover .sector-glyph{transform:translateY(-3px)}
 /* 13 sector title response */ .sector-item h3{transition:color .2s ease}.sector-item:hover h3{color:#9b7b4d}
-/* 14 breadcrumb link response */ .breadcrumbs a{transition:color .2s ease,text-decoration-color .2s ease}.breadcrumbs a:hover{color:#8d7047}
 /* 15 contact row press */ .contact-details a{transition:color .2s ease,background-color .2s ease,padding-inline .2s ease}.contact-details a:active{background:rgba(201,170,115,.08)}
 /* 16 contact value underline */ .contact-details a strong{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color .2s ease}.contact-details a:hover strong{text-decoration-color:var(--gold)}
 /* 17 focused form label */ .quote-form label:focus-within{color:#8d7047}
@@ -620,4 +607,4 @@ html[dir="rtl"] .text-link:hover span { transform: translate(-3px,-3px); }
 /* 28 skip-link entrance */ .skip-link{transition:transform .2s ease,opacity .2s ease}
 /* 29 focus ring refinement */ :where(a,button,[role=button],input,textarea,select):focus-visible{transition:outline-offset .16s ease,box-shadow .16s ease,border-color .16s ease}
 /* 30 touch press feedback */ @media(hover:none){.service-card:active,.button:active:not(:disabled),.footer-links a:active,.contact-details a:active{opacity:.88}.service-card:hover,.photo-slot:hover,.footer-links a:hover,.back-to-top:hover,.service-card:hover .service-art-wrap{transform:none}}
-/* Motion and input safeguards */ @media(prefers-reduced-motion:reduce){.main-nav a::after,.site-header .brand-logo,.language-switch,.menu-toggle span,.button,.button>span:last-child,.text-link,.service-card,.service-card .service-art-wrap,.service-card .card-link-arrow,.sector-glyph,.sector-item h3,.breadcrumbs a,.contact-details a,.contact-details a strong,.quote-form label:focus-within,.quote-form :where(input,textarea)::placeholder,.quote-form .form-label-text,.quote-form input[type=file]::file-selector-button,.branded-select-option,.footer-links a,.site-footer .brand-logo,.photo-slot,.principle,.back-to-top,.skip-link,:where(a,button,[role=button],input,textarea,select):focus-visible{transition:none!important}.service-card:hover,.photo-slot:hover,.footer-links a:hover,.back-to-top:hover,.service-card:hover .service-art-wrap,.service-card:hover .card-link-arrow,.button:hover>span:last-child{transform:none!important}}
+/* Motion and input safeguards */ @media(prefers-reduced-motion:reduce){.main-nav a::after,.site-header .brand-logo,.language-switch,.menu-toggle span,.button,.button>span:last-child,.text-link,.service-card,.service-card .service-art-wrap,.service-card .card-link-arrow,.sector-glyph,.sector-item h3,.contact-details a,.contact-details a strong,.quote-form label:focus-within,.quote-form :where(input,textarea)::placeholder,.quote-form .form-label-text,.quote-form input[type=file]::file-selector-button,.branded-select-option,.footer-links a,.site-footer .brand-logo,.photo-slot,.principle,.back-to-top,.skip-link,:where(a,button,[role=button],input,textarea,select):focus-visible{transition:none!important}.service-card:hover,.photo-slot:hover,.footer-links a:hover,.back-to-top:hover,.service-card:hover .service-art-wrap,.service-card:hover .card-link-arrow,.button:hover>span:last-child{transform:none!important}}
