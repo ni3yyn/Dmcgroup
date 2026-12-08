@@ -493,48 +493,54 @@ html[dir="rtl"] .dmc-brand-atmosphere {
 }
 
 
-/* Page intro heroes: full-bleed diagonal mesh across the outer third, fading inward. */
+/* Page intro heroes: repeated exact DMC logo marks, full-bleed on the opposite edge. */
 .dmc-brand-atmosphere--page-hero-grid {
-  inset: 0;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inset-inline-end: auto;
   width: 34%;
   height: 100%;
   overflow: hidden;
   opacity: 1;
-  mask-image: linear-gradient(270deg, #000 0%, rgba(0,0,0,.88) 34%, rgba(0,0,0,.38) 72%, transparent 100%);
-  -webkit-mask-image: linear-gradient(270deg, #000 0%, rgba(0,0,0,.88) 34%, rgba(0,0,0,.38) 72%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.88) 34%, rgba(0,0,0,.38) 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.88) 34%, rgba(0,0,0,.38) 72%, transparent 100%);
 }
-.dmc-brand-atmosphere--page-hero-grid::before {
-  content: "";
+.dmc-brand-atmosphere--page-hero-grid svg {
   position: absolute;
-  inset: -22%;
-  background-image:
-    repeating-linear-gradient(135deg, transparent 0 19px, rgba(27,48,71,.13) 20px 21px, transparent 22px 40px),
-    repeating-linear-gradient(45deg, transparent 0 19px, rgba(182,142,97,.12) 20px 21px, transparent 22px 40px);
-  background-size: 44px 44px;
-  transform: rotate(-8deg) skewX(-10deg) scale(1.12);
+  inset: -20%;
+  display: block;
+  width: 140%;
+  height: 140%;
+  max-width: none;
+  transform: rotate(-9deg) skewX(-10deg) scale(1.08);
   transform-origin: center;
   pointer-events: none;
 }
-.dmc-brand-atmosphere--page-hero-grid.dmc-brand-atmosphere--dark::before {
-  background-image:
-    repeating-linear-gradient(135deg, transparent 0 19px, rgba(247,246,242,.13) 20px 21px, transparent 22px 40px),
-    repeating-linear-gradient(45deg, transparent 0 19px, rgba(182,142,97,.17) 20px 21px, transparent 22px 40px);
-}
-html[dir="rtl"] .dmc-brand-atmosphere--page-hero-grid {
+.dmc-brand-atmosphere--page-hero-grid.dmc-brand-atmosphere--dark {
   mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.88) 34%, rgba(0,0,0,.38) 72%, transparent 100%);
   -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.88) 34%, rgba(0,0,0,.38) 72%, transparent 100%);
+}
+.dmc-brand-atmosphere--page-hero-grid.dmc-brand-atmosphere--dark svg {
+  filter: brightness(1.45);
+}
+html[dir="rtl"] .dmc-brand-atmosphere--page-hero-grid {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  mask-image: linear-gradient(270deg, #000 0%, rgba(0,0,0,.88) 34%, rgba(0,0,0,.38) 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(270deg, #000 0%, rgba(0,0,0,.88) 34%, rgba(0,0,0,.38) 72%, transparent 100%);
 }
 @media (max-width: 760px) {
   .dmc-brand-atmosphere--page-hero-grid {
     width: 36%;
     opacity: .92;
   }
-  .dmc-brand-atmosphere--page-hero-grid::before {
+  .dmc-brand-atmosphere--page-hero-grid svg {
     inset: -12%;
-    background-size: 34px 34px;
+    width: 145%;
+    height: 124%;
   }
   .page-intro-inner { padding-inline-end: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dmc-brand-atmosphere--page-hero-grid::before { transform: none; }
+  .dmc-brand-atmosphere--page-hero-grid svg { transform: none; }
 }
