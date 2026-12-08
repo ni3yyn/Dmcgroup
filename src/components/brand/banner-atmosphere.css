@@ -247,20 +247,14 @@ html[dir="ltr"] .page-main .public-article-hero:not(.public-article-hero--immers
   inset-block: 0;
   inset-inline-end: 0;
   display: block;
-  width: 58%;
+  width: 26%;
   height: 100%;
   min-height: 0;
   grid-column: auto;
   grid-row: auto;
   container-type: size;
-  -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.88) 46%, rgba(0,0,0,.36) 78%, transparent 100%);
-  mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.88) 46%, rgba(0,0,0,.36) 78%, transparent 100%);
-}
-html[dir="rtl"] .hero > .dmc-banner-art--home-hero {
-  inset-inline-start: 0;
-  inset-inline-end: auto;
-  -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.88) 46%, rgba(0,0,0,.36) 78%, transparent 100%);
-  mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.88) 46%, rgba(0,0,0,.36) 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.82) 28%, rgba(0,0,0,.38) 62%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.82) 28%, rgba(0,0,0,.38) 62%, transparent 100%);
 }
 .hero > .dmc-banner-art--home-hero > svg {
   opacity: .26;
@@ -283,12 +277,13 @@ html[dir="rtl"] .hero > .dmc-banner-art--home-hero {
 
 @media (max-width: 760px) {
   .hero > .dmc-banner-art--home-hero {
-    inset-inline: 0;
-    inset-block: auto 0;
-    width: 100%;
-    height: 43%;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.28) 35%, #000 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.28) 35%, #000 100%);
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    inset-block: 0;
+    width: 42%;
+    height: 100%;
+    -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.72) 34%, rgba(0,0,0,.24) 72%, transparent 100%);
+    mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.72) 34%, rgba(0,0,0,.24) 72%, transparent 100%);
   }
   .hero > .dmc-banner-art--home-hero > svg { opacity: .23; }
   .hero > .dmc-banner-art--home-hero .dmc-banner-wash {

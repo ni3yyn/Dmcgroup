@@ -74,9 +74,7 @@ export function BannerAtmosphere({ variant = "banner", direction = "ltr" }: { va
 
         const t =
           variant === "home-hero"
-            ? narrow
-              ? 1 - y / height
-              : (direction === "rtl" ? x : width - x) / width + (y / height) * 0.12
+            ? 1 - x / width + (y / height) * 0.12
             : narrow
               ? y / height
               : (x + y) / (width + 0.55 * height);
