@@ -1,2 +1,69 @@
 /* Homepage feed section; card/grid primitives stay in public-content.css. */
 .section-updates { background:var(--paper); }
+
+
+/* Reserve the homepage news-card footprint while Firestore content is loading. */
+.section-updates .public-update-card { min-height: 410px; }
+.public-update-grid--loading { min-height: 410px; }
+.public-update-skeleton {
+  overflow: hidden;
+  pointer-events: none;
+}
+.public-update-skeleton-media {
+  height: clamp(170px,18vw,235px);
+  background: linear-gradient(100deg,#eeece6 20%,#f7f5ef 38%,#eeece6 56%);
+  background-size: 220% 100%;
+  animation: dmc-update-skeleton-shimmer 1.45s ease-in-out infinite;
+}
+.public-update-skeleton-copy { gap: 0; }
+.public-update-skeleton-meta,
+.public-update-skeleton-title,
+.public-update-skeleton-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.public-update-skeleton-meta {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 17px;
+}
+.public-update-skeleton i {
+  display: block;
+  height: 9px;
+  border-radius: 2px;
+  background: linear-gradient(100deg,#eeece6 20%,#f7f5ef 38%,#eeece6 56%);
+  background-size: 220% 100%;
+  animation: dmc-update-skeleton-shimmer 1.45s ease-in-out infinite;
+}
+.public-update-skeleton-meta i:first-child { width: 24%; }
+.public-update-skeleton-meta i:last-child { width: 31%; }
+.public-update-skeleton-title { gap: 9px; margin-bottom: 15px; }
+.public-update-skeleton-title i:first-child { width: 88%; height: 15px; }
+.public-update-skeleton-title i:last-child { width: 62%; height: 15px; }
+.public-update-skeleton-summary { gap: 8px; }
+.public-update-skeleton-summary i { width: 100%; height: 7px; }
+.public-update-skeleton-summary i:last-child { width: 72%; }
+.public-update-skeleton-link {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: auto;
+  padding-top: 18px;
+}
+.public-update-skeleton-link i { width: 34%; height: 9px; }
+@keyframes dmc-update-skeleton-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -120% 0; }
+}
+@media (max-width: 680px) {
+  .section-updates .public-update-card { min-height: 405px; }
+  .public-update-grid--loading { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-update-skeleton-media,
+  .public-update-skeleton i {
+    animation: none;
+    background: #efede7;
+  }
+}
