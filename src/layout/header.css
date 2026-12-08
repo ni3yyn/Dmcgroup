@@ -18,9 +18,9 @@
 
 .header-inner {
   display: grid;
-  grid-template-columns: minmax(158px,184px) minmax(0,1fr) auto;
+  grid-template-columns: minmax(176px,202px) minmax(0,1fr) auto;
   align-items: center;
-  gap: clamp(18px,2.1vw,32px);
+  gap: clamp(16px,1.8vw,28px);
   width: min(1380px,calc(100% - 72px));
   min-height: 84px;
   margin-inline: auto;
@@ -34,20 +34,30 @@
   min-height: 56px;
   max-width: 100%;
   color: var(--navy);
-  direction: ltr;
+  direction: inherit;
+  gap: 10px;
+  white-space: nowrap;
 }
-.site-header .brand-logo {
+.site-header .brand-symbol {
   display: block;
-  width: clamp(150px,13vw,174px);
-  max-width: 100%;
-  height: auto;
-  max-height: 62px;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 34px;
   object-fit: contain;
-  object-position: center;
   transition: transform .25s ease, opacity .25s ease, filter .25s ease;
 }
+.site-header .brand-wordmark {
+  display: block;
+  flex: 0 0 auto;
+  color: var(--navy);
+  font: 700 19px/1 "DM Sans",sans-serif;
+  letter-spacing: .025em;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
 @media (hover:hover) and (pointer:fine) {
-  .site-header .brand:hover .brand-logo {
+  .site-header .brand:hover .brand-symbol {
     transform: translateY(-1px);
     filter: drop-shadow(0 4px 7px rgba(16,31,53,.10));
   }
@@ -65,7 +75,7 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  gap: clamp(10px,1.15vw,18px);
+  gap: clamp(13px,1.25vw,20px);
 }
 .site-header .main-nav a {
   position: relative;
@@ -75,7 +85,7 @@
   min-height: 44px;
   padding: 6px 0;
   color: #57616d;
-  font-size: clamp(12px,.98vw,14.25px);
+  font-size: clamp(15px,1.05vw,16px);
   font-weight: 500;
   line-height: 1.5;
   text-align: start;
@@ -126,7 +136,7 @@
   border-radius: 50%;
   background: transparent;
   color: var(--navy);
-  font: 600 13px/1 "DM Sans","IBM Plex Sans Arabic",sans-serif;
+  font: 600 14px/1 "DM Sans","IBM Plex Sans Arabic",sans-serif;
   direction: ltr;
   transition: color .2s ease, background-color .2s ease, border-color .2s ease, transform .2s ease;
 }
@@ -141,7 +151,7 @@
   min-height: 44px;
   gap: 12px;
   padding-inline: 16px;
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
 }
 .menu-toggle {
@@ -187,10 +197,8 @@
     min-height: 76px;
     gap: 18px;
   }
-  .site-header .brand-logo {
-    width: clamp(148px,17vw,168px);
-    max-height: 60px;
-  }
+  .site-header .brand-symbol { width: 37px; height: 31px; }
+  .site-header .brand-wordmark { font-size: 18px; }
   .menu-toggle { display: grid; }
 
   .site-header .main-nav {
@@ -239,7 +247,7 @@
     min-height: 50px;
     padding: 9px 10px;
     border-bottom: 1px solid rgba(16,31,53,.07);
-    font-size: 14px;
+    font-size: 16px;
     white-space: normal;
   }
   .site-header .main-nav a::after { display: none; }
@@ -255,10 +263,8 @@
     min-height: 70px;
     gap: 10px;
   }
-  .site-header .brand-logo {
-    width: clamp(130px,39vw,154px);
-    max-height: 54px;
-  }
+  .site-header .brand-symbol { width: 32px; height: 27px; }
+  .site-header .brand-wordmark { font-size: 17px; }
   .header-controls { gap: 8px; }
   .header-actions { gap: 8px; }
   .language-switch,
@@ -283,7 +289,7 @@
   .site-header .main-nav a {
     min-height: 49px;
     padding: 10px 7px;
-    font-size: 15px;
+    font-size: 16.5px;
   }
   .site-header .main-nav .mobile-contact-link {
     margin-block-start: 5px;
@@ -294,12 +300,15 @@
 }
 @media (max-width: 380px) {
   .header-inner { width: calc(100% - 28px); gap: 7px; }
-  .site-header .brand-logo { width: 126px; }
+  .site-header .brand-symbol { width: 30px; height: 25.5px; }
+  .site-header .brand-wordmark { font-size: 15.5px; }
+  .site-header .brand { gap: 7px; }
   .header-controls, .header-actions { gap: 7px; }
 }
 @media (max-height: 560px) and (orientation: landscape) and (max-width: 1160px) {
   .header-inner { min-height: 62px; }
-  .site-header .brand-logo { max-height: 48px; }
+  .site-header .brand-symbol { width: 29px; height: 24.5px; }
+  .site-header .brand-wordmark { font-size: 16px; }
   .site-header .main-nav.is-open { max-height: calc(100svh - 62px); }
 }
 @media (hover:none) {
