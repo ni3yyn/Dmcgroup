@@ -29,7 +29,6 @@
   align-items: center;
   min-height: 252px;
   padding-block: 30px 24px;
-  padding-inline-end: clamp(300px, 36vw, 500px);
 }
 .page-intro-copy {
   min-width: 0;
@@ -51,41 +50,6 @@
   color: #626d78;
   font-size: clamp(15px, 1.15vw, 17px);
   line-height: 1.95;
-}
-.page-intro-art {
-  position: absolute;
-  z-index: 0;
-  inset-block: 0;
-  inset-inline-end: 0;
-  width: clamp(300px, 34vw, 520px);
-  overflow: hidden;
-  pointer-events: none;
-  /* Transparent: the pattern sits directly on the page-intro background. */
-  background: transparent;
-}
-.brand-pattern {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  color: rgba(16,31,53,.28);
-  opacity: .72;
-  mask-image: linear-gradient(270deg, #000 0%, rgba(0,0,0,.82) 58%, transparent 100%);
-}
-.brand-pattern-feature {
-  fill: none;
-  stroke: rgba(16,31,53,.34);
-  stroke-width: 1;
-}
-.brand-pattern-feature-inner {
-  fill: none;
-  stroke: rgba(16,31,53,.2);
-  stroke-width: .8;
-}
-.brand-pattern-datum { fill: rgba(16,31,53,.4); }
-html[dir="rtl"] .brand-pattern {
-  mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.82) 58%, transparent 100%);
 }
 .page-intro .intro-divider {
   position: relative;
@@ -407,12 +371,11 @@ html[dir="rtl"] .brand-pattern {
 }
 .page-main .public-article-paragraph { font-size: 16px; line-height: 2.05; }
 
-/* Mobile: keep the pattern visible without stealing width from Arabic headings. */
+/* Mobile page intro rhythm; background artwork remains independent and full bleed. */
 @media (max-width: 760px) {
   .page-intro-inner {
     min-height: 174px;
     padding-block: 24px 18px;
-    padding-inline-end: 118px;
   }
   .page-intro h1 {
     font-size: clamp(30px, 7.8vw, 43px);
@@ -422,9 +385,6 @@ html[dir="rtl"] .brand-pattern {
   .page-intro p {
     font-size: 14px;
     line-height: 1.8;
-  }
-  .page-intro-art {
-    width: 108px;
   }
   .page-intro .intro-divider {
     width: calc(100% - 40px);
@@ -480,8 +440,6 @@ html[dir="rtl"] .brand-pattern {
   .page-main .public-updates-section { min-height: 0; }
 }
 @media (max-width: 420px) {
-  .page-intro-inner { padding-inline-end: 88px; }
-  .page-intro-art { width: 80px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .page-main .public-project-card { transition: none; }

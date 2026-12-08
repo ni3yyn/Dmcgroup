@@ -186,37 +186,6 @@ export function ServiceCardFrame() {
 }
 
 
-/*
- * Repeating DMC diamond field. Its nested diamonds and central datum echo the
- * diamond divider mark; it is used as quiet architectural texture, not decoration
- * competing with page content.
- */
-export function BrandPattern({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      className={"brand-pattern " + className}
-      viewBox="0 0 360 220"
-      preserveAspectRatio="xMidYMid slice"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <defs>
-        <pattern id="dmc-brand-diamond-repeat" width="58" height="58" patternUnits="userSpaceOnUse">
-          <path d="M29 5L53 29L29 53L5 29Z" fill="none" stroke="currentColor" strokeWidth=".9" />
-          <path d="M29 17L41 29L29 41L17 29Z" fill="none" stroke="currentColor" strokeWidth=".65" />
-          <path d="M29 0V5M29 53V58M0 29H5M53 29H58" fill="none" stroke="currentColor" strokeWidth=".7" />
-          <circle cx="29" cy="29" r="1.6" fill="currentColor" />
-        </pattern>
-      </defs>
-      <rect width="360" height="220" fill="url(#dmc-brand-diamond-repeat)" />
-      <path className="brand-pattern-feature" d="M180 17L283 120L180 223L77 120Z" />
-      <path className="brand-pattern-feature-inner" d="M180 57L243 120L180 183L117 120Z" />
-      <circle className="brand-pattern-datum" cx="180" cy="120" r="3" />
-    </svg>
-  );
-}
-
 export function DetailBullet() {
   return (
     <svg className="detail-bullet" viewBox="0 0 12 12" aria-hidden="true" focusable="false">

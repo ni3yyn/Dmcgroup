@@ -4,6 +4,7 @@ import { content } from "../content";
 import { localizedPath, useSiteLanguage } from "../contexts/LanguageContext";
 import { logoSrc, heroArtworkSrc } from "../config/assets";
 import { SectorGlyph } from "../components/brand/BrandGraphics";
+import { BrandAtmosphere } from "../components/brand/BrandAtmosphere";
 import { SectionHeading } from "../components/common/SectionHeading";
 import { ClosingStrip } from "../components/sections/ClosingStrip";
 import ServiceCard from "../components/cards/ServiceCard";
@@ -21,7 +22,7 @@ export default function HomePage() {
   }, []);
   return <>
     <section className="hero">
-      <div className="hero-gridlines" aria-hidden="true" />
+      <BrandAtmosphere tone="dark" />
       <div className="container hero-inner">
         <div className="hero-copy">
           <h1><span className={lang === "ar" ? "hero-title-line hero-title-line-ar" : "hero-title-line"}>{t.home.titleA}</span><br /><em>{t.home.titleB}</em></h1>
