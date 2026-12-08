@@ -329,18 +329,35 @@
   position: relative;
   z-index: 1;
 }
-.site-footer .footer-logo {
+.site-footer .brand-footer {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  direction: inherit;
+  color: #f7f6f2;
+}
+.site-footer .footer-symbol {
   display: block;
-  width: 188px;
-  max-width: 100%;
+  flex: 0 0 auto;
+  width: 42px;
   height: auto;
-  max-height: 68px;
-  object-fit: contain;
-  object-position: left center;
+  filter: brightness(0) invert(1);
+}
+.site-footer .footer-wordmark {
+  display: block;
+  padding-top: 2px;
+  color: #f7f6f2;
+  font: 700 19px/1.15 "DM Sans",sans-serif;
+  letter-spacing: .015em;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 @media (max-width: 760px) {
-  .site-footer .footer-logo { width: 168px; }
+  .site-footer .footer-symbol { width: 36px; }
+  .site-footer .footer-wordmark { font-size: 17px; }
 }
+
 
 
 /* One contained DMC mark per card/hero edge — never a repeated or stretched tile. */

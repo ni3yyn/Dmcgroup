@@ -3,7 +3,7 @@ import { content } from "../content";
 import { localizedPath, useSiteLanguage } from "../contexts/LanguageContext";
 import { contactInfo } from "../config/contactInfo";
 import { BrandDivider } from "../components/brand/BrandGraphics";
-import { footerLogoSrc } from "../config/assets";
+import separatorMark from "../assets/dmc-separator-mark.svg";
 
 export default function Footer() {
   const { lang } = useSiteLanguage();
@@ -12,7 +12,7 @@ export default function Footer() {
     <BrandDivider tone="dark" className="footer-divider" />
     <div className="container footer-main">
       <div className="footer-brand-block">
-        <Link className="brand brand-footer" to={localizedPath(lang)} aria-label="DMC Group"><img className="footer-logo" src={footerLogoSrc} alt="DMC Group" width="188" height="75" loading="lazy" decoding="async" /></Link>
+        <Link className="brand brand-footer" to={localizedPath(lang)} aria-label="DMC Group"><img className="footer-symbol" src={separatorMark} alt="" width="100" height="85" loading="lazy" decoding="async" /><span className="footer-wordmark">DMC GROUP</span></Link>
         <p>{t.footer.description}</p>
       </div>
       <div className="footer-links"><h3>{t.footer.links}</h3>

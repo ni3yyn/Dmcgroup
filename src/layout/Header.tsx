@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { content } from "../content";
 import { localizedPath, useSiteLanguage } from "../contexts/LanguageContext";
-import { headerLogoSrc } from "../config/assets";
+import separatorMark from "../assets/dmc-separator-mark.svg";
 
 export default function Header() {
   const { lang, setLang } = useSiteLanguage();
@@ -114,14 +114,15 @@ export default function Header() {
           aria-label={lang === "ar" ? "الصفحة الرئيسية — DMC Group" : "Accueil — DMC Group"}
         >
           <img
-            className="brand-logo"
-            src={headerLogoSrc}
-            alt="DMC Group"
-            width="1145"
-            height="580"
+            className="brand-symbol"
+            src={separatorMark}
+            alt=""
+            width="100"
+            height="85"
             fetchPriority="high"
             draggable={false}
           />
+          <span className="brand-wordmark">DMC GROUP</span>
         </Link>
 
         <nav

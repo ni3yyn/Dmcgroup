@@ -136,10 +136,9 @@ const outputs = [
   ["public/apple-touch-icon.png", 180],
   ["public/icon-192.png", 192],
   ["public/icon-512.png", 512],
-  ["public/assets/dmc-group-mark.png", 512],
 ];
 
 for (const [path, size] of outputs) {
   writeFileSync(resolve(process.cwd(), path), paint(size));
-  process.stdout.write("Generated DMC four-column icon: " + path + " (" + size + "px)\n");
+  process.stdout.write("Generated DMC separator mark favicon: " + path + " (" + size + "px)\n");
 }
