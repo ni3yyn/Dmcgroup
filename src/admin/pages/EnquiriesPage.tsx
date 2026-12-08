@@ -4,6 +4,7 @@ import { arrayUnion, collection, doc, limit, onSnapshot, orderBy, query, serverT
 import { auth, db } from "../../lib/firebase";
 import { logAdminActivity, formatAdminDate } from "../data";
 import type { Enquiry, EnquiryStatus } from "../types";
+import { AdminButton, AdminFeedback, AdminLoadingState, AdminPageHeading, AdminSearchInput, AdminSectionHeading, AdminSelect, AdminStatusPill } from "../components";
 
 const statuses: Array<{ value: EnquiryStatus | "all"; label: string }> = [
   { value: "all", label: "كل الطلبات" },
@@ -29,16 +30,17 @@ export default function EnquiriesPage() {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageTone, setMessageTone] = useState<"error" | "success">("error");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!db) { setMessage("قاعدة البيانات غير متاحة حالياً."); setLoading(false); return; }
+    if (!db) { setMessage("قاعدة البيانات غير متاحة حالياً."); setMessageTone("error"); setLoading(false); return; }
     return onSnapshot(query(collection(db, "enquiries"), orderBy("createdAt", "desc"), limit(300)), (snapshot) => {
       const next = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as Enquiry);
       setItems(next);
       setLoading(false);
       setSelectedId((current) => current || searchParams.get("selected") || next[0]?.id || "");
-    }, () => { setMessage("تعذر تحميل الطلبات. تحقق من قواعد Firestore."); setLoading(false); });
+    }, () => { setMessage("تعذر تحميل الطلبات. تحقق من قواعد Firestore."); setMessageTone("error"); setLoading(false); });
   }, []);
 
   const filtered = useMemo(() => {
@@ -69,7 +71,8 @@ export default function EnquiriesPage() {
       await updateDoc(doc(db, "enquiries", selected.id), { status, updatedAt: serverTimestamp() });
       await logAdminActivity("status_changed", "enquiry", selected.id, "تغيير حالة طلب " + selected.name + " إلى " + statusName(status));
       setMessage("تم تحديث حالة الطلب بنجاح.");
-    } catch { setMessage("تعذر تحديث حالة الطلب. حاول مجدداً."); }
+      setMessageTone("success");
+    } catch { setMessage("تعذر تحديث حالة الطلب. حاول مجدداً."); setMessageTone("error"); }
     finally { setBusy(false); }
   }
 
@@ -89,7 +92,8 @@ export default function EnquiriesPage() {
       await logAdminActivity("note_added", "enquiry", selected.id, "إضافة ملاحظة داخلية لطلب " + selected.name);
       setNote("");
       setMessage("تمت إضافة الملاحظة الداخلية.");
-    } catch { setMessage("تعذرت إضافة الملاحظة."); }
+      setMessageTone("success");
+    } catch { setMessage("تعذرت إضافة الملاحظة."); setMessageTone("error"); }
     finally { setBusy(false); }
   }
 
@@ -109,34 +113,39 @@ export default function EnquiriesPage() {
   }
 
   return <div className="admin-page">
-    <div className="admin-page-heading">
-      <div><h1>الطلبات والاستفسارات</h1><p>تابع طلبات عروض الأسعار وسجل التواصل الداخلي لكل طلب.</p></div>
-      <button className="admin-outline-button" onClick={exportCsv} disabled={!filtered.length}>↓ <span>تصدير CSV</span></button>
-    </div>
+    <AdminPageHeading title="الطلبات والاستفسارات" description="تابع طلبات عروض الأسعار وسجل التواصل الداخلي لكل طلب.">
+      <AdminButton variant="outline" onClick={exportCsv} disabled={!filtered.length} icon="↓">تصدير CSV</AdminButton>
+    </AdminPageHeading>
     <div className="admin-toolbar">
-      <label className="admin-search"><span aria-hidden="true">⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث بالاسم أو الهاتف أو الخدمة..." aria-label="بحث في الطلبات"/>{search && <button type="button" className="admin-search-clear" onClick={() => setSearch("")} aria-label="مسح البحث">×</button>}</label>
+      <AdminSearchInput value={search} onChange={setSearch} placeholder="ابحث بالاسم أو الهاتف أو الخدمة..." label="بحث في الطلبات"/>
       <span className="admin-result-count">{filtered.length.toLocaleString("ar-DZ")} من {items.length.toLocaleString("ar-DZ")} طلب</span>
     </div>
     <div className="admin-filter-chips" role="group" aria-label="تصفية الطلبات حسب الحالة">
       {statuses.map((status) => <button key={status.value} type="button" className={statusFilter === status.value ? "is-active" : ""} aria-pressed={statusFilter === status.value} onClick={() => setStatusFilter(status.value)}><span>{status.label}</span><small>{statusCounts[status.value]}</small></button>)}
     </div>
-    {message && <div className="admin-inline-alert" role="alert">{message}</div>}
-    {loading ? <div className="admin-loading-block"><span className="admin-loader"/>جارٍ تحميل الطلبات...</div> :
+    {message && <AdminFeedback message={message} tone={messageTone}/>}
+    {loading ? <AdminLoadingState>جارٍ تحميل الطلبات...</AdminLoadingState> :
       <div className="admin-enquiries-layout">
         <section className="admin-panel admin-enquiry-list" aria-label="قائمة الطلبات">
           {filtered.length === 0 ? <div className="admin-empty-inline"><span className="admin-empty-mark">01</span><strong>لا توجد نتائج</strong><p>جرّب تغيير كلمات البحث أو حالة الطلب.</p><button type="button" className="admin-text-button" onClick={() => { setSearch(""); setStatusFilter("all"); }}>مسح عوامل التصفية</button></div> :
             filtered.map((item) => <button type="button" key={item.id} onClick={() => { setSelectedId(item.id); setSearchParams({ selected: item.id }); }} className={"admin-enquiry-row" + (item.id === selectedId ? " is-selected" : "")} aria-pressed={item.id === selectedId}>
               <span className="admin-enquiry-row-top"><strong>{item.name}</strong><time>{formatAdminDate(item.createdAt)}</time></span>
               <span className="admin-enquiry-row-meta">{item.company || item.phone} <i>·</i> {serviceNames[item.service] || item.service}</span>
-              <span className={"admin-status-pill admin-status-pill--" + item.status}>{statusName(item.status)}</span>
+              <AdminStatusPill status={item.status}/>
             </button>)}
         </section>
         <section className="admin-panel admin-enquiry-detail">
           {!selected ? <div className="admin-empty-inline"><strong>اختر طلباً لعرض تفاصيله</strong></div> : <>
             <div className="admin-detail-heading"><div><h2>{selected.name}</h2><p>{selected.company || "طلب فردي"} · {formatAdminDate(selected.createdAt, true)}</p></div>
-              <select value={selected.status} disabled={busy} onChange={(event) => changeStatus(event.target.value as EnquiryStatus)} aria-label="تغيير حالة الطلب" className={"admin-status-select admin-status-select--" + selected.status}>
-                {statuses.filter((item) => item.value !== "all").map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-              </select>
+              <AdminSelect
+                value={selected.status}
+                disabled={busy}
+                onChange={(value) => changeStatus(value as EnquiryStatus)}
+                ariaLabel="تغيير حالة الطلب"
+                placeholder="تغيير الحالة"
+                className={"admin-status-select admin-status-select--" + selected.status}
+                options={statuses.filter((item) => item.value !== "all")}
+              />
             </div>
             <div className="admin-contact-grid">
               <ContactValue label="رقم الهاتف" value={selected.phone} href={"tel:" + selected.phone}/>
@@ -147,10 +156,10 @@ export default function EnquiriesPage() {
             </div>
             <div className="admin-enquiry-message"><span className="admin-field-label">تفاصيل الطلب</span><p>{selected.details}</p></div>
             <div className="admin-notes-section">
-              <div className="admin-panel-heading"><div><h3>ملاحظات داخلية</h3></div><span className="admin-muted-label">لا تظهر للعميل</span></div>
+              <AdminSectionHeading title="ملاحظات داخلية" level="h3" action={<span className="admin-muted-label">لا تظهر للعميل</span>}/>
               {(selected.internalNotes || []).length === 0 ? <p className="admin-note-empty">لا توجد ملاحظات لهذا الطلب.</p> :
                 <div className="admin-notes-list">{(selected.internalNotes || []).map((entry) => <article key={entry.id}><p>{entry.text}</p><small>{entry.author} · {formatAdminDate(entry.createdAt, true)}</small></article>)}</div>}
-              <form className="admin-note-form" onSubmit={addNote}><div className="admin-note-input-wrap"><textarea value={note} onChange={(event) => setNote(event.target.value)} rows={3} maxLength={1200} placeholder="أضف ملاحظة للفريق الداخلي..." aria-label="ملاحظة داخلية"/><small>{note.length.toLocaleString("ar-DZ")} / ١٢٠٠</small></div><button className="admin-primary-button" type="submit" disabled={busy || !note.trim()}>{busy ? "جارٍ الإضافة..." : "إضافة ملاحظة"} <span>↗</span></button></form>
+              <form className="admin-note-form" onSubmit={addNote}><div className="admin-note-input-wrap"><textarea value={note} onChange={(event) => setNote(event.target.value)} rows={3} maxLength={1200} placeholder="أضف ملاحظة للفريق الداخلي..." aria-label="ملاحظة داخلية"/><small>{note.length.toLocaleString("ar-DZ")} / ١٢٠٠</small></div><AdminButton type="submit" loading={busy} loadingText="جارٍ الإضافة..." disabled={!note.trim()} icon="↗">إضافة ملاحظة</AdminButton></form>
             </div>
           </>}
         </section>
