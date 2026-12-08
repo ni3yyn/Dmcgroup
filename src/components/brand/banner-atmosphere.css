@@ -1,0 +1,238 @@
+/* DMC public banners — same 45-degree logo lattice as the supplied reference,
+   with the SVG marks kept upright. */
+.dmc-page-banner,
+.page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner {
+  direction: ltr;
+  display: grid;
+  grid-template-columns: minmax(0, 37%) minmax(0, 63%);
+  grid-template-rows: minmax(320px, auto) auto;
+  min-height: 321px;
+  overflow: hidden;
+  padding: 0;
+  background: linear-gradient(90deg, #f1efe9 0%, #efede6 50%, #eeece5 66%, #e8e4db 100%);
+  border-bottom: 1px solid #e1e2e2;
+  isolation: isolate;
+}
+
+.dmc-banner-art {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 320px;
+  overflow: hidden;
+  container-type: size;
+  -webkit-mask-image: linear-gradient(to right, #000 68%, rgba(0,0,0,.65) 81%, rgba(0,0,0,.22) 92%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 68%, rgba(0,0,0,.65) 81%, rgba(0,0,0,.22) 92%, transparent 100%);
+}
+.dmc-banner-art > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #d9b47f;
+}
+.dmc-banner-art use { fill-opacity: .64; }
+.dmc-banner-art use.lit { fill: #fff0d4; fill-opacity: 1; }
+
+.dmc-banner-wash {
+  position: absolute;
+  inset: 0;
+  --end: calc(70.7cqw + 39cqh);
+  background:
+    radial-gradient(55% 60% at 0% 108%, rgba(222,178,118,.75), transparent 100%),
+    radial-gradient(80% 80% at 0% -10%, rgba(74,112,150,.6), transparent 100%),
+    linear-gradient(135deg, #20374f, #0f2033);
+  --fade: linear-gradient(
+    135deg,
+    #000 0,
+    #000 calc(var(--end) * .3),
+    rgba(0,0,0,.93) calc(var(--end) * .41),
+    rgba(0,0,0,.77) calc(var(--end) * .52),
+    rgba(0,0,0,.54) calc(var(--end) * .63),
+    rgba(0,0,0,.31) calc(var(--end) * .75),
+    rgba(0,0,0,.13) calc(var(--end) * .86),
+    rgba(0,0,0,.03) calc(var(--end) * .95),
+    transparent var(--end)
+  );
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+  pointer-events: none;
+}
+
+.dmc-page-banner .page-intro-inner,
+.page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-hero-inner {
+  direction: inherit;
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  min-height: 320px;
+  margin: 0;
+  padding: 48px clamp(24px, 11.15vw, 212px) 52px 32px;
+  position: relative;
+  z-index: 1;
+}
+html[dir="rtl"] .dmc-page-banner .page-intro-inner,
+html[dir="rtl"] .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-hero-inner {
+  direction: rtl;
+}
+html[dir="ltr"] .dmc-page-banner .page-intro-inner,
+html[dir="ltr"] .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-hero-inner {
+  direction: ltr;
+  padding: 48px 32px 52px clamp(24px, 11.15vw, 212px);
+}
+
+.dmc-page-banner .page-intro-copy {
+  width: 100%;
+  max-width: 936px;
+}
+.dmc-page-banner .page-intro h1,
+.dmc-page-banner .page-intro-copy h1 {
+  margin: 0;
+  color: #101e36;
+  font-size: clamp(34px, 3.92vw, 74px);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.dmc-page-banner .page-intro-copy p {
+  max-width: 936px;
+  margin: 14px 0 0;
+  color: #44546a;
+  font-size: clamp(16px, 1.1vw, 21px);
+  line-height: 2;
+}
+
+.page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner {
+  padding: 0;
+  background: linear-gradient(90deg, #f1efe9 0%, #efede6 50%, #eeece5 66%, #e8e4db 100%);
+}
+.page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-hero-inner {
+  text-align: start;
+}
+.page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-hero-inner h1 {
+  max-width: 936px;
+  margin: 0;
+  color: #101e36;
+  font-size: clamp(34px, 3.92vw, 74px);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-subtitle {
+  margin: 14px 0 0;
+  color: #8d7754;
+  font-size: clamp(16px, 1.1vw, 21px);
+  line-height: 1.8;
+}
+.page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-summary {
+  max-width: 936px;
+  margin: 14px 0 0;
+  color: #44546a;
+  font-size: clamp(16px, 1.1vw, 21px);
+  line-height: 2;
+}
+.page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-meta,
+.page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-author {
+  margin-top: 12px;
+  color: #78828b;
+}
+
+.dmc-banner-rule {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 1px;
+  background: linear-gradient(90deg, #aa8542 calc(50% - 17px), transparent 0 calc(50% + 18px), #aa8542 0);
+  opacity: .9;
+}
+.page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-cover {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  position: relative;
+  z-index: 1;
+  width: min(1120px, calc(100% - 48px));
+  height: clamp(250px, 42vw, 520px);
+  margin: 10px auto 0;
+}
+.page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .dmc-banner-rule {
+  grid-row: 3;
+}
+.page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner:not(:has(.public-article-cover)) .dmc-banner-rule {
+  grid-row: 2;
+}
+
+/* The reference switches to a shallow top strip on narrow screens. */
+@media (max-width: 760px) {
+  .dmc-page-banner,
+  .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 140px auto auto;
+    min-height: 0;
+  }
+  .dmc-banner-art {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 140px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .dmc-banner-wash {
+    --fade: linear-gradient(to bottom, #000 0%, #000 30%, rgba(0,0,0,.7) 55%, rgba(0,0,0,.25) 80%, transparent 100%);
+  }
+  .dmc-page-banner .page-intro-inner,
+  .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-hero-inner {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 0;
+    width: 100%;
+    padding: 16px 24px 36px;
+  }
+  html[dir="rtl"] .dmc-page-banner .page-intro-inner,
+  html[dir="ltr"] .dmc-page-banner .page-intro-inner,
+  html[dir="rtl"] .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-hero-inner,
+  html[dir="ltr"] .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-hero-inner {
+    padding: 16px 24px 36px;
+  }
+  .dmc-page-banner .page-intro h1,
+  .dmc-page-banner .page-intro-copy h1,
+  .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-hero-inner h1 {
+    font-size: clamp(30px, 7.8vw, 43px);
+    line-height: 1.35;
+  }
+  .dmc-page-banner .page-intro-copy p,
+  .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-summary {
+    font-size: 16px;
+    line-height: 2;
+  }
+  .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-subtitle {
+    font-size: 16px;
+  }
+  .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .public-article-cover {
+    grid-column: 1;
+    grid-row: 3;
+    width: calc(100% - 30px);
+    height: 240px;
+    margin: 0 auto 10px;
+  }
+  .dmc-page-banner .dmc-banner-rule {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner .dmc-banner-rule {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .page-main .public-article-hero:not(.public-article-hero--immersive).dmc-article-banner:has(.public-article-cover) .dmc-banner-rule {
+    grid-row: 4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dmc-banner-art,
+  .dmc-banner-art * { transition: none; }
+}

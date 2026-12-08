@@ -1,0 +1,117 @@
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+
+const MARK_PATH = "M0 52.25L23 35V85H0Z M29 18L53 0V85H29Z M59 17L79 32V85H59Z M85 49L100 60.25V85H85Z";
+const STEP_U = 46;
+const STEP_V = 40;
+const MARK_WIDTH = 30;
+const MIN_SIZE = 0.4;
+
+type BannerMark = {
+  key: string;
+  opacity: string;
+  transform: string;
+  lit: boolean;
+};
+
+function smooth(start: number, end: number, value: number) {
+  const t = Math.min(1, Math.max(0, (value - start) / (end - start)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Repeated DMC wordmark atmosphere for page banners.
+ * The mark itself stays upright; only the repeating lattice runs at 45 degrees.
+ */
+export function BannerAtmosphere() {
+  const artRef = useRef<HTMLDivElement>(null);
+  const markId = "dmc-banner-mark-" + useId().replace(/:/g, "");
+  const [size, setSize] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const node = artRef.current;
+    if (!node) return;
+
+    const measure = () => {
+      const rect = node.getBoundingClientRect();
+      const width = Math.round(rect.width);
+      const height = Math.round(rect.height);
+      setSize((current) =>
+        current.width === width && current.height === height
+          ? current
+          : { width, height },
+      );
+    };
+
+    measure();
+
+    if (typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(measure);
+      observer.observe(node);
+      return () => observer.disconnect();
+    }
+
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  const marks = useMemo<BannerMark[]>(() => {
+    const { width, height } = size;
+    if (width < 1 || height < 1) return [];
+
+    const narrow = width <= 760;
+    const reach = Math.ceil((width + height) / STEP_V) + 2;
+    const result: BannerMark[] = [];
+
+    for (let row = -reach; row <= reach; row += 1) {
+      for (let column = -reach; column <= reach; column += 1) {
+        const u = column * STEP_U + (row & 1 ? STEP_U / 2 : 0);
+        const v = row * STEP_V;
+
+        // The grid is inclined at 45 degrees, while each logo stays upright.
+        const x = (u + v) * Math.SQRT1_2 + 8;
+        const y = (v - u) * Math.SQRT1_2 + 8;
+        if (x < -20 || x > width + 20 || y < -20 || y > height + 20) continue;
+
+        const t = narrow ? y / height : (x + y) / (width + 0.55 * height);
+        const opacity = 0.96 * (1 - smooth(0.18, 0.98, t));
+        if (opacity < 0.025) continue;
+
+        const scale = (MARK_WIDTH / 100) * (1 - (1 - MIN_SIZE) * smooth(0.12, 1, t));
+        const lit =
+          Math.abs(Math.sin(row * 127.1 + column * 311.7) * 43758.5453) % 1 < 0.13;
+
+        result.push({
+          key: row + "-" + column,
+          opacity: opacity.toFixed(3),
+          // No rotate() here: this is the upright variant from the supplied file.
+          transform:
+            "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ") " +
+            "scale(" + scale.toFixed(4) + ") translate(-50 -42.5)",
+          lit,
+        });
+      }
+    }
+
+    return result;
+  }, [size]);
+
+  return (
+    <div className="dmc-banner-art" ref={artRef} aria-hidden="true">
+      <div className="dmc-banner-wash" />
+      <svg viewBox={"0 0 " + Math.max(1, size.width) + " " + Math.max(1, size.height)} fill="currentColor" focusable="false">
+        <defs>
+          <path id={markId} d={MARK_PATH} />
+        </defs>
+        {marks.map((mark) => (
+          <use
+            key={mark.key}
+            href={"#" + markId}
+            className={mark.lit ? "lit" : undefined}
+            opacity={mark.opacity}
+            transform={mark.transform}
+          />
+        ))}
+      </svg>
+    </div>
+  );
+}
