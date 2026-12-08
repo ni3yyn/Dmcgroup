@@ -111,13 +111,13 @@ export default function MediaPage() {
 
   return <div className="admin-page">
     <div className="admin-page-heading">
-      <div><span className="admin-kicker">CLOUDINARY ASSET LIBRARY</span><h1>مكتبة الوسائط</h1><p>ارفع صور الموقع، ونظّم أوصافها وترتيبها وحالة ظهورها.</p></div>
+      <div><h1>مكتبة الوسائط</h1><p>ارفع صور الموقع، ونظّم أوصافها وترتيبها وحالة ظهورها.</p></div>
       <label className={"admin-primary-button admin-file-trigger" + (uploading || !isCloudinaryConfigured ? " is-disabled" : "")}>
         {uploading ? "جارٍ رفع الصور..." : "رفع صور جديدة"} <span>＋</span>
         <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading || !isCloudinaryConfigured} onChange={uploadFiles}/>
       </label>
     </div>
-    {!isCloudinaryConfigured && <div className="admin-inline-alert">أضف اسم حساب Cloudinary واسم Upload Preset في إعدادات النشر لتمكين الرفع.</div>}
+    {!isCloudinaryConfigured && <div className="admin-inline-alert">أكمل إعدادات خدمة الصور في إعدادات النشر لتمكين رفع الصور.</div>}
     {message && <div className="admin-inline-alert" role="status">{message}</div>}
     <div className="admin-toolbar">
       <label className="admin-search"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث باسم الملف أو الوصف..." aria-label="بحث في الوسائط"/></label>
@@ -133,10 +133,10 @@ export default function MediaPage() {
           <div className="admin-media-card-footer"><time>{formatAdminDate(item.updatedAt)}</time><div><button onClick={() => openEdit(item)}>تعديل</button>{item.status !== "archived" && <button onClick={() => archive(item)}>أرشفة</button>}</div></div>
         </div>
       </article>)}</div>}
-    <p className="admin-media-footnote">الأرشفة تخفي الصورة من الموقع فقط. حذف الملف نهائياً من Cloudinary يتم من لوحة Cloudinary؛ الرفع الحالي يستخدم preset غير موقّع ولا يعرّض مفتاح API السري.</p>
+    <p className="admin-media-footnote">الأرشفة تخفي الصورة من الموقع مع الاحتفاظ بالملف في مكتبة الصور. الحذف النهائي يتم من حساب خدمة الصور.</p>
     {editing && <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setEditing(null); }}>
       <section className="admin-editor-modal admin-media-editor" role="dialog" aria-modal="true" aria-labelledby="media-editor-title">
-        <div className="admin-modal-heading"><div><span className="admin-kicker">MEDIA DETAILS</span><h2 id="media-editor-title">تعديل بيانات الصورة</h2></div><button className="admin-close-button" type="button" onClick={() => setEditing(null)} aria-label="إغلاق">×</button></div>
+        <div className="admin-modal-heading"><div><h2 id="media-editor-title">تعديل بيانات الصورة</h2></div><button className="admin-close-button" type="button" onClick={() => setEditing(null)} aria-label="إغلاق">×</button></div>
         <img className="admin-media-editor-preview" src={editing.downloadURL} alt={editing.altAr || editing.fileName}/>
         <form className="admin-editor-form" onSubmit={save}>
           <div className="admin-form-grid">

@@ -99,7 +99,7 @@ export default function EnquiriesPage() {
 
   return <div className="admin-page">
     <div className="admin-page-heading">
-      <div><span className="admin-kicker">CUSTOMER RELATIONSHIP</span><h1>الطلبات والاستفسارات</h1><p>تابع طلبات عروض الأسعار وسجل التواصل الداخلي لكل طلب.</p></div>
+      <div><h1>الطلبات والاستفسارات</h1><p>تابع طلبات عروض الأسعار وسجل التواصل الداخلي لكل طلب.</p></div>
       <button className="admin-outline-button" onClick={exportCsv} disabled={!filtered.length}>↓ <span>تصدير CSV</span></button>
     </div>
     <div className="admin-toolbar">
@@ -122,7 +122,7 @@ export default function EnquiriesPage() {
         </section>
         <section className="admin-panel admin-enquiry-detail">
           {!selected ? <div className="admin-empty-inline"><strong>اختر طلباً لعرض تفاصيله</strong></div> : <>
-            <div className="admin-detail-heading"><div><span className="admin-kicker">ENQUIRY DETAILS / {selected.id.slice(0, 7).toUpperCase()}</span><h2>{selected.name}</h2><p>{selected.company || "طلب فردي"} · {formatAdminDate(selected.createdAt, true)}</p></div>
+            <div className="admin-detail-heading"><div><h2>{selected.name}</h2><p>{selected.company || "طلب فردي"} · {formatAdminDate(selected.createdAt, true)}</p></div>
               <select value={selected.status} disabled={busy} onChange={(event) => changeStatus(event.target.value as EnquiryStatus)} aria-label="تغيير حالة الطلب" className={"admin-status-select admin-status-select--" + selected.status}>
                 {statuses.filter((item) => item.value !== "all").map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
               </select>
@@ -136,7 +136,7 @@ export default function EnquiriesPage() {
             </div>
             <div className="admin-enquiry-message"><span className="admin-field-label">تفاصيل الطلب</span><p>{selected.details}</p></div>
             <div className="admin-notes-section">
-              <div className="admin-panel-heading"><div><span className="admin-kicker">PRIVATE NOTES</span><h3>ملاحظات داخلية</h3></div><span className="admin-muted-label">لا تظهر للعميل</span></div>
+              <div className="admin-panel-heading"><div><h3>ملاحظات داخلية</h3></div><span className="admin-muted-label">لا تظهر للعميل</span></div>
               {(selected.internalNotes || []).length === 0 ? <p className="admin-note-empty">لا توجد ملاحظات لهذا الطلب.</p> :
                 <div className="admin-notes-list">{(selected.internalNotes || []).map((entry) => <article key={entry.id}><p>{entry.text}</p><small>{entry.author} · {formatAdminDate(entry.createdAt, true)}</small></article>)}</div>}
               <form className="admin-note-form" onSubmit={addNote}><textarea value={note} onChange={(event) => setNote(event.target.value)} rows={3} maxLength={1200} placeholder="أضف ملاحظة للفريق الداخلي..." aria-label="ملاحظة داخلية"/><button className="admin-primary-button" type="submit" disabled={busy || !note.trim()}>إضافة ملاحظة <span>↗</span></button></form>

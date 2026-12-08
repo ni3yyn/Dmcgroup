@@ -73,7 +73,6 @@
 .admin-page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 25px; margin-bottom: 5px; }
 .admin-page-heading h1 { margin: 9px 0 5px; color: var(--admin-navy); font-size: clamp(25px,2.7vw,34px); font-weight: 500; line-height: 1.45; letter-spacing: -.035em; }
 .admin-page-heading p { margin: 0; color: var(--admin-muted); font-size: 12px; line-height: 1.9; }
-.admin-kicker { display: inline-block; color: var(--admin-gold); font: 600 9px/1.5 "DM Sans",sans-serif; letter-spacing: .13em; }
 .admin-date-stamp { color: #90969d; font-size: 10px; white-space: nowrap; }
 .admin-stats-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 13px; }
 .admin-stat-card { min-height: 146px; padding: 18px 19px 16px; background: #fff; border: 1px solid var(--admin-line); border-top: 2px solid var(--admin-navy); }
@@ -332,4 +331,196 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .admin-app *, .admin-login-page *, .admin-system-state * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+
+/* Readability pass: comfortable type sizes, clearer hierarchy, fewer micro-labels. */
+.admin-app { font-size: 16px; }
+.admin-side-brand strong { font-size: 15px; }
+.admin-side-brand small { font: 600 12px/1.4 "IBM Plex Sans Arabic",sans-serif; letter-spacing: 0; }
+.admin-side-label { font-size: 13px; }
+.admin-side-nav a { font-size: 15px; min-height: 52px; }
+.admin-side-bottom { font-size: 13px; }
+.admin-topbar { min-height: 80px; padding-inline: 40px; }
+.admin-breadcrumb strong { font-size: 16px; }
+.admin-account-email, .admin-account button { font-size: 13px; }
+.admin-avatar { font-size: 14px; }
+.admin-content { padding: 40px; }
+.admin-footer { padding: 18px 40px; font: 12px/1.6 "IBM Plex Sans Arabic",sans-serif; letter-spacing: 0; }
+.admin-page { gap: 27px; }
+.admin-page-heading h1 { margin: 0 0 6px; font-size: clamp(30px,2.8vw,38px); line-height: 1.35; }
+.admin-page-heading p { font-size: 16px; line-height: 1.85; }
+.admin-date-stamp { font-size: 13px; }
+.admin-stats-grid { gap: 16px; }
+.admin-stat-card { min-height: 158px; padding: 21px 22px 18px; }
+.admin-stat-top { font-size: 14px; line-height: 1.6; }
+.admin-stat-top i { width: 32px; height: 32px; font-size: 12px; }
+.admin-stat-card > strong { margin-top: 14px; font-size: 37px; }
+.admin-stat-card > small { margin-top: 9px; font-size: 13px; }
+.admin-overview-grid { gap: 18px; }
+.admin-panel-heading { padding: 22px 24px; }
+.admin-panel-heading h2 { margin: 0; font-size: 20px; line-height: 1.5; }
+.admin-panel-heading h3 { margin: 0; font-size: 18px; line-height: 1.5; }
+.admin-inline-link { font-size: 14px; }
+.admin-recent-list { padding-inline: 24px; }
+.admin-recent-row { min-height: 72px; gap: 13px; }
+.admin-recent-avatar { width: 34px; height: 34px; flex-basis: 34px; font-size: 14px; }
+.admin-recent-copy { gap: 4px; }
+.admin-recent-copy strong { font-size: 15px; }
+.admin-recent-copy small { font-size: 13px; }
+.admin-recent-row time { font-size: 12px; }
+.admin-status-pill { min-height: 26px; padding: 4px 10px; font-size: 12px; }
+.admin-quick-actions .admin-panel-heading { padding-bottom: 18px; }
+.admin-action-link { min-height: 76px; margin-inline: 22px; gap: 14px; }
+.admin-action-number { font-size: 13px; }
+.admin-action-link strong { font-size: 15px; }
+.admin-action-link small { font-size: 13px; }
+.admin-activity-list { padding: 7px 24px; }
+.admin-activity-row { padding: 14px 0; }
+.admin-activity-row strong { font-size: 14px; }
+.admin-activity-row small, .admin-activity-row time { font-size: 12px; }
+.admin-muted-label { font-size: 12px; }
+.admin-no-activity { padding: 24px; font-size: 14px; line-height: 1.9; }
+.admin-empty-inline strong { font-size: 16px; }
+.admin-empty-inline p { font-size: 14px; line-height: 1.9; }
+.admin-empty-mark { font-size: 13px; }
+.admin-toolbar { gap: 13px; }
+.admin-search { height: 49px; padding-inline: 15px; }
+.admin-search input { font-size: 15px; }
+.admin-search input::placeholder { font-size: 14px; }
+.admin-filter-select { height: 49px; font-size: 14px; }
+.admin-result-count { font-size: 13px; }
+.admin-outline-button, .admin-primary-button { min-height: 47px; padding-inline: 19px; font-size: 14px; }
+.admin-inline-alert { padding: 14px 17px; font-size: 14px; line-height: 1.9; }
+.admin-loading-block { font-size: 15px; }
+.admin-enquiries-layout { gap: 17px; }
+.admin-enquiry-row { gap: 9px; padding: 17px 19px; }
+.admin-enquiry-row-top strong { font-size: 15px; }
+.admin-enquiry-row-top time, .admin-enquiry-row-meta { font-size: 13px; }
+.admin-detail-heading { padding-block: 24px 20px; }
+.admin-detail-heading h2 { margin: 0 0 6px; font-size: 24px; }
+.admin-detail-heading p { font-size: 13px; line-height: 1.7; }
+.admin-status-select { min-height: 40px; max-width: 160px; padding-inline: 11px; font-size: 14px; }
+.admin-contact-grid { gap: 20px 26px; padding-block: 24px; }
+.admin-contact-grid > div { gap: 7px; }
+.admin-contact-grid span, .admin-field-label { font-size: 13px; }
+.admin-contact-grid strong, .admin-contact-grid a { font-size: 15px; line-height: 1.6; }
+.admin-enquiry-message { padding-block: 23px; }
+.admin-enquiry-message p { margin-top: 11px; font-size: 15px; line-height: 2; }
+.admin-notes-section { padding-top: 20px; }
+.admin-notes-section .admin-panel-heading { padding-bottom: 15px; }
+.admin-notes-section .admin-panel-heading h3 { font-size: 18px; }
+.admin-note-empty { font-size: 13px; }
+.admin-notes-list article { padding: 13px 15px; }
+.admin-notes-list p { font-size: 14px; line-height: 1.9; }
+.admin-notes-list small { font-size: 12px; }
+.admin-note-form { gap: 11px; }
+.admin-note-form textarea { min-height: 75px; padding: 12px; font-size: 14px; }
+.admin-project-grid { gap: 18px; }
+.admin-project-image { height: 185px; font: 14px/1.5 "IBM Plex Sans Arabic",sans-serif; }
+.admin-project-card-body { padding: 17px 18px 15px; }
+.admin-project-meta, .admin-media-card-top { font-size: 13px; }
+.admin-project-card h2 { margin-top: 12px; font-size: 18px; line-height: 1.5; }
+.admin-project-card p { font: 14px/1.7 "IBM Plex Sans Arabic",sans-serif; }
+.admin-project-card-footer small, .admin-media-card-footer time { font-size: 12px; }
+.admin-project-card-footer button, .admin-media-card-footer button { padding: 7px 9px; font-size: 13px; }
+.admin-empty-state h2 { font-size: 22px; }
+.admin-empty-state p { font-size: 14px; line-height: 2; }
+.admin-modal-heading { padding: 20px 24px; }
+.admin-modal-heading h2 { margin: 0; font-size: 22px; }
+.admin-close-button { width: 40px; height: 40px; font-size: 25px; }
+.admin-editor-form { gap: 19px; padding: 24px 26px 27px; }
+.admin-form-section-title { padding-bottom: 10px; font-size: 15px; }
+.admin-form-grid { gap: 16px; }
+.admin-editor-form label { gap: 8px; font-size: 14px; line-height: 1.6; }
+.admin-editor-form input, .admin-editor-form textarea, .admin-editor-form select { min-height: 47px; padding: 11px 12px; font-size: 15px; line-height: 1.6; }
+.admin-cover-upload { gap: 17px; padding: 15px; }
+.admin-upload-button { min-height: 42px; padding-inline: 15px; font-size: 14px; }
+.admin-cover-upload small { font-size: 13px; line-height: 1.7; }
+.admin-form-feedback { font-size: 14px; line-height: 1.8; }
+.admin-modal-actions { gap: 10px; padding-top: 15px; }
+.admin-media-grid { gap: 16px; }
+.admin-media-image { height: 165px; }
+.admin-media-card-body { gap: 9px; padding: 15px; }
+.admin-media-card-top small { font-size: 12px; }
+.admin-media-card-body > strong { font-size: 15px; }
+.admin-media-card-body > small { font-size: 13px; }
+.admin-media-footnote { font-size: 13px; line-height: 1.9; }
+.admin-media-editor-preview { max-height: 250px; }
+.admin-system-state h1 { font-size: 27px; }
+.admin-system-state p { font-size: 15px; line-height: 2; }
+.admin-login-brand strong { font-size: 17px; }
+.admin-login-brand small { font: 600 12px/1.5 "IBM Plex Sans Arabic",sans-serif; letter-spacing: 0; }
+.admin-login-panel { width: min(460px,100%); padding: 40px 40px 32px; }
+.admin-login-panel h1 { margin: 0 0 8px; font-size: 31px; }
+.admin-login-panel > p { margin-bottom: 26px; font-size: 15px; line-height: 1.8; }
+.admin-login-panel form { gap: 18px; }
+.admin-login-panel label { gap: 9px; font-size: 14px; }
+.admin-login-panel input { min-height: 51px; padding-inline: 14px; font-size: 16px; }
+.admin-login-panel .admin-primary-button { min-height: 52px; }
+.admin-form-message { font-size: 14px; line-height: 1.9; }
+.admin-text-button { margin-top: 19px; font-size: 14px; }
+.admin-login-footnote { margin-top: 28px; padding-top: 17px; font-size: 13px; line-height: 1.9; }
+.admin-login-copyright { margin-top: 27px; font: 12px/1.5 "IBM Plex Sans Arabic",sans-serif; letter-spacing: 0; }
+
+@media (max-width: 900px) {
+  .admin-content { padding: 30px 24px; }
+  .admin-topbar { padding-inline: 24px; }
+  .admin-footer { padding-inline: 24px; }
+}
+@media (max-width: 680px) {
+  .admin-topbar { min-height: 66px; padding-inline: 16px; }
+  .admin-account-email { max-width: 118px; font-size: 11px; }
+  .admin-account button { font-size: 12px; }
+  .admin-content { padding: 25px 16px 38px; }
+  .admin-footer { padding: 14px 16px; font-size: 11px; }
+  .admin-mobile-nav a { gap: 5px; font-size: 12px; }
+  .admin-mobile-nav svg { width: 19px; height: 19px; }
+  .admin-page { gap: 19px; }
+  .admin-page-heading { gap: 10px; }
+  .admin-page-heading h1 { font-size: 30px; line-height: 1.35; }
+  .admin-page-heading p { font-size: 14px; line-height: 1.85; }
+  .admin-stats-grid { gap: 10px; }
+  .admin-stat-card { min-height: 132px; padding: 14px; }
+  .admin-stat-top { font-size: 13px; line-height: 1.55; }
+  .admin-stat-card > strong { font-size: 29px; }
+  .admin-stat-card > small { font-size: 12px; line-height: 1.6; }
+  .admin-panel-heading { padding: 17px 16px; }
+  .admin-panel-heading h2 { font-size: 18px; }
+  .admin-recent-list { padding-inline: 15px; }
+  .admin-recent-row { min-height: 70px; gap: 8px; }
+  .admin-recent-copy strong { font-size: 13px; }
+  .admin-recent-copy small { font-size: 12px; }
+  .admin-recent-row .admin-status-pill { font-size: 11px; }
+  .admin-action-link { min-height: 72px; margin-inline: 16px; }
+  .admin-action-link strong { font-size: 14px; }
+  .admin-action-link small { font-size: 12px; }
+  .admin-toolbar { gap: 9px; }
+  .admin-search { height: 48px; }
+  .admin-search input { font-size: 14px; }
+  .admin-filter-select { height: 46px; font-size: 13px; }
+  .admin-result-count { font-size: 12px; }
+  .admin-outline-button, .admin-primary-button { min-height: 45px; font-size: 13px; }
+  .admin-enquiry-row-top strong { font-size: 14px; }
+  .admin-enquiry-row-top time, .admin-enquiry-row-meta { font-size: 12px; }
+  .admin-detail-heading h2 { font-size: 22px; }
+  .admin-contact-grid span, .admin-field-label { font-size: 12px; }
+  .admin-contact-grid strong, .admin-contact-grid a { font-size: 14px; }
+  .admin-enquiry-message p { font-size: 14px; }
+  .admin-note-form textarea { font-size: 14px; }
+  .admin-project-image { height: 190px; }
+  .admin-project-card h2 { font-size: 17px; }
+  .admin-project-card p { font-size: 14px; }
+  .admin-media-image { height: 135px; }
+  .admin-media-card-body { padding: 11px; }
+  .admin-media-card-body > strong { font-size: 14px; }
+  .admin-media-card-body > small { font-size: 12px; }
+  .admin-modal-heading { padding: 17px 16px; }
+  .admin-modal-heading h2 { font-size: 20px; }
+  .admin-editor-form { padding: 18px 16px 21px; }
+  .admin-editor-form label { font-size: 14px; }
+  .admin-editor-form input, .admin-editor-form textarea, .admin-editor-form select { min-height: 48px; font-size: 15px; }
+  .admin-system-state h1 { font-size: 24px; }
+  .admin-system-state p { font-size: 14px; }
+  .admin-login-panel { padding: 30px 23px 25px; }
 }

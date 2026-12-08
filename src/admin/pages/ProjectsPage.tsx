@@ -103,22 +103,22 @@ export default function ProjectsPage() {
 
   return <div className="admin-page">
     <div className="admin-page-heading">
-      <div><span className="admin-kicker">PROJECT PORTFOLIO</span><h1>إدارة المشاريع</h1><p>جهّز المشاريع باللغتين، ثم انشرها على الموقع بعد مراجعتها.</p></div>
+      <div><h1>إدارة المشاريع</h1><p>جهّز المشاريع باللغتين، ثم انشرها على الموقع بعد مراجعتها.</p></div>
       <button className="admin-primary-button" onClick={openNew}>إضافة مشروع جديد <span>＋</span></button>
     </div>
     {message && !modalOpen && <div className="admin-inline-alert" role="status">{message}</div>}
     {loading ? <div className="admin-loading-block"><span className="admin-loader"/>جارٍ تحميل المشاريع...</div> :
       items.length === 0 ? <div className="admin-panel admin-empty-state"><span className="admin-empty-mark">01</span><h2>ابدأ بإضافة أول مشروع</h2><p>أضف عنوان المشروع ووصفه وصورة الغلاف. المشاريع المنشورة فقط ستظهر في الموقع.</p><button className="admin-primary-button" onClick={openNew}>إنشاء مشروع <span>＋</span></button></div> :
       <div className="admin-project-grid">{items.map((project) => <article className="admin-project-card" key={project.id}>
-        <div className="admin-project-image">{project.coverImageUrl ? <img src={project.coverImageUrl} alt={project.titleAr || project.titleFr}/> : <span>NO COVER</span>}<span className={"admin-status-pill admin-status-pill--" + project.status}>{statusNames[project.status] || project.status}</span></div>
+        <div className="admin-project-image">{project.coverImageUrl ? <img src={project.coverImageUrl} alt={project.titleAr || project.titleFr}/> : <span>لا توجد صورة غلاف</span>}<span className={"admin-status-pill admin-status-pill--" + project.status}>{statusNames[project.status] || project.status}</span></div>
         <div className="admin-project-card-body"><div className="admin-project-meta"><span>{categoryNames[project.category] || project.category}</span><time>{project.completedAt || "—"}</time></div>
-          <h2>{project.titleAr || "مشروع بدون عنوان"}</h2><p>{project.titleFr || "Sans titre"}</p>
+          <h2>{project.titleAr || "مشروع بدون عنوان"}</h2><p>{project.titleFr || "لا يوجد عنوان بالفرنسية"}</p>
           <div className="admin-project-card-footer"><small>آخر تعديل: {formatAdminDate(project.updatedAt)}</small><div><button onClick={() => openEdit(project)}>تعديل</button>{project.status !== "archived" && <button onClick={() => archive(project)}>أرشفة</button>}</div></div>
         </div>
       </article>)}</div>}
     {modalOpen && <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setModalOpen(false); }}>
       <section className="admin-editor-modal" role="dialog" aria-modal="true" aria-labelledby="project-editor-title">
-        <div className="admin-modal-heading"><div><span className="admin-kicker">PROJECT EDITOR</span><h2 id="project-editor-title">{editing ? "تعديل المشروع" : "مشروع جديد"}</h2></div><button className="admin-close-button" type="button" onClick={() => setModalOpen(false)} aria-label="إغلاق">×</button></div>
+        <div className="admin-modal-heading"><div><h2 id="project-editor-title">{editing ? "تعديل المشروع" : "مشروع جديد"}</h2></div><button className="admin-close-button" type="button" onClick={() => setModalOpen(false)} aria-label="إغلاق">×</button></div>
         <form className="admin-editor-form" onSubmit={save}>
           <div className="admin-form-section-title">المعلومات الأساسية</div>
           <div className="admin-form-grid">
@@ -140,11 +140,11 @@ export default function ProjectsPage() {
           <div className="admin-cover-upload">
             {form.coverImageUrl && <img src={form.coverImageUrl} alt="معاينة صورة الغلاف"/>}
             <div><label className="admin-upload-button">{uploading ? "جارٍ الرفع..." : form.coverImageUrl ? "استبدال صورة الغلاف" : "رفع صورة الغلاف"}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading || !isCloudinaryConfigured} onChange={uploadCover}/></label>
-              <small>{isCloudinaryConfigured ? "Cloudinary · JPG / PNG / WebP / AVIF · 8MB كحد أقصى" : "أضف إعدادات Cloudinary لتمكين رفع الصور."}</small></div>
+              <small>{isCloudinaryConfigured ? "JPG / PNG / WebP / AVIF · 8 ميغابايت كحد أقصى" : "أضف إعدادات رفع الصور لتمكين هذه الخاصية."}</small></div>
           </div>
           <div className="admin-form-grid admin-form-grid--bottom">
             <label>حالة النشر<select value={form.status} onChange={(e) => change("status", e.target.value as ProjectForm["status"])}><option value="draft">مسودة</option><option value="published">منشور</option><option value="archived">مؤرشف</option></select></label>
-            <label>الرابط التعريفي (Slug)<input maxLength={100} value={form.slug} onChange={(e) => change("slug", e.target.value)} placeholder="project-name"/></label>
+            <label>الرابط المختصر للمشروع<input maxLength={100} value={form.slug} onChange={(e) => change("slug", e.target.value)} placeholder="nom-du-projet"/></label>
           </div>
           {message && <p className="admin-form-feedback" role="status">{message}</p>}
           <div className="admin-modal-actions"><button type="button" className="admin-outline-button" onClick={() => setModalOpen(false)} disabled={busy}>إلغاء</button><button type="submit" className="admin-primary-button" disabled={busy || uploading}>{busy ? "جارٍ الحفظ..." : "حفظ المشروع"} <span>↗</span></button></div>

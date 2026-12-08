@@ -35,10 +35,9 @@ export default function LoginPage({ onLogin, onResetPassword }: LoginPageProps) 
   return <main className="admin-login-page" dir="rtl" lang="ar">
     <div className="admin-login-brand">
       <span className="admin-brand-house" aria-hidden="true">⌂</span>
-      <span><strong>DMC</strong><small>GROUP · ADMINISTRATION</small></span>
+      <span><strong>DMC GROUP</strong><small>لوحة الإدارة</small></span>
     </div>
     <section className="admin-login-panel">
-      <span className="admin-kicker">مساحة الإدارة الخاصة</span>
       <h1>تسجيل الدخول</h1>
       <p>أدخل بيانات حساب الإدارة للوصول إلى لوحة التحكم.</p>
       <form onSubmit={submit}>
@@ -52,8 +51,8 @@ export default function LoginPage({ onLogin, onResetPassword }: LoginPageProps) 
         <button className="admin-primary-button" type="submit" disabled={busy}>{busy ? "جارٍ التحقق..." : "دخول إلى لوحة التحكم"}<span>↗</span></button>
       </form>
       <button className="admin-text-button" type="button" onClick={resetPassword} disabled={busy}>نسيت كلمة المرور؟</button>
-      <div className="admin-login-footnote">الوصول مخصص للحسابات التي اعتمدها مسؤول النظام فقط.</div>
+      <div className="admin-login-footnote">كل حساب مسجّل يمكنه الدخول والوصول إلى لوحة الإدارة.</div>
     </section>
-    <span className="admin-login-copyright">DMC GROUP · PRIVATE MANAGEMENT</span>
+    <span className="admin-login-copyright">DMC GROUP · لوحة الإدارة</span>
   </main>;
 }

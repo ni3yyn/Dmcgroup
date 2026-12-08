@@ -37,7 +37,7 @@ export default function AdminShell({ email, onSignOut }: AdminShellProps) {
     <aside className="admin-sidebar">
       <div className="admin-side-brand">
         <span className="admin-brand-house">⌂</span>
-        <span><strong>DMC GROUP</strong><small>ADMINISTRATION</small></span>
+        <span><strong>DMC GROUP</strong><small>لوحة الإدارة</small></span>
       </div>
       <div className="admin-side-label">إدارة الموقع</div>
       <nav className="admin-side-nav" aria-label="القائمة الرئيسية">
@@ -52,7 +52,7 @@ export default function AdminShell({ email, onSignOut }: AdminShellProps) {
     </aside>
     <div className="admin-main-column">
       <header className="admin-topbar">
-        <div className="admin-breadcrumb"><span>DMC GROUP</span><i>/</i><strong>{title}</strong></div>
+        <div className="admin-breadcrumb"><strong>{title}</strong></div>
         <div className="admin-account">
           <span className="admin-avatar">{(email[0] || "A").toUpperCase()}</span>
           <span className="admin-account-email">{email}</span>
@@ -60,7 +60,7 @@ export default function AdminShell({ email, onSignOut }: AdminShellProps) {
         </div>
       </header>
       <main className="admin-content"><Outlet/></main>
-      <footer className="admin-footer"><span>DMC GROUP</span><span>PRIVATE ADMINISTRATION · {new Date().getFullYear()}</span></footer>
+      <footer className="admin-footer"><span>DMC GROUP</span><span>لوحة إدارة الموقع · {new Date().getFullYear()}</span></footer>
     </div>
     <nav className="admin-mobile-nav" aria-label="التنقل">
       {navigation.map((item) => <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => isActive ? "is-active" : ""}>

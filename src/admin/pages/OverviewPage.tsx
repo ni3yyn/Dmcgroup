@@ -45,7 +45,7 @@ export default function OverviewPage() {
 
   return <div className="admin-page">
     <div className="admin-page-heading">
-      <div><span className="admin-kicker">DMC GROUP / CONTROL ROOM</span><h1>نظرة عامة</h1><p>متابعة الطلبات والمحتوى المنشور من مكان واحد.</p></div>
+      <div><h1>نظرة عامة</h1><p>متابعة الطلبات والمحتوى المنشور من مكان واحد.</p></div>
       <span className="admin-date-stamp">{new Intl.DateTimeFormat("ar-DZ", { dateStyle: "full" }).format(new Date())}</span>
     </div>
     {loadError && <div className="admin-inline-alert" role="alert">{loadError}</div>}
@@ -58,7 +58,7 @@ export default function OverviewPage() {
       </section>}
     <div className="admin-overview-grid">
       <section className="admin-panel admin-overview-enquiries">
-        <div className="admin-panel-heading"><div><span className="admin-kicker">LATEST INQUIRIES</span><h2>أحدث الطلبات</h2></div><Link to="/admin/enquiries" className="admin-inline-link">عرض الكل <span>↗</span></Link></div>
+        <div className="admin-panel-heading"><div><h2>أحدث الطلبات</h2></div><Link to="/admin/enquiries" className="admin-inline-link">عرض الكل <span>↗</span></Link></div>
         {enquiries.length === 0 ? <div className="admin-empty-inline"><span className="admin-empty-mark">01</span><strong>لا توجد طلبات مستلمة بعد</strong><p>ستظهر هنا طلبات عروض الأسعار القادمة من الموقع.</p></div> :
           <div className="admin-recent-list">{enquiries.slice(0, 6).map((item) => <Link to={"/admin/enquiries?selected=" + item.id} className="admin-recent-row" key={item.id}>
             <span className="admin-recent-avatar">{item.name.trim().charAt(0) || "؟"}</span>
@@ -68,14 +68,14 @@ export default function OverviewPage() {
           </Link>)}</div>}
       </section>
       <section className="admin-panel admin-quick-actions">
-        <div className="admin-panel-heading"><div><span className="admin-kicker">QUICK ACCESS</span><h2>إجراءات سريعة</h2></div></div>
+        <div className="admin-panel-heading"><div><h2>إجراءات سريعة</h2></div></div>
         <Link to="/admin/enquiries" className="admin-action-link"><span className="admin-action-number">01</span><span><strong>مراجعة الاستفسارات</strong><small>{newEnquiries} طلب جديد بانتظار المراجعة</small></span><b>↗</b></Link>
         <Link to="/admin/projects" className="admin-action-link"><span className="admin-action-number">02</span><span><strong>إدارة المشاريع</strong><small>إضافة مشروع أو تعديل حالة النشر</small></span><b>↗</b></Link>
         <Link to="/admin/media" className="admin-action-link"><span className="admin-action-number">03</span><span><strong>رفع صور جديدة</strong><small>تنظيم الصور والنصوص البديلة</small></span><b>↗</b></Link>
       </section>
     </div>
     <section className="admin-panel admin-activity-panel">
-      <div className="admin-panel-heading"><div><span className="admin-kicker">AUDIT TRAIL</span><h2>آخر التغييرات</h2></div><span className="admin-muted-label">سجل نشاط الإدارة</span></div>
+      <div className="admin-panel-heading"><div><h2>آخر التغييرات</h2></div><span className="admin-muted-label">سجل نشاط الإدارة</span></div>
       {activity.length === 0 ? <p className="admin-no-activity">سيظهر هنا سجل التغييرات عند إضافة أو تحديث الطلبات والمشاريع والوسائط.</p> :
         <div className="admin-activity-list">{activity.map((item) => <div className="admin-activity-row" key={item.id}>
           <i/><span><strong>{item.summary}</strong><small>{item.actor}</small></span><time>{formatAdminDate(item.createdAt, true)}</time>
