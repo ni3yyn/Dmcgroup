@@ -3,15 +3,18 @@ import { content } from "../content";
 import { localizedPath, useSiteLanguage } from "../contexts/LanguageContext";
 import { contactInfo } from "../config/contactInfo";
 import { BrandDivider } from "../components/brand/BrandGraphics";
+import { BrandAtmosphere } from "../components/brand/BrandAtmosphere";
+import { footerLogoSrc } from "../config/assets";
 
 export default function Footer() {
   const { lang } = useSiteLanguage();
   const t = content[lang];
   return <footer className="site-footer">
+    <BrandAtmosphere tone="dark" />
     <BrandDivider tone="dark" className="footer-divider" />
     <div className="container footer-main">
       <div className="footer-brand-block">
-        <Link className="brand brand-footer" to={localizedPath(lang)}><span className="brand-mark">DMC</span><span className="brand-caption">GROUP</span></Link>
+        <Link className="brand brand-footer" to={localizedPath(lang)} aria-label="DMC Group"><img className="footer-logo" src={footerLogoSrc} alt="DMC Group" width="176" height="46" loading="lazy" decoding="async" /></Link>
         <p>{t.footer.description}</p>
       </div>
       <div className="footer-links"><h3>{t.footer.links}</h3>
