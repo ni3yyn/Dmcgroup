@@ -731,16 +731,7 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
  * overlay scrollbars or dynamically reserve the gutter.
  */
 html {
-  overflow-x: clip;
   overflow-y: scroll;
   scrollbar-gutter: stable;
-}
-
-html:has(body) {
-  min-height: 100%;
-}
-
-body {
-  min-height: 100%;
 }
 
