@@ -720,3 +720,27 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
   .form-success-panel { animation: none; }
   .form-success-restart, .form-success-restart span { transition: none; }
 }
+
+/*
+ * Global viewport scrollbar contract.
+ *
+ * Keep the root scrollport's vertical scrollbar track allocated at all times.
+ * Modal/dialog scroll locking is intentionally applied to body, never to the
+ * root element, so opening overlays cannot change the document's inline size.
+ * scrollbar-gutter is a second line of defence for engines/platforms that use
+ * overlay scrollbars or dynamically reserve the gutter.
+ */
+html {
+  overflow-x: clip;
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+}
+
+html:has(body) {
+  min-height: 100%;
+}
+
+body {
+  min-height: 100%;
+}
+

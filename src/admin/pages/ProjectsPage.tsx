@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { addDoc, collection, doc, getDocs, onSnapshot, query, serverTimestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 import { db } from "../../lib/firebase";
-import { content } from "../../content";
-import { ContentArticleView } from "../../components/common/ContentArticleView";
 import { isCloudinaryConfigured, uploadCloudinaryImage } from "../../lib/cloudinary";
 import { logAdminActivity, formatAdminDate } from "../data";
 import type { ContentBlock, ContentBlockType, ContentHeroLayout, ContentStatus, ContentType, ContentWidth, SiteContent } from "../../lib/contentModel";
@@ -131,8 +129,6 @@ export default function ProjectsPage() {
   const [demoBusy, setDemoBusy] = useState(false);
   const [formDirty, setFormDirty] = useState(false);
   const [advancedMode, setAdvancedMode] = useState(false);
-  const [previewLanguage, setPreviewLanguage] = useState<"ar" | "fr">("ar");
-  const [mobileWorkspaceTab, setMobileWorkspaceTab] = useState<"editor" | "preview">("editor");
   const [modalClosing, setModalClosing] = useState(false);
   const [validationErrors, setValidationErrors] = useState<{ title?: boolean; body?: boolean }>({});
   const closeTimerRef = useRef<number | null>(null);
@@ -160,14 +156,6 @@ export default function ProjectsPage() {
   useEffect(() => () => {
     if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
   }, []);
-
-  const previewItem = useMemo<SiteContent>(() => ({
-    ...form,
-    id: editing?.id || "dmc-live-preview",
-    source: editing?.source || "content",
-    updatedAt: editing?.updatedAt,
-    createdAt: editing?.createdAt,
-  }), [form, editing]);
 
   const visibleItems = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
@@ -221,8 +209,6 @@ export default function ProjectsPage() {
     if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
     setModalClosing(false);
     setAdvancedMode(false);
-    setPreviewLanguage("ar");
-    setMobileWorkspaceTab("editor");
     setEditing(null);
     setForm({ ...emptyForm, publishedAt: today() });
     setValidationErrors({});
@@ -235,8 +221,6 @@ export default function ProjectsPage() {
     if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
     setModalClosing(false);
     setAdvancedMode(false);
-    setPreviewLanguage("ar");
-    setMobileWorkspaceTab("editor");
     setEditing(item);
     setForm({
       ...emptyForm,
@@ -541,32 +525,7 @@ export default function ProjectsPage() {
             event.currentTarget.requestSubmit();
           }
         }}>
-        <div className="admin-content-workspace" data-active-panel={mobileWorkspaceTab}>
-          <div className="admin-content-mobile-tabs" role="group" aria-label="عرض مساحة التحرير">
-            <button type="button" aria-pressed={mobileWorkspaceTab === "editor"}
-              onClick={() => setMobileWorkspaceTab("editor")}>الكتابة</button>
-            <button type="button" aria-pressed={mobileWorkspaceTab === "preview"}
-              onClick={() => setMobileWorkspaceTab("preview")}>المعاينة</button>
-          </div>
-          <aside className="admin-content-preview-panel" aria-label="معاينة المقال مباشرة">
-            <div className="admin-content-preview-toolbar">
-              <div className="admin-content-preview-heading">
-                <strong>معاينة مباشرة</strong>
-                <span><i aria-hidden="true"/> تتحدّث تلقائياً</span>
-              </div>
-              <div className="admin-content-preview-languages" role="group" aria-label="لغة المعاينة">
-                <button type="button" aria-pressed={previewLanguage === "ar"}
-                  onClick={() => setPreviewLanguage("ar")}>العربية</button>
-                <button type="button" aria-pressed={previewLanguage === "fr"}
-                  onClick={() => setPreviewLanguage("fr")}>Français</button>
-              </div>
-            </div>
-            <div className="admin-content-preview-viewport">
-              <ContentArticleView item={previewItem} lang={previewLanguage}
-                quoteLabel={content[previewLanguage].common.quote} preview/>
-            </div>
-          </aside>
-          <div className="admin-content-editor-scroll">
+        <div className="admin-content-editor-scroll">
           {!advancedMode && <div className="admin-content-quick-editor">
             <div className="admin-content-quick-headline">
               <AdminField label="العنوان الرئيسي" htmlFor="quick-content-title" required>
@@ -952,7 +911,6 @@ export default function ProjectsPage() {
             </details>
           </section>
           </>}
-          </div>
         </div>
 
         <footer className="admin-content-editor-footer">
