@@ -875,3 +875,112 @@
     height:43px;
   }
 }
+
+
+/* Media editor — reuse the publishing workspace shell and live-preview patterns. */
+.admin-media-editor-quick-row {
+  grid-template-columns: minmax(260px,.95fr) minmax(0,1.05fr);
+  align-items:start;
+}
+.admin-media-editor-figure {
+  min-width:0;
+  margin:0;
+  overflow:hidden;
+  border:1px solid #e5e1d8;
+  background:#fff;
+}
+.admin-media-editor-stage {
+  min-width:0;
+  min-height:220px;
+  display:grid;
+  place-items:center;
+  padding:14px;
+  background:#eeece6;
+}
+.admin-media-editor-stage img {
+  display:block;
+  width:100%;
+  height:clamp(220px,28vw,360px);
+  max-height:360px;
+  object-fit:contain;
+}
+.admin-media-editor-stage img[data-image-error=true] {
+  display:none;
+}
+.admin-media-editor-figure figcaption {
+  display:grid;
+  gap:5px;
+  min-height:74px;
+  padding:13px 16px;
+  border-top:1px solid #e8e3da;
+}
+.admin-media-editor-figure figcaption strong {
+  overflow-wrap:anywhere;
+  color:var(--admin-navy);
+  font-size:15px;
+  line-height:1.6;
+}
+.admin-media-editor-figure figcaption span {
+  overflow-wrap:anywhere;
+  color:#77828a;
+  font-size:13px;
+  line-height:1.7;
+}
+.admin-media-editor-advanced-preview {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(190px,.42fr);
+  gap:18px;
+  align-items:stretch;
+}
+.admin-media-editor-advanced-preview .admin-media-editor-stage img {
+  height:clamp(220px,25vw,330px);
+}
+.admin-media-editor-file-details {
+  min-width:0;
+  display:grid;
+  align-content:start;
+  gap:9px;
+  padding:17px;
+  border:1px solid #e8e3d9;
+  background:#faf9f6;
+  color:#77828a;
+  font-size:13px;
+  line-height:1.7;
+}
+.admin-media-editor-file-details strong {
+  margin-bottom:3px;
+  color:var(--admin-navy);
+  font-size:15px;
+}
+.admin-media-editor-file-details span {
+  overflow-wrap:anywhere;
+}
+.admin-content-editor-modal .admin-editor-form input.is-invalid {
+  border-color:#b84f49;
+  background:#fffafa;
+  box-shadow:0 0 0 2px rgba(184,79,73,.10);
+}
+.admin-content-editor-modal .admin-editor-form input.is-invalid:focus {
+  border-color:#b13f39;
+  box-shadow:0 0 0 3px rgba(184,79,73,.15);
+}
+@media(max-width:720px) {
+  .admin-media-editor-quick-row,
+  .admin-media-editor-advanced-preview {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .admin-media-editor-stage {
+    min-height:185px;
+    padding:10px;
+  }
+  .admin-media-editor-stage img,
+  .admin-media-editor-advanced-preview .admin-media-editor-stage img {
+    height:220px;
+  }
+  .admin-media-editor-file-details {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .admin-media-editor-file-details strong {
+    grid-column:1/-1;
+  }
+}

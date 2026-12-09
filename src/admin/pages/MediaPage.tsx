@@ -1,18 +1,39 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from "react";
 import { addDoc, collection, doc, onSnapshot, serverTimestamp, updateDoc } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { isCloudinaryConfigured, MAX_MEDIA_FILE_SIZE, uploadCloudinaryImage } from "../../lib/cloudinary";
 import { logAdminActivity, formatAdminDate } from "../data";
 import type { MediaItem } from "../types";
 import { AdminButton, AdminEmptyState, AdminFeedback, AdminField, AdminLoadingState, AdminModal, AdminPageHeading, AdminSearchInput, AdminSelect, AdminStatusPill } from "../components";
+import "../content-editor.css";
 
 type MediaForm = Pick<MediaItem, "altAr" | "altFr" | "captionAr" | "captionFr" | "category" | "status" | "sortOrder">;
+type MediaValidationField = "altAr" | "altFr";
 const emptyForm: MediaForm = { altAr: "", altFr: "", captionAr: "", captionFr: "", category: "cleaning", status: "draft", sortOrder: 0 };
 const categoryNames: Record<string, string> = {
   cleaning: "التنظيف", construction: "البناء والتهيئة",
   maintenance: "الصيانة التقنية", "real-estate": "الخدمات العقارية", general: "عام",
 };
 const statusNames: Record<string, string> = { draft: "مسودة", published: "منشور", archived: "مؤرشف" };
+const mediaTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+
+function MediaCharacterCount({ value, max }: { value: string; max: number }) {
+  const count = value.length;
+  return <span className={"admin-content-character-count" + (count > max * 0.9 ? " is-near-limit" : "")}>{count.toLocaleString("ar-DZ")} / {max.toLocaleString("ar-DZ")}</span>;
+}
+
+function MediaImagePreview({ item, form }: { item: MediaItem; form: MediaForm }) {
+  return <figure className="admin-media-editor-figure">
+    <div className="admin-media-editor-stage">
+      <img src={item.downloadURL} alt={form.altAr || item.fileName} decoding="async"
+        onError={(event) => { event.currentTarget.dataset.imageError = "true"; }}/>
+    </div>
+    <figcaption>
+      <strong>{form.captionAr || item.fileName}</strong>
+      <span>{form.altAr || "سيظهر الوصف البديل هنا بعد إضافته."}</span>
+    </figcaption>
+  </figure>;
+}
 
 export default function MediaPage() {
   const [items, setItems] = useState<MediaItem[]>([]);
@@ -27,6 +48,13 @@ export default function MediaPage() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [messageTone, setMessageTone] = useState<"error" | "success" | "notice">("error");
+  const [advancedMode, setAdvancedMode] = useState(false);
+  const [formDirty, setFormDirty] = useState(false);
+  const [modalClosing, setModalClosing] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<Record<MediaValidationField, boolean>>({ altAr: false, altFr: false });
+  const [frenchOpen, setFrenchOpen] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
+  const progressTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!db) { setMessage("قاعدة البيانات غير متاحة حالياً."); setMessageTone("error"); setLoading(false); return; }
@@ -34,6 +62,11 @@ export default function MediaPage() {
       setItems(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as MediaItem).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0)));
       setLoading(false);
     }, () => { setMessage("تعذر تحميل مكتبة الصور. تحقق من صلاحيات Firestore."); setMessageTone("error"); setLoading(false); });
+  }, []);
+
+  useEffect(() => () => {
+    if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    if (progressTimerRef.current !== null) window.clearTimeout(progressTimerRef.current);
   }, []);
 
   const visible = useMemo(() => items.filter((item) => {
@@ -45,11 +78,61 @@ export default function MediaPage() {
     return statusMatch && categoryMatch && (!term || text.includes(term));
   }), [items, filter, categoryFilter, search]);
 
+  function changeForm<K extends keyof MediaForm>(key: K, value: MediaForm[K]) {
+    setForm((current) => ({ ...current, [key]: value }));
+    setFormDirty(true);
+    if (key === "altAr" || key === "altFr") {
+      const field = key as MediaValidationField;
+      if (validationErrors[field]) {
+        setValidationErrors((current) => ({ ...current, [field]: false }));
+        setMessage("");
+      }
+      if (key === "altFr") setFrenchOpen(true);
+    }
+    if (key === "captionFr") setFrenchOpen(true);
+    if (key === "status" && value !== "published") {
+      setValidationErrors({ altAr: false, altFr: false });
+      setMessage("");
+    }
+  }
+
+  function openEdit(item: MediaItem) {
+    if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    setModalClosing(false);
+    setEditing(item);
+    setForm({
+      altAr: item.altAr || "", altFr: item.altFr || "",
+      captionAr: item.captionAr || "", captionFr: item.captionFr || "",
+      category: item.category || "general", status: item.status || "draft",
+      sortOrder: item.sortOrder || 0,
+    });
+    setAdvancedMode(false);
+    setFrenchOpen(Boolean(item.altFr || item.captionFr));
+    setValidationErrors({ altAr: false, altFr: false });
+    setFormDirty(false);
+    setMessage("");
+  }
+
+  function closeEditor(skipConfirmation = false, allowBusy = false) {
+    if ((busy && !allowBusy) || modalClosing) return;
+    if (!skipConfirmation && formDirty && !window.confirm("لديك تعديلات غير محفوظة. هل تريد إغلاق المحرر وفقدانها؟")) return;
+    if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    setModalClosing(true);
+    setFormDirty(false);
+    closeTimerRef.current = window.setTimeout(() => {
+      setEditing(null);
+      setModalClosing(false);
+      setAdvancedMode(false);
+      setValidationErrors({ altAr: false, altFr: false });
+      closeTimerRef.current = null;
+    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 240);
+  }
+
   async function uploadFiles(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files || []);
     event.target.value = "";
     if (!files.length || !db) return;
-    const unsupported = files.find((file) => !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type));
+    const unsupported = files.find((file) => !mediaTypes.includes(file.type));
     if (unsupported) { setMessage("نوع الملف غير مدعوم: " + unsupported.name); setMessageTone("error"); return; }
     const tooLarge = files.find((file) => file.size > MAX_MEDIA_FILE_SIZE);
     if (tooLarge) { setMessage("الصورة " + tooLarge.name + " تتجاوز الحد الأقصى 8MB."); setMessageTone("error"); return; }
@@ -85,7 +168,11 @@ export default function MediaPage() {
       setMessageTone("error");
     } finally {
       setUploading(false);
-      window.setTimeout(() => setUploadProgress({ completed: 0, total: 0 }), 2500);
+      if (progressTimerRef.current !== null) window.clearTimeout(progressTimerRef.current);
+      progressTimerRef.current = window.setTimeout(() => {
+        setUploadProgress({ completed: 0, total: 0 });
+        progressTimerRef.current = null;
+      }, 2500);
     }
   }
 
@@ -100,42 +187,62 @@ export default function MediaPage() {
     }
   }
 
-  function openEdit(item: MediaItem) {
-    setEditing(item);
-    setForm({
-      altAr: item.altAr || "", altFr: item.altFr || "",
-      captionAr: item.captionAr || "", captionFr: item.captionFr || "",
-      category: item.category || "general", status: item.status || "draft",
-      sortOrder: item.sortOrder || 0,
-    });
-    setMessage("");
-  }
-
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!db || !editing || busy) return;
-    if (form.status === "published" && (!form.altAr.trim() || !form.altFr.trim())) {
-      setMessage("أضف وصفاً بديلاً للصورة باللغتين قبل النشر.");
-      setMessageTone("notice");
-      return;
+    if (!db || !editing || busy || modalClosing) return;
+    if (form.status === "published") {
+      const errors = { altAr: !form.altAr.trim(), altFr: !form.altFr.trim() };
+      if (errors.altAr || errors.altFr) {
+        setValidationErrors(errors);
+        setMessage("أضف الوصف البديل للصورة باللغتين قبل نشرها.");
+        setMessageTone("error");
+        if (errors.altFr) {
+          setAdvancedMode(true);
+          setFrenchOpen(true);
+        }
+        window.requestAnimationFrame(() => {
+          document.getElementById(errors.altAr ? "media-alt-ar" : "media-alt-fr")?.focus();
+        });
+        return;
+      }
     }
-    setBusy(true); setMessage("");
+    setValidationErrors({ altAr: false, altFr: false });
+    setBusy(true);
+    setMessage("");
     try {
-      await updateDoc(doc(db, "media", editing.id), { ...form, sortOrder: Number(form.sortOrder) || 0, updatedAt: serverTimestamp() });
-      await logAdminActivity("media_updated", "media", editing.id, "تحديث صورة: " + (form.captionAr || editing.fileName));
-      setEditing(null);
+      await updateDoc(doc(db, "media", editing.id), {
+        ...form,
+        sortOrder: Number(form.sortOrder) || 0,
+        updatedAt: serverTimestamp(),
+      });
+      try {
+        await logAdminActivity("media_updated", "media", editing.id, "تحديث صورة: " + (form.captionAr || editing.fileName));
+      } catch { /* Saving media must not fail when the activity log is unavailable. */ }
+      setFormDirty(false);
       setMessage("تم حفظ بيانات الصورة.");
       setMessageTone("success");
-    } catch { setMessage("تعذر حفظ بيانات الصورة."); setMessageTone("error"); }
-    finally { setBusy(false); }
+      closeEditor(true, true);
+    } catch {
+      setMessage("تعذر حفظ بيانات الصورة. تحقق من الاتصال وصلاحيات Firestore.");
+      setMessageTone("error");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function archive(item: MediaItem) {
     if (!db || !window.confirm("أرشفة الصورة؟ ستختفي من الموقع لكنها ستبقى في حساب Cloudinary.")) return;
     try {
       await updateDoc(doc(db, "media", item.id), { status: "archived", updatedAt: serverTimestamp() });
-      await logAdminActivity("media_archived", "media", item.id, "أرشفة صورة: " + item.fileName);
+      try { await logAdminActivity("media_archived", "media", item.id, "أرشفة صورة: " + item.fileName); } catch { /* no-op */ }
     } catch { setMessage("تعذرت أرشفة الصورة."); setMessageTone("error"); }
+  }
+
+  function handleEditorKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+      event.preventDefault();
+      event.currentTarget.requestSubmit();
+    }
   }
 
   return <div className="admin-page">
@@ -146,7 +253,7 @@ export default function MediaPage() {
       </label>
     </AdminPageHeading>
     {!isCloudinaryConfigured && <AdminFeedback message="أكمل إعدادات خدمة الصور في إعدادات النشر لتمكين رفع الصور." tone="notice"/>}
-    {message && <AdminFeedback message={message} tone={messageTone}/>}
+    {message && !editing && <AdminFeedback message={message} tone={messageTone}/>}
     <div className="admin-toolbar">
       <AdminSearchInput value={search} onChange={setSearch} placeholder="ابحث باسم الملف أو الوصف..." label="بحث في الوسائط"/>
       <AdminSelect className="admin-filter-select" value={filter} onChange={setFilter} ariaLabel="تصفية الوسائط حسب الحالة" placeholder="كل الصور" options={[{value:"all",label:"كل الصور"},{value:"draft",label:"مسودات"},{value:"published",label:"منشورة"},{value:"archived",label:"مؤرشفة"}]}/>
@@ -164,21 +271,149 @@ export default function MediaPage() {
         </div>
       </article>)}</div>}
     <p className="admin-media-footnote">الأرشفة تخفي الصورة من الموقع مع الاحتفاظ بالملف في مكتبة الصور. الحذف النهائي يتم من حساب خدمة الصور.</p>
-    {editing && <AdminModal title="تعديل بيانات الصورة" description="حسّن الوصف البديل والتسمية قبل نشر الصورة." className="admin-media-editor" onClose={() => setEditing(null)} preventClose={busy}>
-        <img className="admin-media-editor-preview" src={editing.downloadURL} alt={editing.altAr || editing.fileName} decoding="async"/>
-        <form className="admin-editor-form" onSubmit={save}>
-          <div className="admin-form-grid">
-            <AdminField label="الوصف البديل بالعربية" htmlFor="media-alt-ar" required><input id="media-alt-ar" required maxLength={180} value={form.altAr} onChange={(e) => setForm((v) => ({...v, altAr:e.target.value}))}/></AdminField>
-            <AdminField label="Texte alternatif en français" htmlFor="media-alt-fr" required><input id="media-alt-fr" required maxLength={180} value={form.altFr} onChange={(e) => setForm((v) => ({...v, altFr:e.target.value}))}/></AdminField>
-            <AdminField label="التسمية بالعربية" htmlFor="media-caption-ar"><input id="media-caption-ar" maxLength={180} value={form.captionAr} onChange={(e) => setForm((v) => ({...v, captionAr:e.target.value}))}/></AdminField>
-            <AdminField label="Légende en français" htmlFor="media-caption-fr"><input id="media-caption-fr" maxLength={180} value={form.captionFr} onChange={(e) => setForm((v) => ({...v, captionFr:e.target.value}))}/></AdminField>
-            <AdminField label="التصنيف" htmlFor="media-category"><AdminSelect id="media-category" value={form.category} onChange={(value) => setForm((v) => ({...v, category:value}))} options={Object.entries(categoryNames).map(([value,label]) => ({value,label}))} placeholder="اختر التصنيف" ariaLabel="تصنيف الصورة"/></AdminField>
-            <AdminField label="ترتيب الظهور" htmlFor="media-sort-order"><input id="media-sort-order" type="number" min={0} max={9999} value={form.sortOrder} onChange={(e) => setForm((v) => ({...v, sortOrder:Number(e.target.value)}))}/></AdminField>
-            <AdminField label="حالة النشر" htmlFor="media-publish-status"><AdminSelect id="media-publish-status" value={form.status} onChange={(value) => setForm((v) => ({...v, status:value as MediaForm["status"]}))} options={[{value:"draft",label:"مسودة"},{value:"published",label:"منشور"},{value:"archived",label:"مؤرشف"}]} placeholder="اختر الحالة" ariaLabel="حالة نشر الصورة"/></AdminField>
+    {editing && <AdminModal className="admin-content-editor-modal" title="تعديل بيانات الصورة"
+      description="حرّر وصف الصورة وتسمية العرض وحالة نشرها من مساحة موحّدة."
+      headerAccessory={
+        <div className="admin-content-header-tools">
+          <span className="admin-content-mode-label">{advancedMode ? "الحقول المتقدمة" : "التحرير السريع"}</span>
+          <button type="button" className="admin-content-mode-switch" onClick={() => setAdvancedMode((current) => !current)}
+            aria-pressed={advancedMode} aria-label={advancedMode ? "العودة إلى التحرير السريع" : "فتح الحقول المتقدمة"}>
+            {advancedMode ? "سريع" : "متقدم"}
+          </button>
+        </div>
+      }
+      onClose={closeEditor} closing={modalClosing} preventClose={busy || modalClosing}>
+      <form className="admin-editor-form admin-content-editor-form" noValidate onSubmit={save} onKeyDown={handleEditorKeyDown}>
+        <div className="admin-content-editor-scroll">
+          {!advancedMode ? <div className="admin-content-quick-editor">
+            <div className="admin-content-editor-welcome">
+              <div>
+                <span className="admin-content-editor-kicker">مكتبة الوسائط</span>
+                <h3>{form.captionAr || editing.fileName}</h3>
+                <p>{editing.fileName} · {formatBytes(editing.size)} · {editing.contentType || "صورة"}</p>
+              </div>
+              <div className="admin-content-editor-summary">
+                <span className={"admin-content-editor-status-dot is-" + form.status}/>
+                <strong>{statusNames[form.status]}</strong>
+                <small>{formDirty ? "توجد تعديلات غير محفوظة" : "بيانات الصورة"}</small>
+              </div>
+            </div>
+            <section className="admin-content-quick-cover">
+              <div className="admin-content-quick-section-heading">
+                <strong>معاينة الصورة</strong>
+                <span>تتحدّث المعاينة مباشرة مع تغييرات النصوص.</span>
+              </div>
+              <div className="admin-content-quick-cover-row admin-media-editor-quick-row">
+                <MediaImagePreview item={editing} form={form}/>
+                <div className="admin-content-quick-cover-fields">
+                  <AdminField label="الوصف البديل بالعربية" htmlFor="media-alt-ar" required hint="وصف موجز لما يظهر فعلياً في الصورة. مطلوب قبل النشر.">
+                    <input id="media-alt-ar" className={validationErrors.altAr ? "is-invalid" : ""} aria-invalid={validationErrors.altAr || undefined}
+                      maxLength={180} value={form.altAr} onChange={(event) => changeForm("altAr", event.target.value)} placeholder="مثال: مدخل مبنى حديث"/>
+                    <MediaCharacterCount value={form.altAr} max={180}/>
+                  </AdminField>
+                  <AdminField label="التسمية بالعربية" htmlFor="media-caption-ar" hint="تظهر أسفل الصورة في معرض الموقع.">
+                    <input id="media-caption-ar" maxLength={180} value={form.captionAr}
+                      onChange={(event) => changeForm("captionAr", event.target.value)} placeholder="اكتب تسمية الصورة..."/>
+                    <MediaCharacterCount value={form.captionAr} max={180}/>
+                  </AdminField>
+                </div>
+              </div>
+            </section>
+          </div> : <>
+            <div className="admin-content-editor-welcome">
+              <div>
+                <span className="admin-content-editor-kicker">مساحة تحرير الوسائط</span>
+                <h3>راجع تفاصيل الصورة وإعدادات نشرها</h3>
+                <p>الملف الأصلي محفوظ في Cloudinary. هذه الحقول تتحكم في طريقة وصفه وتصنيفه وعرضه داخل الموقع.</p>
+              </div>
+              <div className="admin-content-editor-summary">
+                <span className={"admin-content-editor-status-dot is-" + form.status}/>
+                <strong>{statusNames[form.status]}</strong>
+                <small>{editing.fileName}</small>
+              </div>
+            </div>
+
+            <section className="admin-content-editor-section">
+              <div className="admin-content-section-heading">
+                <span>01</span><div><h3>الصورة والنصوص البديلة</h3><p>تحقق من الصورة ثم أضف أوصافها بالعربية والفرنسية.</p></div>
+              </div>
+              <div className="admin-media-editor-advanced-preview">
+                <MediaImagePreview item={editing} form={form}/>
+                <div className="admin-media-editor-file-details">
+                  <strong>معلومات الملف</strong>
+                  <span>{editing.fileName}</span>
+                  <span>{formatBytes(editing.size)}</span>
+                  <span>{editing.contentType || "نوع غير محدد"}</span>
+                </div>
+              </div>
+              <div className="admin-form-grid admin-content-form-grid">
+                <AdminField label="الوصف البديل بالعربية" htmlFor="media-alt-ar" required hint="يصف ما يظهر في الصورة لقارئات الشاشة ومحركات البحث.">
+                  <input id="media-alt-ar" className={validationErrors.altAr ? "is-invalid" : ""} aria-invalid={validationErrors.altAr || undefined}
+                    maxLength={180} value={form.altAr} onChange={(event) => changeForm("altAr", event.target.value)} placeholder="وصف دقيق ومختصر للصورة"/>
+                  <MediaCharacterCount value={form.altAr} max={180}/>
+                </AdminField>
+                <AdminField label="التسمية بالعربية" htmlFor="media-caption-ar" hint="تظهر للزائر أسفل الصورة في المعرض.">
+                  <input id="media-caption-ar" maxLength={180} value={form.captionAr}
+                    onChange={(event) => changeForm("captionAr", event.target.value)} placeholder="تسمية الصورة"/>
+                  <MediaCharacterCount value={form.captionAr} max={180}/>
+                </AdminField>
+              </div>
+              <details className="admin-content-optional-translation" open={frenchOpen}
+                onToggle={(event) => setFrenchOpen(event.currentTarget.open)}>
+                <summary><span><strong>بيانات الصورة بالفرنسية</strong><small>الوصف البديل مطلوب عند نشر الصورة على النسخة الفرنسية.</small></span><em>إظهار / إخفاء</em></summary>
+                <div className="admin-content-translation-grid">
+                  <AdminField label="Texte alternatif en français" htmlFor="media-alt-fr" required>
+                    <input id="media-alt-fr" className={validationErrors.altFr ? "is-invalid" : ""} aria-invalid={validationErrors.altFr || undefined}
+                      maxLength={180} value={form.altFr} onChange={(event) => changeForm("altFr", event.target.value)} placeholder="Description précise de l'image"/>
+                    <MediaCharacterCount value={form.altFr} max={180}/>
+                  </AdminField>
+                  <AdminField label="Légende en français" htmlFor="media-caption-fr">
+                    <input id="media-caption-fr" maxLength={180} value={form.captionFr}
+                      onChange={(event) => changeForm("captionFr", event.target.value)} placeholder="Légende affichée sous l'image"/>
+                    <MediaCharacterCount value={form.captionFr} max={180}/>
+                  </AdminField>
+                </div>
+              </details>
+            </section>
+
+            <section className="admin-content-editor-section">
+              <div className="admin-content-section-heading">
+                <span>02</span><div><h3>التصنيف والنشر</h3><p>نظّم الصورة وحدد ترتيبها وحالتها في مكتبة الوسائط.</p></div>
+              </div>
+              <div className="admin-form-grid admin-content-form-grid">
+                <AdminField label="التصنيف" htmlFor="media-category">
+                  <AdminSelect id="media-category" value={form.category} onChange={(value) => changeForm("category", value)}
+                    options={Object.entries(categoryNames).map(([value,label]) => ({value,label}))}
+                    placeholder="اختر التصنيف" ariaLabel="تصنيف الصورة"/>
+                </AdminField>
+                <AdminField label="ترتيب الظهور" htmlFor="media-sort-order" hint="الأرقام الأصغر تظهر أولاً.">
+                  <input id="media-sort-order" type="number" min={0} max={9999} value={form.sortOrder}
+                    onChange={(event) => changeForm("sortOrder", Number(event.target.value))}/>
+                </AdminField>
+                <AdminField label="حالة النشر" htmlFor="media-publish-status" hint="لا تظهر المسودات أو الصور المؤرشفة في المعرض العام.">
+                  <AdminSelect id="media-publish-status" value={form.status} onChange={(value) => changeForm("status", value as MediaForm["status"])}
+                    options={[{value:"draft",label:"مسودة"},{value:"published",label:"منشور"},{value:"archived",label:"مؤرشف"}]}
+                    placeholder="اختر الحالة" ariaLabel="حالة نشر الصورة"/>
+                </AdminField>
+              </div>
+            </section>
+          </>}
+        </div>
+        <footer className="admin-content-editor-footer">
+          <div className="admin-content-editor-footer-note">
+            <div className="admin-content-validation-slot" aria-live="polite">
+              {message && <AdminFeedback message={message} tone={messageTone}
+                className={messageTone === "error" ? "admin-content-validation-note" : ""}/>}
+            </div>
           </div>
-          {message && <AdminFeedback message={message} tone={messageTone}/>}
-          <div className="admin-modal-actions"><AdminButton type="button" variant="outline" onClick={() => setEditing(null)} disabled={busy}>إلغاء</AdminButton><AdminButton type="submit" loading={busy} loadingText="جارٍ الحفظ..." icon="↗">حفظ التعديلات</AdminButton></div>
-        </form>
+          <div className="admin-content-editor-footer-actions">
+            <div className="admin-modal-actions">
+              <AdminButton type="button" variant="outline" onClick={() => closeEditor()} disabled={busy || modalClosing}>إلغاء</AdminButton>
+              <AdminButton type="submit" loading={busy} loadingText="جارٍ حفظ بيانات الصورة..." disabled={modalClosing} icon="↗">حفظ التعديلات</AdminButton>
+            </div>
+          </div>
+        </footer>
+      </form>
     </AdminModal>}
   </div>;
 }
