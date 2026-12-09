@@ -14,18 +14,18 @@ function formatDate(value: string, lang: "ar" | "fr") {
   return new Intl.DateTimeFormat(lang === "ar" ? "ar-DZ" : "fr-FR", { dateStyle: "long" }).format(date);
 }
 function ArticleBlock({ block, lang }: { block: ContentBlock; lang: "ar" | "fr" }) {
-  const text = lang === "ar" ? block.textAr || "" : block.textFr || "";
+  const text = lang === "ar" ? block.textAr || block.textFr || "" : block.textFr || block.textAr || "";
   if (block.type === "divider") return <hr className="public-article-divider"/>;
   if (block.type === "heading") return text ? <h2 className="public-article-heading">{text}</h2> : null;
   if (block.type === "quote") return text ? <blockquote className="public-article-quote">{text}</blockquote> : null;
   if (block.type === "callout") return text ? <aside className="public-article-callout">{text}</aside> : null;
   if (block.type === "image") {
-    const alt = lang === "ar" ? block.imageAltAr || "" : block.imageAltFr || "";
-    const caption = lang === "ar" ? block.captionAr || "" : block.captionFr || "";
+    const alt = lang === "ar" ? block.imageAltAr || block.imageAltFr || "" : block.imageAltFr || block.imageAltAr || "";
+    const caption = lang === "ar" ? block.captionAr || block.captionFr || "" : block.captionFr || block.captionAr || "";
     return block.imageUrl ? <figure className="public-article-figure"><img src={block.imageUrl} alt={alt} loading="lazy" decoding="async"/>{caption && <figcaption>{caption}</figcaption>}</figure> : null;
   }
   if (block.type === "list") {
-    const lines = lang === "ar" ? block.itemsAr || [] : block.itemsFr || [];
+    const lines = lang === "ar" ? (block.itemsAr?.length ? block.itemsAr : block.itemsFr || []) : (block.itemsFr?.length ? block.itemsFr : block.itemsAr || []);
     return lines.length ? <ul className="public-article-list">{lines.filter(Boolean).map((line, index) => <li key={block.id + "-" + index}>{line}</li>)}</ul> : null;
   }
   return text ? <p className="public-article-paragraph">{text}</p> : null;
@@ -68,10 +68,10 @@ export default function ContentArticlePage() {
     <p>{lang === "ar" ? "قد يكون المحتوى مسودة أو أُزيل من النشر." : "Ce contenu est peut-être en brouillon ou n'est plus publié."}</p>
     <Link className="text-link" to={localizedPath(lang, "/updates")}>{lang === "ar" ? "العودة إلى المستجدات" : "Retour aux actualités"} ↗</Link>
   </div></section>;
-  const title = lang === "ar" ? item.titleAr : item.titleFr;
-  const subtitle = lang === "ar" ? item.subtitleAr : item.subtitleFr;
-  const summary = lang === "ar" ? item.summaryAr : item.summaryFr;
-  const author = lang === "ar" ? item.authorAr : item.authorFr;
+  const title = lang === "ar" ? item.titleAr || item.titleFr : item.titleFr || item.titleAr;
+  const subtitle = lang === "ar" ? item.subtitleAr || item.subtitleFr : item.subtitleFr || item.subtitleAr;
+  const summary = lang === "ar" ? item.summaryAr || item.summaryFr : item.summaryFr || item.summaryAr;
+  const author = lang === "ar" ? item.authorAr || item.authorFr : item.authorFr || item.authorAr;
   const showImage = item.showCoverImage && item.coverImageUrl;
   const immersive = item.heroLayout === "immersive" && Boolean(showImage);
   return <article className={"public-article public-article--" + item.heroLayout}>
@@ -90,7 +90,7 @@ export default function ContentArticlePage() {
         {item.contentType === "job" && item.expiresAt && <p className="public-article-author">{lang === "ar" ? "آخر أجل للتقديم: " : "Date limite : "}<strong>{formatDate(item.expiresAt, lang)}</strong></p>}
       </div>
       {showImage && <div className={"public-article-cover" + (immersive ? " is-immersive" : "")}>
-        <img src={item.coverImageUrl} alt={(lang === "ar" ? item.coverImageAltAr : item.coverImageAltFr) || title} fetchPriority="high"/>
+        <img src={item.coverImageUrl} alt={(lang === "ar" ? item.coverImageAltAr || item.coverImageAltFr : item.coverImageAltFr || item.coverImageAltAr) || title} fetchPriority="high"/>
       </div>}
       {!immersive && <div className="dmc-banner-rule" aria-hidden="true" />}
     </header>

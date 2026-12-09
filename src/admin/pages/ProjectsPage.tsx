@@ -7,6 +7,7 @@ import type { ContentBlock, ContentBlockType, ContentHeroLayout, ContentStatus, 
 import { CONTENT_TYPE_LABELS } from "../../lib/contentModel";
 import { DEMO_BATCH_ID, DEMO_CONTENT_ITEMS, DEMO_MEDIA_ITEMS } from "../demoContent";
 import { AdminButton, AdminEmptyState, AdminFeedback, AdminField, AdminLoadingState, AdminModal, AdminPageHeading, AdminSearchInput, AdminSelect, AdminStatusPill } from "../components";
+import "./content-editor.css";
 
 type ContentDraft = Omit<SiteContent, "id" | "source" | "updatedAt" | "createdAt">;
 const emptyForm: ContentDraft = {

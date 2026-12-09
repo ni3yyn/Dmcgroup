@@ -10,9 +10,9 @@ function publishedDate(value: string, lang: "ar" | "fr") {
   return new Intl.DateTimeFormat(lang === "ar" ? "ar-DZ" : "fr-FR", { dateStyle: "medium" }).format(date);
 }
 export default function ContentCard({ item, lang }: Props) {
-  const title = lang === "ar" ? item.titleAr : item.titleFr;
-  const summary = lang === "ar" ? item.summaryAr : item.summaryFr;
-  const coverAlt = lang === "ar" ? item.coverImageAltAr : item.coverImageAltFr;
+  const title = lang === "ar" ? item.titleAr || item.titleFr : item.titleFr || item.titleAr;
+  const summary = lang === "ar" ? item.summaryAr || item.summaryFr : item.summaryFr || item.summaryAr;
+  const coverAlt = lang === "ar" ? item.coverImageAltAr || item.coverImageAltFr : item.coverImageAltFr || item.coverImageAltAr;
   const labels = CONTENT_TYPE_LABELS[item.contentType];
   return <article className="public-update-card">
     <Link className="public-update-card-link" to={localizedPath(lang, "/updates/" + encodeURIComponent(item.slug))} aria-label={title}>
