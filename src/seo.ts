@@ -146,18 +146,20 @@ export function applyPageSEO(input: SEOInput) {
 export function getContentSEO(item: SiteContent, lang: Language) {
   const path = "/updates/" + encodeURIComponent(item.slug);
   const url = siteUrl + "/" + lang + path;
+  const localizedTitle = lang === "ar" ? item.titleAr || item.titleFr : item.titleFr || item.titleAr;
+  const localizedSummary = lang === "ar" ? item.summaryAr || item.summaryFr : item.summaryFr || item.summaryAr;
+  const localizedAuthor = lang === "ar" ? item.authorAr || item.authorFr : item.authorFr || item.authorAr;
   const title = (lang === "ar" ? item.seoTitleAr : item.seoTitleFr) ||
-    (lang === "ar" ? item.titleAr : item.titleFr) + " | DMC Group";
+    (localizedTitle ? localizedTitle + " | DMC Group" : "DMC Group");
   const description = ((lang === "ar" ? item.seoDescriptionAr : item.seoDescriptionFr) ||
-    (lang === "ar" ? item.summaryAr : item.summaryFr) ||
-    (lang === "ar" ? item.titleAr : item.titleFr)).slice(0, 170);
+    localizedSummary || localizedTitle).slice(0, 170);
   const image = item.coverImageUrl || socialImage;
-  const imageAlt = (lang === "ar" ? item.coverImageAltAr : item.coverImageAltFr) || title;
-  const author = lang === "ar" ? item.authorAr : item.authorFr;
+  const imageAlt = (lang === "ar" ? item.coverImageAltAr || item.coverImageAltFr : item.coverImageAltFr || item.coverImageAltAr) || title;
+  const author = localizedAuthor;
   const structuredData = {
     "@context": "https://schema.org",
     "@type": item.contentType === "job" ? "JobPosting" : item.contentType === "news" ? "NewsArticle" : "Article",
-    headline: lang === "ar" ? item.titleAr : item.titleFr,
+    headline: localizedTitle,
     description,
     image,
     datePublished: item.publishedAt || undefined,
