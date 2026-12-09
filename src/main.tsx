@@ -15,6 +15,12 @@ import "./components/brand/banner-atmosphere.css";
 import "./layout/header.css";
 import "lenis/dist/lenis.css";
 
+// Resolve public brand assets through Vite so root and subpath hosting use the same files.
+document.documentElement.style.setProperty(
+  "--dmc-section-divider-mark",
+  `url("${import.meta.env.BASE_URL}assets/dmc-logo-mark-navy.svg")`
+);
+
 // Enable the preloaded Google Fonts stylesheet without an inline HTML event handler.
 document.getElementById("dmc-google-fonts")?.setAttribute("media", "all");
 

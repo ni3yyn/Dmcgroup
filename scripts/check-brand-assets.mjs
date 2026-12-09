@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.cwd();
@@ -25,5 +25,17 @@ for (const [path, size] of [["public/favicon-48.png",48],["public/apple-touch-ic
       png.readUInt32BE(16)!==size || png.readUInt32BE(20)!==size || png[25]!==6) {
     throw new Error("Invalid " + size + "px DMC app icon: " + path);
   }
+}
+function listSourceFiles(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    return entry.isDirectory() ? listSourceFiles(path) : [path];
+  });
+}
+const legacyLogoImports = listSourceFiles(join(root, "src"))
+  .filter((path) => /\\.(?:ts|tsx|css)$/.test(path))
+  .filter((path) => readFileSync(path, "utf8").includes("dmc-separator-mark.svg"));
+if (legacyLogoImports.length) {
+  throw new Error("Legacy separator SVG references remain: " + legacyLogoImports.join(", "));
 }
 process.stdout.write("Verified canonical DMC logo variants and app icons.\\n");
