@@ -772,7 +772,6 @@ export default function ProjectsPage() {
           </div>
         </footer>
       </form>
-    </AdminModal>}/form>
     </AdminModal>}
   </div>;
 }
