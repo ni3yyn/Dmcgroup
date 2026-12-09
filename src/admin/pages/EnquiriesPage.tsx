@@ -6,7 +6,7 @@ import { logAdminActivity, formatAdminDate } from "../data";
 import { toDate } from "../types";
 import type { Enquiry, EnquiryStatus } from "../types";
 import { DEMO_ENQUIRY_BATCH_ID, deleteDemoEnquiries, seedDemoEnquiries } from "../demoEnquiries";
-import { AdminButton, AdminFeedback, AdminLoadingState, AdminPageHeading, AdminSearchInput, AdminSectionHeading, AdminSelect, AdminStatusPill } from "../components";
+import { AdminButton, AdminFeedback, AdminLoadingState, AdminPageHeading, AdminSearchInput, AdminSectionHeading, AdminSelect, AdminStats, AdminStatusPill } from "../components";
 
 const statuses: Array<{ value: EnquiryStatus | "all"; label: string }> = [
   { value: "all", label: "كل الطلبات" }, { value: "new", label: "جديد" },
@@ -368,20 +368,12 @@ export default function EnquiriesPage() {
       <AdminButton variant="outline" onClick={exportCsv} disabled={!filtered.length} icon="↓">تصدير {filtered.length.toLocaleString("ar-DZ")} طلب</AdminButton>
     </AdminPageHeading>
 
-    <div className="admin-enquiry-stats" aria-label="ملخص الطلبات">
-      <button type="button" className={statusFilter==="all"?"is-active":""} onClick={()=>setStatusFilter("all")}>
-        <span>إجمالي الطلبات</span><strong>{statusCounts.all.toLocaleString("ar-DZ")}</strong><small>ضمن آخر ٣٠٠ طلب مستلم</small>
-      </button>
-      <button type="button" className={statusFilter==="new"?"is-active":""} onClick={()=>setStatusFilter("new")}>
-        <span>تحتاج إلى رد</span><strong>{statusCounts.new.toLocaleString("ar-DZ")}</strong><small>طلبات جديدة</small>
-      </button>
-      <button type="button" className={statusFilter==="in_progress"?"is-active":""} onClick={()=>setStatusFilter("in_progress")}>
-        <span>قيد المتابعة</span><strong>{statusCounts.in_progress.toLocaleString("ar-DZ")}</strong><small>متابعة جارية</small>
-      </button>
-      <button type="button" className={statusFilter==="quoted"?"is-active":""} onClick={()=>setStatusFilter("quoted")}>
-        <span>بانتظار قرار العميل</span><strong>{statusCounts.quoted.toLocaleString("ar-DZ")}</strong><small>تم إرسال عرض السعر</small>
-      </button>
-    </div>
+    <AdminStats ariaLabel="ملخص الطلبات" items={[
+      { label: "إجمالي الطلبات", value: statusCounts.all.toLocaleString("ar-DZ"), note: "ضمن آخر ٣٠٠ طلب مستلم", active: statusFilter === "all", onClick: () => setStatusFilter("all") },
+      { label: "تحتاج إلى رد", value: statusCounts.new.toLocaleString("ar-DZ"), note: "طلبات جديدة", active: statusFilter === "new", onClick: () => setStatusFilter("new") },
+      { label: "قيد المتابعة", value: statusCounts.in_progress.toLocaleString("ar-DZ"), note: "متابعة جارية", active: statusFilter === "in_progress", onClick: () => setStatusFilter("in_progress") },
+      { label: "بانتظار قرار العميل", value: statusCounts.quoted.toLocaleString("ar-DZ"), note: "تم إرسال عرض السعر", active: statusFilter === "quoted", onClick: () => setStatusFilter("quoted") },
+    ]} />
 
     <div className="admin-enquiry-tools">
       <div className="admin-enquiry-search-line">
@@ -415,10 +407,6 @@ export default function EnquiriesPage() {
     {loading?<AdminLoadingState>جارٍ تحميل الطلبات...</AdminLoadingState>:
       <>
         <section className="admin-enquiry-results" aria-label="قائمة الطلبات">
-          <div className="admin-enquiry-list-heading">
-            <div><strong>الطلبات الواردة</strong><span>{filtered.length.toLocaleString("ar-DZ")} نتيجة</span></div>
-            <small>اختر أي طلب لفتح تفاصيله وإدارته</small>
-          </div>
           <div className="admin-enquiry-table">
             <div className="admin-enquiry-table-head" aria-hidden="true">
               <span>العميل والطلب</span><span>الخدمة والموقع</span><span>بيانات التواصل</span><span>الحالة</span><span>تاريخ الاستلام</span>

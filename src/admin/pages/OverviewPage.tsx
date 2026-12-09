@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { db } from "../../lib/firebase";
 import type { AdminActivity, Enquiry, MediaItem, Project } from "../types";
 import { formatAdminDate } from "../data";
-import { AdminFeedback, AdminLoadingState, AdminPageHeading, AdminSectionHeading, AdminStatusPill } from "../components";
+import { AdminFeedback, AdminLoadingState, AdminPageHeading, AdminSectionHeading, AdminStats, AdminStatusPill, type AdminStatItem } from "../components";
 
 export default function OverviewPage() {
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
@@ -41,11 +41,11 @@ export default function OverviewPage() {
   const publishedContent = publishedProjects + contentItems.filter((item) => item.status === "published").length;
   const publishedMedia = media.filter((item) => item.status === "published").length;
 
-  const stats = [
-    { label: "الاستفسارات المسجلة", value: enquiries.length, note: "أحدث 120 طلباً مستلماً", icon: "01", tone: "navy", to: "/admin/enquiries" },
-    { label: "طلبات جديدة", value: newEnquiries, note: "تحتاج إلى مراجعة", icon: "02", tone: "gold", to: "/admin/enquiries" },
-    { label: "طلبات قيد المتابعة", value: activeEnquiries, note: "قيد المعالجة أو التسعير", icon: "03", tone: "navy", to: "/admin/enquiries" },
-    { label: "محتوى منشور", value: publishedContent, note: "مشاريع وأخبار ومقالات وإعلانات", icon: "04", tone: "gold", to: "/admin/projects" },
+  const stats: AdminStatItem[] = [
+    { label: "الاستفسارات المسجلة", value: enquiries.length.toLocaleString("ar-DZ"), note: "أحدث 120 طلباً مستلماً", tone: "navy", to: "/admin/enquiries" },
+    { label: "طلبات جديدة", value: newEnquiries.toLocaleString("ar-DZ"), note: "تحتاج إلى مراجعة", tone: "gold", to: "/admin/enquiries" },
+    { label: "طلبات قيد المتابعة", value: activeEnquiries.toLocaleString("ar-DZ"), note: "قيد المعالجة أو التسعير", tone: "navy", to: "/admin/enquiries" },
+    { label: "محتوى منشور", value: publishedContent.toLocaleString("ar-DZ"), note: "مشاريع وأخبار ومقالات وإعلانات", tone: "gold", to: "/admin/projects" },
   ];
 
   return <div className="admin-page">
@@ -54,12 +54,7 @@ export default function OverviewPage() {
     </AdminPageHeading>
     {loadError && <AdminFeedback message={loadError} tone="error"/>}
     {!ready ? <AdminLoadingState>جارٍ تحميل مؤشرات اللوحة...</AdminLoadingState> :
-      <section className="admin-stats-grid" aria-label="مؤشرات اللوحة">
-        {stats.map((stat) => <Link to={stat.to} className={"admin-stat-card admin-stat-card--" + stat.tone} key={stat.label} aria-label={stat.label + ": " + stat.value.toLocaleString("ar-DZ")}>
-          <div className="admin-stat-top"><span>{stat.label}</span><i aria-hidden="true">{stat.icon}</i></div>
-          <strong>{stat.value.toLocaleString("ar-DZ")}</strong><small>{stat.note}</small><span className="admin-stat-hint">فتح القسم <b aria-hidden="true">↗</b></span>
-        </Link>)}
-      </section>}
+      <AdminStats ariaLabel="مؤشرات اللوحة" items={stats} />}
     <div className="admin-overview-grid">
       <section className="admin-panel admin-overview-enquiries">
         <AdminSectionHeading title="أحدث الطلبات" description="آخر الطلبات الواردة من الموقع" action={<Link to="/admin/enquiries" className="admin-inline-link">عرض الكل <span>↗</span></Link>}/>

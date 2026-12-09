@@ -9,3 +9,5 @@ export { AdminSearchInput } from "./AdminSearchInput";
 export { AdminSectionHeading } from "./AdminSectionHeading";
 export { AdminSelect } from "./AdminSelect";
 export { AdminStatusPill } from "./AdminStatusPill";
+export { AdminStats } from "./AdminStats";
+export type { AdminStatItem } from "./AdminStats";
