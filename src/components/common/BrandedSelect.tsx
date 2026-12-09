@@ -13,12 +13,14 @@ type Props = {
   id?: string;
   ariaLabel?: string;
   className?: string;
+  invalid?: boolean;
+  describedBy?: string;
 };
 
 /** Shared DMC dropdown: supports both native form-owned and controlled React usage. */
 export function BrandedSelect({
   name, options, placeholder, required = false, value: controlledValue,
-  defaultValue = "", onChange, disabled = false, id, ariaLabel, className = "",
+  defaultValue = "", onChange, disabled = false, id, ariaLabel, className = "", invalid = false, describedBy,
 }: Props) {
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
@@ -99,7 +101,7 @@ export function BrandedSelect({
     if (event.key === "Tab") setOpen(false);
   }
 
-  return <div className={`branded-select${open ? " is-open" : ""}${disabled ? " is-disabled" : ""}${className ? " " + className : ""}`} ref={rootRef}>
+  return <div className={`branded-select${open ? " is-open" : ""}${disabled ? " is-disabled" : ""}${invalid ? " is-invalid" : ""}${className ? " " + className : ""}`} ref={rootRef}>
     <select className="branded-select-native" name={name} value={value} required={required} disabled={disabled} tabIndex={-1} aria-hidden="true" onChange={(event) => commitValue(event.target.value)}>
       <option value="">{placeholder}</option>
       {options.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}
@@ -115,6 +117,8 @@ export function BrandedSelect({
       aria-controls={listId}
       aria-activedescendant={open && options[active] ? `${listId}-option-${active}` : undefined}
       aria-required={required}
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
       aria-label={ariaLabel || placeholder}
       disabled={disabled}
       onClick={() => open ? setOpen(false) : openMenu()}

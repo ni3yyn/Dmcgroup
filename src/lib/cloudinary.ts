@@ -122,7 +122,7 @@ export async function compressEnquiryImage(file: File): Promise<File> {
   }
 }
 
-async function uploadWithPreset(file: File, tag: UploadTag, preset: string | undefined): Promise<CloudinaryImage> {
+async function uploadWithPreset(file: File, tag: UploadTag, preset: string | undefined, onProgress?: (progress: number) => void): Promise<CloudinaryImage> {
   if (!CLOUD_NAME || !preset) throw new Error("Cloudinary is not configured.");
   if (!ALLOWED_IMAGE_TYPES.has(file.type)) throw new Error("صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WebP أو AVIF.");
   if (file.size > MAX_MEDIA_FILE_SIZE) throw new Error("يجب ألا يتجاوز حجم الصورة 8 ميغابايت.");
@@ -132,15 +132,40 @@ async function uploadWithPreset(file: File, tag: UploadTag, preset: string | und
   body.append("upload_preset", preset);
   body.append("tags", `dmc-group,${tag}`);
 
-  const response = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(CLOUD_NAME)}/image/upload`, {
-    method: "POST",
-    body,
-  });
+  const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(CLOUD_NAME)}/image/upload`;
+  let result: CloudinaryResponse;
 
-  const result = await response.json() as CloudinaryResponse;
-  if (!response.ok || !result.secure_url || !result.public_id) {
-    throw new Error(result.error?.message || "تعذر رفع الصورة إلى Cloudinary.");
+  if (onProgress) {
+    result = await new Promise<CloudinaryResponse>((resolve, reject) => {
+      const request = new XMLHttpRequest();
+      request.open("POST", endpoint);
+      request.responseType = "json";
+      request.upload.onprogress = (event) => {
+        if (event.lengthComputable) onProgress(Math.min(99, Math.round((event.loaded / event.total) * 100)));
+      };
+      request.onload = () => {
+        const payload = (request.response || {}) as CloudinaryResponse;
+        if (request.status < 200 || request.status >= 300 || !payload.secure_url || !payload.public_id) {
+          reject(new Error(payload.error?.message || "تعذر رفع الصورة إلى Cloudinary."));
+          return;
+        }
+        onProgress(100);
+        resolve(payload);
+      };
+      request.onerror = () => reject(new Error("UPLOAD_NETWORK_ERROR"));
+      request.ontimeout = () => reject(new Error("UPLOAD_TIMEOUT"));
+      request.timeout = 120000;
+      request.send(body);
+    });
+  } else {
+    const response = await fetch(endpoint, { method: "POST", body });
+    result = await response.json() as CloudinaryResponse;
+    if (!response.ok || !result.secure_url || !result.public_id) {
+      throw new Error(result.error?.message || "تعذر رفع الصورة إلى Cloudinary.");
+    }
   }
+
+  if (!result.secure_url || !result.public_id) throw new Error("تعذر رفع الصورة إلى Cloudinary.");
 
   return {
     secureUrl: result.secure_url,
@@ -156,6 +181,6 @@ export function uploadCloudinaryImage(file: File, tag: "projects" | "gallery" | 
   return uploadWithPreset(file, tag, UPLOAD_PRESET);
 }
 
-export function uploadEnquiryImage(file: File): Promise<CloudinaryImage> {
-  return uploadWithPreset(file, "enquiries", ENQUIRY_UPLOAD_PRESET);
+export function uploadEnquiryImage(file: File, onProgress?: (progress: number) => void): Promise<CloudinaryImage> {
+  return uploadWithPreset(file, "enquiries", ENQUIRY_UPLOAD_PRESET, onProgress);
 }

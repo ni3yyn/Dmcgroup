@@ -20,7 +20,11 @@ type ContactAttachment = {
   id: string;
   file: File;
   previewUrl: string;
+  uploadState: "preparing" | "uploading" | "uploaded" | "error";
+  progress: number;
+  prepared: boolean;
   uploadedUrl?: string;
+  error?: string;
 };
 
 export default function ContactPage() {
@@ -32,124 +36,227 @@ export default function ContactPage() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [detailLength, setDetailLength] = useState(0);
   const [attachments, setAttachments] = useState<ContactAttachment[]>([]);
-  const [preparingImages, setPreparingImages] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(0);
   const [attachmentError, setAttachmentError] = useState("");
   const [formError, setFormError] = useState("");
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const attachmentRef = useRef(attachments);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    attachmentRef.current = attachments;
-  }, [attachments]);
 
   useEffect(() => () => {
     attachmentRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
   }, []);
 
+  function updateAttachments(updater: (current: ContactAttachment[]) => ContactAttachment[]) {
+    const next = updater(attachmentRef.current);
+    attachmentRef.current = next;
+    setAttachments(next);
+  }
+
   function clearAttachments() {
-    attachments.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+    attachmentRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     attachmentRef.current = [];
     setAttachments([]);
     setAttachmentError("");
-    setPreparingImages(false);
-    setUploadingImage(0);
     if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  function uploadFailureMessage() {
+    return lang === "ar"
+      ? "تعذر رفع الصورة. تحقق من الاتصال ثم أعد المحاولة."
+      : "Impossible de téléverser l’image. Vérifiez la connexion puis réessayez.";
+  }
+
+  async function processAttachment(id: string, sourceFile: File, alreadyPrepared: boolean) {
+    try {
+      let file = sourceFile;
+      if (!alreadyPrepared) {
+        file = await compressEnquiryImage(sourceFile);
+        const existing = attachmentRef.current.find((item) => item.id === id);
+        if (!existing) return;
+        const previewUrl = URL.createObjectURL(file);
+        URL.revokeObjectURL(existing.previewUrl);
+        updateAttachments((current) => current.map((item) => item.id === id
+          ? { ...item, file, previewUrl, prepared: true, uploadState: "uploading", progress: 0, error: undefined }
+          : item));
+      } else {
+        updateAttachments((current) => current.map((item) => item.id === id
+          ? { ...item, uploadState: "uploading", progress: 0, error: undefined }
+          : item));
+      }
+
+      const uploaded = await uploadEnquiryImage(file, (progress) => {
+        updateAttachments((current) => current.map((item) => item.id === id
+          ? { ...item, progress }
+          : item));
+      });
+      updateAttachments((current) => current.map((item) => item.id === id
+        ? { ...item, uploadedUrl: uploaded.secureUrl, uploadState: "uploaded", progress: 100, error: undefined }
+        : item));
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      const message = code === "IMAGE_FILE_TOO_LARGE" ? t.form.attachmentsSizeError
+        : code === "IMAGE_TYPE_NOT_SUPPORTED" ? t.form.attachmentsTypeError
+        : code === "IMAGE_DECODE_FAILED" || code === "IMAGE_COMPRESSION_FAILED" ? t.form.attachmentsProcessingError
+        : uploadFailureMessage();
+      updateAttachments((current) => current.map((item) => item.id === id
+        ? { ...item, uploadState: "error", error: message }
+        : item));
+    }
   }
 
   async function handleImageSelection(event: ChangeEvent<HTMLInputElement>) {
     const selectedFiles = Array.from(event.target.files || []);
     event.target.value = "";
-    if (!selectedFiles.length || preparingImages || status === "sending") return;
+    if (!selectedFiles.length || status === "sending") return;
 
-    const remaining = MAX_ATTACHMENTS - attachments.length;
+    const remaining = MAX_ATTACHMENTS - attachmentRef.current.length;
     if (remaining <= 0) {
       setAttachmentError(t.form.attachmentsLimit);
       return;
     }
 
-    setAttachmentError("");
-    setPreparingImages(true);
-    const accepted = selectedFiles.slice(0, remaining);
-    if (selectedFiles.length > remaining) setAttachmentError(t.form.attachmentsLimit);
-    const prepared: ContactAttachment[] = [];
-
-    for (const file of accepted) {
+    const accepted: ContactAttachment[] = [];
+    const errors: string[] = [];
+    for (const file of selectedFiles.slice(0, remaining)) {
       if (!IMAGE_TYPES.split(",").includes(file.type)) {
-        setAttachmentError(t.form.attachmentsTypeError);
+        errors.push(t.form.attachmentsTypeError);
         continue;
       }
       if (file.size > MAX_ENQUIRY_IMAGE_SIZE) {
-        setAttachmentError(t.form.attachmentsSizeError);
+        errors.push(t.form.attachmentsSizeError);
         continue;
       }
-      try {
-        const compressed = await compressEnquiryImage(file);
-        prepared.push({
-          id: crypto.randomUUID(),
-          file: compressed,
-          previewUrl: URL.createObjectURL(compressed),
-        });
-      } catch (error) {
-        const code = error instanceof Error ? error.message : "";
-        const message = code === "IMAGE_FILE_TOO_LARGE" ? t.form.attachmentsSizeError
-          : code === "IMAGE_TYPE_NOT_SUPPORTED" ? t.form.attachmentsTypeError
-          : t.form.attachmentsProcessingError;
-        setAttachmentError(message);
-      }
+      accepted.push({
+        id: crypto.randomUUID(),
+        file,
+        previewUrl: URL.createObjectURL(file),
+        uploadState: "preparing",
+        progress: 0,
+        prepared: false,
+      });
     }
+    if (selectedFiles.length > remaining) errors.push(t.form.attachmentsLimit);
+    if (errors.length) setAttachmentError(errors[0]);
+    else setAttachmentError("");
 
-    setAttachments((current) => [...current, ...prepared].slice(0, MAX_ATTACHMENTS));
-    setPreparingImages(false);
+    if (!accepted.length) return;
+    updateAttachments((current) => [...current, ...accepted].slice(0, MAX_ATTACHMENTS));
+    accepted.forEach((item) => { void processAttachment(item.id, item.file, false); });
   }
 
   function removeAttachment(id: string) {
-    const item = attachments.find((attachment) => attachment.id === id);
-    if (item) URL.revokeObjectURL(item.previewUrl);
-    setAttachments((current) => current.filter((attachment) => attachment.id !== id));
+    const item = attachmentRef.current.find((attachment) => attachment.id === id);
+    if (!item || item.uploadState === "preparing" || item.uploadState === "uploading") return;
+    URL.revokeObjectURL(item.previewUrl);
+    updateAttachments((current) => current.filter((attachment) => attachment.id !== id));
     setAttachmentError("");
+  }
+
+  function retryAttachment(id: string) {
+    const item = attachmentRef.current.find((attachment) => attachment.id === id);
+    if (!item || item.uploadState !== "error") return;
+    void processAttachment(item.id, item.file, item.prepared);
+  }
+
+  function clearFieldError(name: string) {
+    setValidationErrors((current) => {
+      if (!current[name]) return current;
+      const next = { ...current };
+      delete next[name];
+      return next;
+    });
+  }
+
+  function focusInvalidField(form: HTMLFormElement, name: string) {
+    const isService = name === "service";
+    const target = isService
+      ? form.querySelector<HTMLButtonElement>(".branded-select-trigger")
+      : form.elements.namedItem(name) as HTMLElement | null;
+    const scrollTarget = isService
+      ? form.querySelector<HTMLElement>(".branded-select")
+      : target;
+    if (!target || !scrollTarget) return;
+    scrollTarget.scrollIntoView({ behavior: "smooth", block: "center" });
+    target.focus({ preventScroll: true });
+  }
+
+  function validateForm(form: HTMLFormElement, values: FormData) {
+    const messages = lang === "ar" ? {
+      name: "يرجى إدخال الاسم بشكل صحيح.",
+      phone: "يرجى إدخال رقم هاتف صحيح.",
+      email: "يرجى إدخال بريد إلكتروني صحيح.",
+      service: "يرجى اختيار الخدمة المطلوبة.",
+      location: "يرجى إدخال موقع المشروع.",
+      details: "يرجى كتابة تفاصيل الطلب (10 أحرف على الأقل).",
+    } : {
+      name: "Veuillez saisir un nom valide.",
+      phone: "Veuillez saisir un numéro de téléphone valide.",
+      email: "Veuillez saisir une adresse e-mail valide.",
+      service: "Veuillez choisir le service souhaité.",
+      location: "Veuillez indiquer l’emplacement du projet.",
+      details: "Veuillez décrire votre demande (10 caractères minimum).",
+    };
+    const name = String(values.get("name") || "").trim();
+    const phone = String(values.get("phone") || "").trim();
+    const email = String(values.get("email") || "").trim();
+    const service = String(values.get("service") || "").trim();
+    const location = String(values.get("location") || "").trim();
+    const details = String(values.get("details") || "").trim();
+    const errors: Record<string, string> = {};
+    if (name.length < 2) errors.name = messages.name;
+    if (!/^[+0-9() .-]{7,24}$/.test(phone) || phone.replace(/\D/g, "").length < 7) errors.phone = messages.phone;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160) errors.email = messages.email;
+    if (!service) errors.service = messages.service;
+    if (location.length < 2 || location.length > 180) errors.location = messages.location;
+    if (details.length < 10 || details.length > 2000) errors.details = messages.details;
+    setValidationErrors(errors);
+    const firstInvalid = ["name", "phone", "email", "service", "location", "details"].find((field) => errors[field]);
+    if (firstInvalid) {
+      window.requestAnimationFrame(() => focusInvalidField(form, firstInvalid));
+      return false;
+    }
+    return true;
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (status === "sending" || preparingImages) return;
+    if (status === "sending") return;
     const form = event.currentTarget;
-    if (!form.reportValidity()) return;
-
     const values = new FormData(form);
+
     // Quiet honeypot: bots see a successful response without creating a lead.
     if (String(values.get("website") || "").trim()) {
       clearAttachments();
       setStatus("sent");
       form.reset();
       setDetailLength(0);
+      setValidationErrors({});
       return;
     }
 
-    if (attachments.length && !imageUploadEnabled) {
+    if (!validateForm(form, values)) return;
+
+    const pendingAttachments = attachmentRef.current.filter((item) => item.uploadState === "preparing" || item.uploadState === "uploading");
+    if (pendingAttachments.length) {
+      setAttachmentError(lang === "ar" ? "انتظر اكتمال رفع الصور قبل إرسال الطلب." : "Veuillez attendre la fin du téléversement des images.");
+      document.querySelector(".contact-attachments")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    const failedAttachments = attachmentRef.current.filter((item) => item.uploadState !== "uploaded" || !item.uploadedUrl);
+    if (failedAttachments.length) {
+      setAttachmentError(lang === "ar" ? "أعد رفع الصور التي تعذر تحميلها قبل إرسال الطلب." : "Veuillez réessayer les images qui n’ont pas pu être téléversées.");
+      document.querySelector(".contact-attachments")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (attachmentRef.current.length && !imageUploadEnabled) {
       setAttachmentError(t.form.attachmentsUnavailable);
       return;
     }
 
     setStatus("sending");
     setFormError("");
-    setUploadingImage(0);
+    setAttachmentError("");
     try {
-      const uploadedUrls: string[] = [];
-      for (let index = 0; index < attachments.length; index += 1) {
-        const attachment = attachments[index];
-        if (attachment.uploadedUrl) {
-          uploadedUrls.push(attachment.uploadedUrl);
-        } else {
-          setUploadingImage(index + 1);
-          const uploaded = await uploadEnquiryImage(attachment.file);
-          uploadedUrls.push(uploaded.secureUrl);
-          setAttachments((current) => current.map((item) =>
-            item.id === attachment.id ? { ...item, uploadedUrl: uploaded.secureUrl } : item
-          ));
-        }
-      }
-
       await submitEnquiry({
         name: String(values.get("name") || ""),
         company: String(values.get("company") || ""),
@@ -160,17 +267,16 @@ export default function ContactPage() {
         details: String(values.get("details") || ""),
         locale: lang,
         website: String(values.get("website") || ""),
-        attachments: uploadedUrls,
+        attachments: attachmentRef.current.map((item) => item.uploadedUrl!).filter(Boolean),
       });
       clearAttachments();
       setStatus("sent");
       form.reset();
       setDetailLength(0);
+      setValidationErrors({});
     } catch {
       setFormError(t.common.failed);
       setStatus("error");
-    } finally {
-      setUploadingImage(0);
     }
   }
 
@@ -196,7 +302,7 @@ export default function ContactPage() {
           </div>
         </aside>
 
-        <form className={"quote-form" + (status === "sent" ? " is-sent" : "")} onSubmit={handleSubmit}>
+        <form className={"quote-form" + (status === "sent" ? " is-sent" : "")} onSubmit={handleSubmit} noValidate>
           <div className="quote-form-fields" aria-hidden={status === "sent"}>
             <div className="form-honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
             <div className="contact-form-heading">
@@ -204,18 +310,18 @@ export default function ContactPage() {
               <p>{lang === "ar" ? "أكمل البيانات الأساسية، ويمكنك إرفاق صور توضح حالة الموقع." : "Renseignez les informations essentielles et ajoutez des photos du site si nécessaire."}</p>
             </div>
             <div className="form-row">
-              <label><span className="form-label-text">{t.form.name} <span aria-hidden="true">*</span></span><input name="name" autoComplete="name" autoCapitalize="words" maxLength={100} placeholder={t.form.namePlaceholder} required /></label>
+              <label className={"quote-field" + (validationErrors.name ? " has-error" : "")}><span className="form-label-text">{t.form.name} <span aria-hidden="true">*</span></span><input name="name" autoComplete="name" autoCapitalize="words" maxLength={100} placeholder={t.form.namePlaceholder} required aria-invalid={Boolean(validationErrors.name)} aria-describedby={validationErrors.name ? "contact-error-name" : undefined} onChange={() => clearFieldError("name")} />{validationErrors.name && <small className="contact-field-error" id="contact-error-name" role="alert">{validationErrors.name}</small>}</label>
               <label><span className="form-label-text">{t.form.company}</span><input name="company" autoComplete="organization" maxLength={120} placeholder={t.form.companyPlaceholder} /></label>
             </div>
             <div className="form-row">
-              <label><span className="form-label-text">{t.form.phone} <span aria-hidden="true">*</span></span><input name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={24} pattern="[+0-9() .-]{7,24}" title={lang === "ar" ? "أدخل رقم هاتف صحيحاً" : "Saisissez un numéro de téléphone valide"} placeholder={t.form.phonePlaceholder} required /></label>
-              <label><span className="form-label-text">{t.form.email} <span aria-hidden="true">*</span></span><input name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder={t.form.emailPlaceholder} required /></label>
+              <label className={"quote-field" + (validationErrors.phone ? " has-error" : "")}><span className="form-label-text">{t.form.phone} <span aria-hidden="true">*</span></span><input name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={24} placeholder={t.form.phonePlaceholder} required aria-invalid={Boolean(validationErrors.phone)} aria-describedby={validationErrors.phone ? "contact-error-phone" : undefined} onChange={() => clearFieldError("phone")} />{validationErrors.phone && <small className="contact-field-error" id="contact-error-phone" role="alert">{validationErrors.phone}</small>}</label>
+              <label className={"quote-field" + (validationErrors.email ? " has-error" : "")}><span className="form-label-text">{t.form.email} <span aria-hidden="true">*</span></span><input name="email" type="email" inputMode="email" autoComplete="email" maxLength={160} placeholder={t.form.emailPlaceholder} required aria-invalid={Boolean(validationErrors.email)} aria-describedby={validationErrors.email ? "contact-error-email" : undefined} onChange={() => clearFieldError("email")} />{validationErrors.email && <small className="contact-field-error" id="contact-error-email" role="alert">{validationErrors.email}</small>}</label>
             </div>
             <div className="form-row">
-              <label><span className="form-label-text">{t.form.service} <span aria-hidden="true">*</span></span><BrandedSelect name="service" required placeholder={t.form.chooseService} options={t.services.map((service) => ({ value: service.id, label: service.title }))} /></label>
-              <label><span className="form-label-text">{t.form.location} <span aria-hidden="true">*</span></span><input name="location" autoComplete="street-address" maxLength={180} placeholder={t.form.locationPlaceholder} required /></label>
+              <label className={"quote-field" + (validationErrors.service ? " has-error" : "")}><span className="form-label-text">{t.form.service} <span aria-hidden="true">*</span></span><BrandedSelect name="service" required invalid={Boolean(validationErrors.service)} describedBy={validationErrors.service ? "contact-error-service" : undefined} placeholder={t.form.chooseService} options={t.services.map((service) => ({ value: service.id, label: service.title }))} onChange={() => clearFieldError("service")} />{validationErrors.service && <small className="contact-field-error" id="contact-error-service" role="alert">{validationErrors.service}</small>}</label>
+              <label className={"quote-field" + (validationErrors.location ? " has-error" : "")}><span className="form-label-text">{t.form.location} <span aria-hidden="true">*</span></span><input name="location" autoComplete="street-address" maxLength={180} placeholder={t.form.locationPlaceholder} required aria-invalid={Boolean(validationErrors.location)} aria-describedby={validationErrors.location ? "contact-error-location" : undefined} onChange={() => clearFieldError("location")} />{validationErrors.location && <small className="contact-field-error" id="contact-error-location" role="alert">{validationErrors.location}</small>}</label>
             </div>
-            <label className="contact-details-field"><span className="form-label-text">{t.form.details} <span aria-hidden="true">*</span></span><textarea name="details" rows={5} minLength={10} maxLength={2000} onChange={(event) => setDetailLength(event.target.value.length)} placeholder={t.form.detailsPlaceholder} required /></label>
+            <label className={"contact-details-field quote-field" + (validationErrors.details ? " has-error" : "")}><span className="form-label-text">{t.form.details} <span aria-hidden="true">*</span></span><textarea name="details" rows={5} minLength={10} maxLength={2000} onChange={(event) => { setDetailLength(event.target.value.length); clearFieldError("details"); }} placeholder={t.form.detailsPlaceholder} required aria-invalid={Boolean(validationErrors.details)} aria-describedby={validationErrors.details ? "contact-error-details" : undefined} />{validationErrors.details && <small className="contact-field-error" id="contact-error-details" role="alert">{validationErrors.details}</small>}</label>
             <span className="form-counter" aria-live="polite">{detailLength}/2000</span>
 
             <section className="contact-attachments" aria-labelledby="contact-attachments-title">
@@ -228,34 +334,48 @@ export default function ContactPage() {
               </div>
               {imageUploadEnabled ? (
                 <div className="contact-attachment-picker">
-                  <label className={"contact-attachment-add" + (attachments.length >= MAX_ATTACHMENTS || preparingImages || status === "sending" ? " is-disabled" : "")}>
-                    <input ref={fileInputRef} type="file" accept={IMAGE_TYPES} multiple disabled={attachments.length >= MAX_ATTACHMENTS || preparingImages || status === "sending"} onChange={handleImageSelection}/>
+                  <label className={"contact-attachment-add" + (attachments.length >= MAX_ATTACHMENTS || status === "sending" ? " is-disabled" : "")}>
+                    <input ref={fileInputRef} type="file" accept={IMAGE_TYPES} multiple disabled={attachments.length >= MAX_ATTACHMENTS || status === "sending"} onChange={handleImageSelection}/>
                     <span aria-hidden="true">＋</span>
-                    <strong>{preparingImages ? t.form.attachmentsCompressing : t.form.attachmentsAdd}</strong>
+                    <strong>{t.form.attachmentsAdd}</strong>
                   </label>
                   {attachments.length > 0 && <div className="contact-attachment-grid">
-                    {attachments.map((attachment, index) => <figure key={attachment.id} className="contact-attachment-card">
+                    {attachments.map((attachment, index) => <figure key={attachment.id} className={"contact-attachment-card is-" + attachment.uploadState}>
                       <img src={attachment.previewUrl} alt={lang === "ar" ? "معاينة الصورة " + (index + 1) : "Aperçu de l’image " + (index + 1)} />
                       <figcaption>
                         <span>{imageSizeLabel(attachment.file.size)}</span>
-                        <button type="button" onClick={() => removeAttachment(attachment.id)} disabled={status === "sending"} aria-label={t.form.attachmentsRemove}>×</button>
+                        <button type="button" onClick={() => removeAttachment(attachment.id)}
+                          disabled={status === "sending" || attachment.uploadState === "preparing" || attachment.uploadState === "uploading"}
+                          aria-label={t.form.attachmentsRemove}>×</button>
                       </figcaption>
-                      {attachment.uploadedUrl && <small>{lang === "ar" ? "تم الرفع" : "Téléversée"}</small>}
+                      {attachment.uploadState === "preparing" && <small className="is-uploading">{lang === "ar" ? "جارٍ تجهيز الصورة..." : "Préparation de l’image..."}</small>}
+                      {attachment.uploadState === "uploading" && <>
+                        <div className="contact-attachment-progress" role="progressbar" aria-label={lang === "ar" ? "تقدم رفع الصورة" : "Progression du téléversement"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={attachment.progress}>
+                          <span style={{ width: attachment.progress + "%" }}/>
+                        </div>
+                        <small className="is-uploading">{lang === "ar" ? "جارٍ الرفع" : "Téléversement"} · {attachment.progress}%</small>
+                      </>}
+                      {attachment.uploadState === "uploaded" && <small className="is-uploaded">{lang === "ar" ? "تم الرفع بنجاح" : "Téléversée"}</small>}
+                      {attachment.uploadState === "error" && <div className="contact-attachment-error">
+                        <small>{attachment.error || uploadFailureMessage()}</small>
+                        <button type="button" onClick={() => retryAttachment(attachment.id)}>{lang === "ar" ? "إعادة المحاولة" : "Réessayer"}</button>
+                      </div>}
                     </figure>)}
                   </div>}
                 </div>
               ) : (
                 <p className="contact-attachment-unavailable">{t.form.attachmentsUnavailable}</p>
               )}
-              {preparingImages && <p className="contact-attachment-feedback" role="status">{t.form.attachmentsCompressing}</p>}
-              {uploadingImage > 0 && <p className="contact-attachment-feedback" role="status">{t.form.attachmentsUploading} {uploadingImage}/{attachments.length}</p>}
               {attachmentError && <p className="form-status error" role="alert">{attachmentError}</p>}
             </section>
 
             {!enquiryServiceEnabled && <p className="form-note">{t.common.formPending}</p>}
             {status === "error" && <p className="form-status error" role="alert">{formError || t.common.failed}</p>}
-            <button className="button button-navy form-submit" type="submit" disabled={!enquiryServiceEnabled || status === "sending" || preparingImages} aria-busy={status === "sending"}>
-              {status === "sending" ? (attachments.length ? t.form.attachmentsSending : t.common.sending) : t.common.send}
+            <button className="button button-navy form-submit" type="submit" disabled={!enquiryServiceEnabled || status === "sending" || attachments.some((item) => item.uploadState === "preparing" || item.uploadState === "uploading")} aria-busy={status === "sending" || attachments.some((item) => item.uploadState === "preparing" || item.uploadState === "uploading")}>
+              {status === "sending" ? t.common.sending
+                : attachments.some((item) => item.uploadState === "preparing" || item.uploadState === "uploading")
+                  ? (lang === "ar" ? "جارٍ رفع الصور..." : "Téléversement des images...")
+                  : t.common.send}
               <span aria-hidden="true">↗</span>
             </button>
           </div>

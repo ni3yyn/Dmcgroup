@@ -976,3 +976,66 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .contact-attachment-add { transition: none; }
 }
+
+
+/* Contact form: inline branded validation and instant Cloudinary upload feedback. */
+.quote-form .quote-field { min-width: 0; }
+.quote-form .quote-field.has-error input,
+.quote-form .quote-field.has-error textarea,
+.quote-form .quote-field.has-error .branded-select-trigger,
+.quote-form .branded-select.is-invalid .branded-select-trigger {
+  border-color: #b45c53;
+  background: #fffafa;
+  box-shadow: 0 0 0 2px rgba(180,92,83,.08);
+}
+.quote-form .quote-field.has-error input:focus,
+.quote-form .quote-field.has-error textarea:focus,
+.quote-form .branded-select.is-invalid .branded-select-trigger:focus-visible {
+  border-color: #a74a43;
+  box-shadow: 0 0 0 3px rgba(180,92,83,.12);
+}
+.contact-field-error {
+  display: block;
+  margin: -1px 0 0;
+  color: #a44842;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+.quote-form .branded-select.is-invalid .branded-select-trigger { color: #8f4741; }
+.contact-attachment-card > small.is-uploading { color: #8b7047; }
+.contact-attachment-card > small.is-uploaded { color: #4f795d; }
+.contact-attachment-progress {
+  height: 3px;
+  margin: 0 8px 3px;
+  overflow: hidden;
+  background: #ece8df;
+}
+.contact-attachment-progress > span {
+  display: block;
+  height: 100%;
+  background: #b39462;
+  transition: width .16s ease;
+}
+.contact-attachment-error {
+  display: grid;
+  gap: 5px;
+  padding: 0 8px 8px;
+  color: #a44842;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.contact-attachment-error button {
+  justify-self: start;
+  min-height: 27px;
+  padding: 2px 8px;
+  border: 1px solid #e3c9c5;
+  background: #fff8f7;
+  color: #934941;
+  font: 600 11px/1.5 "IBM Plex Sans Arabic",sans-serif;
+  cursor: pointer;
+}
+.contact-attachment-error button:hover { border-color: #bd8179; background: #fff1ef; }
+@media (prefers-reduced-motion: reduce) {
+  .contact-attachment-progress > span { transition: none; }
+}

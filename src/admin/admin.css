@@ -1609,3 +1609,66 @@
   .admin-enquiry-page-buttons button { min-width: 35px; min-height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) { .admin-enquiry-page-buttons button { transition: none; } }
+
+
+/* Enquiry summary cards — compact dashboard strip, including small screens. */
+.admin-enquiry-stats {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 8px;
+}
+.admin-enquiry-stats button {
+  min-height: 72px;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  justify-items: start;
+  gap: 2px 12px;
+  padding: 9px 13px;
+  border-inline-start-width: 2px;
+}
+.admin-enquiry-stats button span {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.admin-enquiry-stats button strong {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: 25px;
+  line-height: 1;
+}
+.admin-enquiry-stats button small {
+  grid-column: 1;
+  grid-row: 2;
+  font-size: 10px;
+  line-height: 1.35;
+}
+@media (max-width: 900px) {
+  .admin-enquiry-stats { gap: 7px; }
+  .admin-enquiry-stats button { min-height: 66px; padding: 8px 10px; gap: 2px 8px; }
+}
+@media (max-width: 680px) {
+  .admin-enquiry-stats {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 7px;
+  }
+  .admin-enquiry-stats button {
+    min-height: 63px;
+    padding: 8px 10px;
+    gap: 2px 7px;
+  }
+  .admin-enquiry-stats button span { font-size: 12px; line-height: 1.3; }
+  .admin-enquiry-stats button strong { font-size: 22px; }
+  .admin-enquiry-stats button small { font-size: 9px; }
+}
+@media (max-width: 390px) {
+  .admin-enquiry-stats { gap: 6px; }
+  .admin-enquiry-stats button { min-height: 60px; padding: 7px 8px; }
+  .admin-enquiry-stats button span { font-size: 11px; }
+  .admin-enquiry-stats button strong { font-size: 20px; }
+  .admin-enquiry-stats button small { font-size: 9px; }
+}
