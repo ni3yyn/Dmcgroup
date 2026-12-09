@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { addDoc, collection, doc, getDocs, onSnapshot, query, serverTimestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { isCloudinaryConfigured, uploadCloudinaryImage } from "../../lib/cloudinary";
@@ -128,6 +128,9 @@ export default function ProjectsPage() {
   const [loading, setLoading] = useState(true);
   const [demoBusy, setDemoBusy] = useState(false);
   const [formDirty, setFormDirty] = useState(false);
+  const [advancedMode, setAdvancedMode] = useState(false);
+  const [modalClosing, setModalClosing] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!db) { setMessage("قاعدة البيانات غير متاحة حالياً."); setMessageTone("error"); setLoading(false); return; }
@@ -149,6 +152,10 @@ export default function ProjectsPage() {
     return () => { stopContent(); stopProjects(); };
   }, []);
 
+  useEffect(() => () => {
+    if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+  }, []);
+
   const visibleItems = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
     return items.filter((item) => {
@@ -164,11 +171,17 @@ export default function ProjectsPage() {
     setForm((current) => ({ ...current, [key]: value }));
     setFormDirty(true);
   }
-  function closeEditor() {
-    if (busy || uploading) return;
-    if (formDirty && !window.confirm("لديك تعديلات غير محفوظة. هل تريد إغلاق المحرر وفقدانها؟")) return;
-    setModalOpen(false);
+  function closeEditor(skipConfirmation = false, allowBusy = false) {
+    if ((busy && !allowBusy) || uploading || modalClosing) return;
+    if (!skipConfirmation && formDirty && !window.confirm("لديك تعديلات غير محفوظة. هل تريد إغلاق المحرر وفقدانها؟")) return;
+    if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    setModalClosing(true);
     setFormDirty(false);
+    closeTimerRef.current = window.setTimeout(() => {
+      setModalOpen(false);
+      setModalClosing(false);
+      closeTimerRef.current = null;
+    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 240);
   }
   function duplicateBlock(index: number) {
     setForm((current) => {
@@ -185,6 +198,9 @@ export default function ProjectsPage() {
     setFormDirty(true);
   }
   function openNew() {
+    if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    setModalClosing(false);
+    setAdvancedMode(false);
     setEditing(null);
     setForm({ ...emptyForm, publishedAt: today() });
     setFormDirty(false);
@@ -193,6 +209,9 @@ export default function ProjectsPage() {
     setModalOpen(true);
   }
   function openEdit(item: SiteContent) {
+    if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    setModalClosing(false);
+    setAdvancedMode(false);
     setEditing(item);
     setForm({
       ...emptyForm,
@@ -225,6 +244,11 @@ export default function ProjectsPage() {
   function addBlock() {
     const block: ContentBlock = { id: blockId(), type: newBlockType };
     if (newBlockType === "list") { block.itemsAr = []; block.itemsFr = []; }
+    setForm((current) => ({ ...current, blocks: [...current.blocks, block] }));
+    setFormDirty(true);
+  }
+  function addQuickBlock(type: "heading" | "paragraph" | "image") {
+    const block: ContentBlock = { id: blockId(), type };
     setForm((current) => ({ ...current, blocks: [...current.blocks, block] }));
     setFormDirty(true);
   }
@@ -276,12 +300,17 @@ export default function ProjectsPage() {
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!db || busy || uploading) return;
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const submitAction = submitter instanceof HTMLButtonElement ? submitter.value : "";
+    const saveStatus: ContentStatus = !advancedMode && (submitAction === "publish" || submitAction === "draft")
+      ? (submitAction === "publish" ? "published" : "draft")
+      : form.status;
     if (!form.titleAr.trim()) {
       setMessage("أضف العنوان الأساسي بالعربية قبل الحفظ. الترجمة الفرنسية اختيارية ويمكن إضافتها لاحقاً.");
       setMessageTone("notice");
       return;
     }
-    if (form.status === "published" && !(form.summaryAr.trim() || hasContent(form.blocks, "ar"))) {
+    if (saveStatus === "published" && !(form.summaryAr.trim() || hasContent(form.blocks, "ar"))) {
       setMessage("قبل النشر، أضف ملخصاً أو قسماً نصياً واحداً على الأقل بالعربية.");
       setMessageTone("notice");
       return;
@@ -294,8 +323,8 @@ export default function ProjectsPage() {
     );
     if (duplicate) { setMessage("هذا الرابط مستخدم في محتوى آخر. اختر رابطاً مختلفاً."); setMessageTone("error"); return; }
     setBusy(true); setMessage("");
-    const publishedAt = form.status === "published" ? (form.publishedAt || today()) : form.publishedAt;
-    const data = { ...form, slug, publishedAt, sortOrder: Number(form.sortOrder) || 0, updatedAt: serverTimestamp() };
+    const publishedAt = saveStatus === "published" ? (form.publishedAt || today()) : form.publishedAt;
+    const data = { ...form, status: saveStatus, slug, publishedAt, sortOrder: Number(form.sortOrder) || 0, updatedAt: serverTimestamp() };
     try {
       let id = editing?.id || "";
       const source = editing?.source === "projects" ? "projects" : "content";
@@ -309,10 +338,10 @@ export default function ProjectsPage() {
         await logAdminActivity(editing ? "content_updated" : "content_created", activityType, id,
           (editing ? "تحديث محتوى: " : "إضافة محتوى: ") + (form.titleAr || form.titleFr));
       } catch { /* Saving publication content must not be reported as failed if the activity log is unavailable. */ }
-      setModalOpen(false);
       setFormDirty(false);
       setMessage(editing ? "تم تحديث المحتوى بنجاح." : "تمت إضافة المحتوى بنجاح.");
       setMessageTone("success");
+      closeEditor(true, true);
     } catch {
       setMessage("تعذر حفظ المحتوى. تحقق من صلاحيات Firestore وحاول مجدداً."); setMessageTone("error");
     } finally { setBusy(false); }
@@ -459,9 +488,9 @@ export default function ProjectsPage() {
         </div>
       </article>)}</div>}
 
-    {modalOpen && <AdminModal className="admin-content-editor-modal" title={editing ? "تعديل المحتوى" : "إنشاء محتوى جديد"}
-      description="محرر منظم خطوة بخطوة. اكتب المحتوى الأساسي بالعربية، وأضف الفرنسية لاحقاً عند توفر الترجمة."
-      onClose={closeEditor} preventClose={busy || uploading}>
+    {(modalOpen || modalClosing) && <AdminModal className="admin-content-editor-modal" title={editing ? "تعديل المحتوى" : "إنشاء محتوى جديد"}
+      description="اكتب المقال مباشرة، وانتقل إلى الإعدادات المتقدمة عند الحاجة."
+      onClose={closeEditor} closing={modalClosing} preventClose={busy || uploading || modalClosing}>
       <form className="admin-editor-form admin-content-editor-form" onSubmit={save}
         onKeyDown={(event) => {
           if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
@@ -470,7 +499,116 @@ export default function ProjectsPage() {
           }
         }}>
         <div className="admin-content-editor-scroll">
-          <div className="admin-content-editor-welcome">
+          <div className="admin-content-modebar">
+            <div>
+              <strong>{advancedMode ? "الإعدادات المتقدمة" : "المحرر السريع"}</strong>
+              <span>{advancedMode ? "كل تفاصيل النشر والتنظيم والتحسين متاحة هنا." : "مساحة كتابة مباشرة تشبه صفحة جريدة: عنوان، نصوص وصور فقط."}</span>
+            </div>
+            <button type="button" onClick={() => setAdvancedMode((current) => !current)} aria-pressed={advancedMode}>
+              {advancedMode ? "العودة إلى المحرر السريع" : "فتح الإعدادات المتقدمة"}
+            </button>
+          </div>
+
+          {!advancedMode && <div className="admin-content-quick-editor">
+            <div className="admin-content-quick-headline">
+              <AdminField label="العنوان الرئيسي" htmlFor="quick-content-title" required>
+                <input id="quick-content-title" required maxLength={150} value={form.titleAr}
+                  onChange={(event) => change("titleAr", event.target.value)} placeholder="اكتب عنوان المقال"/>
+                <CharacterCount value={form.titleAr} max={150}/>
+              </AdminField>
+            </div>
+
+            <section className="admin-content-quick-cover">
+              <div className="admin-content-quick-section-heading">
+                <strong>الصورة الرئيسية</strong>
+                <span>اختيارية · تظهر في واجهة المقال وبطاقات المحتوى</span>
+              </div>
+              <div className="admin-content-quick-cover-row">
+                {form.coverImageUrl ? <img src={form.coverImageUrl} alt={form.coverImageAltAr || "معاينة الصورة الرئيسية"}
+                  onError={(event) => { event.currentTarget.dataset.imageError = "true"; }}/> :
+                  <div className="admin-content-quick-cover-empty"><span>＋</span><small>أضف صورة رئيسية</small></div>}
+                <div className="admin-content-quick-cover-fields">
+                  <AdminField label="رابط الصورة" htmlFor="quick-cover-url">
+                    <input id="quick-cover-url" type="url" value={form.coverImageUrl}
+                      onChange={(event) => change("coverImageUrl", event.target.value)} placeholder="https://..."/>
+                  </AdminField>
+                  <label className={"admin-upload-button" + (!isCloudinaryConfigured || uploading ? " is-disabled" : "")}>
+                    {uploading ? "جارٍ رفع الصورة..." : "رفع صورة من الجهاز"}
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/avif"
+                      disabled={uploading || !isCloudinaryConfigured} onChange={uploadCover}/>
+                  </label>
+                  {form.coverImageUrl && <AdminButton type="button" variant="quiet" onClick={() => change("coverImageUrl", "")}>إزالة الصورة</AdminButton>}
+                  <AdminField label="وصف الصورة" htmlFor="quick-cover-alt">
+                    <input id="quick-cover-alt" maxLength={180} value={form.coverImageAltAr}
+                      onChange={(event) => change("coverImageAltAr", event.target.value)} placeholder="وصف موجز للصورة"/>
+                  </AdminField>
+                </div>
+              </div>
+            </section>
+
+            <section className="admin-content-quick-body">
+              <div className="admin-content-quick-section-heading">
+                <strong>متن المقال</strong>
+                <span>{form.blocks.filter((block) => block.type === "heading" || block.type === "paragraph" || block.type === "image").length.toLocaleString("ar-DZ")} عناصر</span>
+              </div>
+              <div className="admin-content-quick-block-list">
+                {form.blocks.map((block, index) => ({ block, index }))
+                  .filter(({ block }) => block.type === "heading" || block.type === "paragraph" || block.type === "image")
+                  .map(({ block, index }, visibleIndex) => <section className="admin-content-quick-block" key={block.id}>
+                    <div className="admin-content-quick-block-toolbar">
+                      <strong>{block.type === "heading" ? "عنوان فرعي" : block.type === "image" ? "صورة" : "فقرة"}</strong>
+                      <div>
+                        <button type="button" disabled={index === 0} onClick={() => moveBlock(index, -1)} aria-label="تحريك العنصر للأعلى">↑</button>
+                        <button type="button" disabled={index === form.blocks.length - 1} onClick={() => moveBlock(index, 1)} aria-label="تحريك العنصر للأسفل">↓</button>
+                        <button type="button" onClick={() => duplicateBlock(index)} aria-label="نسخ العنصر">⧉</button>
+                        <button type="button" className="is-remove" onClick={() => removeBlock(index)} aria-label="حذف العنصر">×</button>
+                      </div>
+                    </div>
+                    {block.type === "image" ? <div className="admin-content-quick-image">
+                      {block.imageUrl && <img src={block.imageUrl} alt={block.imageAltAr || "معاينة صورة المقال"}/>}
+                      <div className="admin-content-quick-image-fields">
+                        <AdminField label="رابط الصورة" htmlFor={"quick-image-url-" + block.id}>
+                          <input id={"quick-image-url-" + block.id} type="url" value={block.imageUrl || ""}
+                            onChange={(event) => updateBlock(index, { imageUrl: event.target.value })} placeholder="https://..."/>
+                        </AdminField>
+                        <label className={"admin-upload-button" + (!isCloudinaryConfigured || uploading ? " is-disabled" : "")}>
+                          {uploading ? "جارٍ رفع الصورة..." : "رفع صورة"}
+                          <input type="file" accept="image/jpeg,image/png,image/webp,image/avif"
+                            disabled={uploading || !isCloudinaryConfigured} onChange={(event) => uploadBlockImage(index, event)}/>
+                        </label>
+                        <AdminField label="وصف الصورة" htmlFor={"quick-image-alt-" + block.id}>
+                          <input id={"quick-image-alt-" + block.id} maxLength={180} value={block.imageAltAr || ""}
+                            onChange={(event) => updateBlock(index, { imageAltAr: event.target.value })} placeholder="وصف موجز للصورة"/>
+                        </AdminField>
+                        <AdminField label="تعليق الصورة" htmlFor={"quick-image-caption-" + block.id}>
+                          <input id={"quick-image-caption-" + block.id} maxLength={220} value={block.captionAr || ""}
+                            onChange={(event) => updateBlock(index, { captionAr: event.target.value })} placeholder="تعليق اختياري أسفل الصورة"/>
+                        </AdminField>
+                      </div>
+                    </div> : <AdminField label={block.type === "heading" ? "العنوان الفرعي" : "نص الفقرة"}
+                      htmlFor={"quick-text-" + block.id}>
+                      <textarea id={"quick-text-" + block.id} rows={block.type === "heading" ? 2 : 5}
+                        value={block.textAr || ""} onChange={(event) => updateBlock(index, { textAr: event.target.value })}
+                        placeholder={block.type === "heading" ? "عنوان يوضح الفكرة التالية" : "اكتب فقرتك هنا..."}/>
+                    </AdminField>}
+                    <span className="admin-content-quick-block-index">{String(visibleIndex + 1).padStart(2, "0")}</span>
+                  </section>)}
+                {form.blocks.every((block) => block.type !== "heading" && block.type !== "paragraph" && block.type !== "image") &&
+                  <div className="admin-content-quick-empty">ابدأ بإضافة فقرة أو عنوان فرعي أو صورة لبناء المقال.</div>}
+              </div>
+              <div className="admin-content-quick-add">
+                <span>إضافة إلى المقال</span>
+                <button type="button" onClick={() => addQuickBlock("heading")}>＋ عنوان فرعي</button>
+                <button type="button" onClick={() => addQuickBlock("paragraph")}>＋ فقرة نصية</button>
+                <button type="button" onClick={() => addQuickBlock("image")}>＋ صورة</button>
+              </div>
+              {form.blocks.some((block) => block.type !== "heading" && block.type !== "paragraph" && block.type !== "image") &&
+                <p className="admin-content-quick-preserved">هناك {form.blocks.filter((block) => block.type !== "heading" && block.type !== "paragraph" && block.type !== "image").length.toLocaleString("ar-DZ")} عناصر متقدمة محفوظة دون تغيير. افتح الإعدادات المتقدمة لتحريرها.</p>}
+            </section>
+          </div>}
+
+          {advancedMode && <>
+            <div className="admin-content-editor-welcome">
             <div>
               <span className="admin-content-editor-kicker">{editing ? "مساحة تحرير المحتوى" : "مساحة إنشاء المحتوى"}</span>
               <h3>{editing ? "راجع المحتوى وحدّثه" : "لنبدأ بتجهيز المحتوى"}</h3>
@@ -750,21 +888,27 @@ export default function ProjectsPage() {
               </div>
             </details>
           </section>
+          </>}
         </div>
 
         <footer className="admin-content-editor-footer">
           <div className="admin-content-editor-footer-note">
-            <strong>ملاحظات الحفظ والنشر</strong>
-            <span>{form.status === "published" ? "سيظهر المحتوى للزوار بعد الحفظ." : form.status === "archived" ? "سيبقى المحتوى مؤرشفاً ومخفياً عن الزوار." : "سيُحفظ المحتوى كمسودة ولن يظهر للزوار."}</span>
-            <span>الفرنسية اختيارية · يمكنك حفظ العمل الآن وإضافة الترجمة لاحقاً.</span>
+            <strong>{advancedMode ? "ملاحظات الحفظ والنشر" : "خيارات النشر"}</strong>
+            <span>{advancedMode ? (form.status === "published" ? "سيظهر المحتوى للزوار بعد الحفظ." : form.status === "archived" ? "سيبقى المحتوى مؤرشفاً ومخفياً عن الزوار." : "سيُحفظ المحتوى كمسودة ولن يظهر للزوار.") : "انشر المحتوى ليظهر للزوار، أو احفظه كمسودة للعودة إليه لاحقاً."}</span>
+            <span>{advancedMode ? "الفرنسية اختيارية · يمكنك حفظ العمل الآن وإضافة الترجمة لاحقاً." : "يمكنك إضافة الترجمة والخيارات التفصيلية لاحقاً من الوضع المتقدم."}</span>
             {uploading && <span className="is-busy">يتم رفع الصورة الآن؛ لا تغلق المحرر حتى يكتمل الرفع.</span>}
             {formDirty && !busy && <span className="is-dirty">لديك تغييرات لم تُحفظ بعد.</span>}
           </div>
           <div className="admin-content-editor-footer-actions">
             {message && <AdminFeedback message={message} tone={messageTone}/>}
             <div className="admin-modal-actions">
-              <AdminButton type="button" variant="outline" onClick={closeEditor} disabled={busy || uploading}>إلغاء</AdminButton>
-              <AdminButton type="submit" loading={busy} loadingText="جارٍ حفظ المحتوى..." disabled={uploading} icon="↗">حفظ المحتوى</AdminButton>
+              <AdminButton type="button" variant="outline" onClick={() => closeEditor()} disabled={busy || uploading || modalClosing}>إلغاء</AdminButton>
+              {advancedMode
+                ? <AdminButton type="submit" loading={busy} loadingText="جارٍ حفظ المحتوى..." disabled={uploading || modalClosing} icon="↗">حفظ المحتوى</AdminButton>
+                : <>
+                    <AdminButton type="submit" name="quick-action" value="draft" variant="outline" disabled={uploading || modalClosing || busy}>حفظ كمسودة</AdminButton>
+                    <AdminButton type="submit" name="quick-action" value="publish" loading={busy} loadingText="جارٍ النشر..." disabled={uploading || modalClosing} icon="↗">نشر المحتوى</AdminButton>
+                  </>}
             </div>
             <small>اختصار الحفظ: Ctrl + S</small>
           </div>

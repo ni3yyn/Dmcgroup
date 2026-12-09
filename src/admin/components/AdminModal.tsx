@@ -1,13 +1,15 @@
 import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from "react";
 
-type Props = { title: string; description?: string; children: ReactNode; onClose: () => void; preventClose?: boolean; className?: string };
+type Props = { title: string; description?: string; children: ReactNode; onClose: () => void; preventClose?: boolean; closing?: boolean; className?: string };
 
-export function AdminModal({ title, description, children, onClose, preventClose = false, className = "" }: Props) {
+export function AdminModal({ title, description, children, onClose, preventClose = false, closing = false, className = "" }: Props) {
   const dialogRef = useRef<HTMLElement>(null);
   const onCloseRef = useRef(onClose);
+  const closingRef = useRef(closing);
   const titleId = useId();
   const descriptionId = useId();
   onCloseRef.current = onClose;
+  closingRef.current = closing;
 
   useEffect(() => {
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -27,6 +29,7 @@ export function AdminModal({ title, description, children, onClose, preventClose
       (close || first || dialogRef.current)?.focus();
     });
     const onKeyDown = (event: KeyboardEvent) => {
+      if (closingRef.current) return;
       if (event.key === "Escape") {
         event.preventDefault();
         if (!preventClose) onCloseRef.current();
@@ -50,14 +53,14 @@ export function AdminModal({ title, description, children, onClose, preventClose
   }, [preventClose]);
 
   function closeFromBackdrop(event: MouseEvent<HTMLDivElement>) {
-    if (event.target === event.currentTarget && !preventClose) onCloseRef.current();
+    if (event.target === event.currentTarget && !preventClose && !closing) onCloseRef.current();
   }
 
-  return <div className="admin-modal-backdrop" role="presentation" onMouseDown={closeFromBackdrop}>
-    <section ref={dialogRef} className={`admin-editor-modal ${className}`.trim()} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} tabIndex={-1}>
+  return <div className={`admin-modal-backdrop ${className ? `${className}-backdrop` : ""}${closing ? " is-closing" : ""}`.trim()} role="presentation" onMouseDown={closeFromBackdrop}>
+    <section ref={dialogRef} className={`admin-editor-modal ${className}${closing ? " is-closing" : ""}`.trim()} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} tabIndex={-1}>
       <div className="admin-modal-heading">
         <div><h2 id={titleId}>{title}</h2>{description && <p id={descriptionId}>{description}</p>}</div>
-        <button className="admin-close-button" type="button" data-modal-close onClick={onClose} disabled={preventClose} aria-label="إغلاق">×</button>
+        <button className="admin-close-button" type="button" data-modal-close onClick={onClose} disabled={preventClose || closing} aria-label="إغلاق">×</button>
       </div>
       {children}
     </section>
