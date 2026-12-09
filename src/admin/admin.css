@@ -272,7 +272,7 @@
   .admin-topbar { min-height: 60px; padding: 0 16px; }
   .admin-breadcrumb span, .admin-breadcrumb i { display: none; }
   .admin-account { gap: 7px; }
-  .admin-account-email { max-width: 125px; overflow: hidden; text-overflow: ellipsis; font-size: 8px; }
+  .admin-account-email { display: none; }
   .admin-account button { padding-inline-start: 0; font-size: 9px; }
   .admin-content { padding: 23px 15px 35px; }
   .admin-footer { padding: 13px 15px; font-size: 7px; }
