@@ -241,6 +241,7 @@ export default function EnquiriesPage() {
       "الموقع: "+selected.location,"اللغة: "+(selected.locale==="ar"?"العربية":"Français"),
       "الحالة: "+statusName(selected.status),"تاريخ الاستلام: "+formatAdminDate(selected.createdAt,true),
       "التفاصيل: "+selected.details,
+      "الصور المرفقة: "+((selected.attachments || []).join("\n") || "لا توجد صور"),
     ].join("\n");
     try { await navigator.clipboard.writeText(summary); setMessage("تم نسخ بيانات الطلب كاملة."); setMessageTone("success"); }
     catch { setMessage("تعذر نسخ بيانات الطلب من هذا المتصفح."); setMessageTone("error"); }
@@ -248,10 +249,10 @@ export default function EnquiriesPage() {
 
   function exportCsv() {
     const rows = [
-      ["الاسم","المؤسسة","الهاتف","البريد","الخدمة","الموقع","التفاصيل","اللغة","الحالة","تاريخ الاستلام","عدد الملاحظات"],
+      ["الاسم","المؤسسة","الهاتف","البريد","الخدمة","الموقع","التفاصيل","اللغة","الحالة","تاريخ الاستلام","عدد الملاحظات","عدد الصور"],
       ...filtered.map((item) => [
         item.name,item.company||"",item.phone,item.email,serviceNames[item.service]||item.service,item.location,item.details,
-        item.locale==="ar"?"العربية":"Français",statusName(item.status),formatAdminDate(item.createdAt,true),String(item.internalNotes?.length||0),
+        item.locale==="ar"?"العربية":"Français",statusName(item.status),formatAdminDate(item.createdAt,true),String(item.internalNotes?.length||0),String(item.attachments?.length||0),
       ]),
     ];
     const csv = "\uFEFF"+rows.map((row)=>row.map(csvCell).join(",")).join("\r\n");
@@ -357,6 +358,7 @@ export default function EnquiriesPage() {
                 <span className="admin-enquiry-row-state">
                   <AdminStatusPill status={item.status}/>
                   {item.internalNotes?.length?<small>▤ {item.internalNotes.length.toLocaleString("ar-DZ")} ملاحظات</small>:null}
+                  {item.attachments?.length?<small>▧ {item.attachments.length.toLocaleString("ar-DZ")} صور</small>:null}
                 </span>
                 <span className="admin-enquiry-row-date">
                   <time title={formatAdminDate(item.createdAt,true)}>{formatAdminDate(item.createdAt)}</time>
@@ -421,6 +423,17 @@ export default function EnquiriesPage() {
                 <ContactValue label="لغة الطلب" value={selected.locale==="ar"?"العربية":"Français"}/>
                 <ContactValue label="المؤسسة" value={selected.company||"عميل فردي"}/>
               </div>
+              {(selected.attachments || []).length > 0 && <section className="admin-enquiry-attachments" aria-label="الصور المرفقة">
+                <div className="admin-enquiry-attachments-heading">
+                  <h3>الصور المرفقة</h3><span>{selected.attachments?.length.toLocaleString("ar-DZ")} صور</span>
+                </div>
+                <div className="admin-enquiry-attachments-grid">
+                  {selected.attachments?.map((url,index)=><a key={url} href={url} target="_blank" rel="noreferrer" title={"فتح الصورة "+(index+1)}>
+                    <img src={url} alt={"صورة مرفقة "+(index+1)} loading="lazy" decoding="async"/>
+                    <span>الصورة {index+1} ↗</span>
+                  </a>)}
+                </div>
+              </section>}
               <div className="admin-enquiry-message">
                 <div className="admin-enquiry-message-heading"><span className="admin-field-label">تفاصيل الطلب</span><small>{selected.details.length.toLocaleString("ar-DZ")} حرف</small></div>
                 <p dir="auto">{selected.details||"لم يضف العميل تفاصيل إضافية."}</p>

@@ -13,6 +13,7 @@ export type Enquiry = {
   details: string;
   locale: "ar" | "fr";
   status: EnquiryStatus;
+  attachments?: string[];
   internalNotes?: Array<{ id: string; text: string; author: string; createdAt: Date }>;
   createdAt?: Timestamp | Date;
   updatedAt?: Timestamp | Date;

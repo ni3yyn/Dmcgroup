@@ -93,8 +93,8 @@ The admin lives at `/admin` and contains only four modules: Overview, Enquiries,
 
 - **Firebase Authentication** (email/password) for administrator login.
 - **Cloud Firestore** for enquiries, internal notes, statuses, project records, media metadata and the admin activity log. Its Spark plan has a daily free usage allowance; excess use requires careful quota monitoring or a billing-plan change.
-- **Cloudinary Free** for project and gallery image files; Firestore stores their associated metadata.
-- **No enquiry attachments** are collected or uploaded in this milestone. The quote form stores text/contact fields only.
+- **Cloudinary Free** stores project, gallery and contact-enquiry images; Firestore stores media metadata and up to three image URLs per enquiry.
+- Contact enquiries accept up to three images. The browser resizes them to a maximum 1,920px edge and compresses them to WebP at 70% quality before upload.
 
 ### Firebase setup
 
@@ -108,13 +108,15 @@ The admin lives at `/admin` and contains only four modules: Overview, Enquiries,
 ### Cloudinary setup
 
 1. Create a Cloudinary account on the Free plan.
-2. Create an **unsigned** image upload preset named for this site. Configure its fixed folder as `dmc-group/site-media`, restrict `allowed_formats` to `jpg,png,webp,avif`, enable `disallow_public_id`, keep overwrite disabled, and set an incoming size-normalization transformation such as `c_limit,w_2400,h_2400,q_auto:good`.
-3. Add GitHub repository variables:
+2. Create the existing **unsigned media preset** with fixed folder `dmc-group/site-media`, allowed formats `jpg,png,webp,avif`, `disallow_public_id` enabled and overwrite disabled.
+3. Create a **separate unsigned contact preset** with fixed folder `dmc-group/enquiries`. Restrict it to image formats `jpg,png,webp,avif`, enable `disallow_public_id`, keep overwrite disabled, and do not allow visitors to choose the destination folder or public ID.
+4. Add GitHub repository variables:
    - `VITE_CLOUDINARY_CLOUD_NAME`
    - `VITE_CLOUDINARY_UPLOAD_PRESET`
-4. Never add the Cloudinary API secret to a `VITE_*` variable or the browser bundle.
+   - `VITE_CLOUDINARY_ENQUIRY_UPLOAD_PRESET` (the contact-only preset name)
+5. Never add the Cloudinary API secret to a `VITE_*` variable or the browser bundle.
 
-Unsigned preset uploads do not need a backend/API secret and work with the free browser upload flow. The preset name is public, however, so it must remain tightly restricted and can be rotated/disabled if abused. The client enforces an 8 MB upload limit; Cloudinary unsigned presets do not provide a preset-level file-size cap. Archiving an image hides it from the public website but does not delete the asset from Cloudinary. Physical deletion must be done in the Cloudinary console in this no-backend milestone.
+Unsigned preset uploads do not need a backend/API secret and work with the browser upload flow. Preset names are public, so keep both presets narrowly restricted and rotate or disable them if abused. The contact form accepts at most three images per enquiry and limits each original image to 8 MB. It compresses images in the browser to WebP at quality 0.70, with a maximum 1,920px edge, before uploading them. The upload preset is still public and can be abused outside the site; without a server-side upload endpoint, Cloudinary preset restrictions and usage monitoring remain important. Contact uploads are tagged `dmc-group,enquiries` and stored under the dedicated folder. Archiving/deleting an enquiry in Firestore does not automatically delete its Cloudinary files; remove unused assets from the Cloudinary console when needed.
 
 ### First login
 

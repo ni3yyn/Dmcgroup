@@ -21,6 +21,7 @@ jobs:
       VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
       VITE_CLOUDINARY_CLOUD_NAME: ${{ vars.VITE_CLOUDINARY_CLOUD_NAME }}
       VITE_CLOUDINARY_UPLOAD_PRESET: ${{ vars.VITE_CLOUDINARY_UPLOAD_PRESET }}
+      VITE_CLOUDINARY_ENQUIRY_UPLOAD_PRESET: ${{ vars.VITE_CLOUDINARY_ENQUIRY_UPLOAD_PRESET }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -128,6 +129,7 @@ jobs:
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
           VITE_CLOUDINARY_CLOUD_NAME: ${{ vars.VITE_CLOUDINARY_CLOUD_NAME }}
           VITE_CLOUDINARY_UPLOAD_PRESET: ${{ vars.VITE_CLOUDINARY_UPLOAD_PRESET }}
+      VITE_CLOUDINARY_ENQUIRY_UPLOAD_PRESET: ${{ vars.VITE_CLOUDINARY_ENQUIRY_UPLOAD_PRESET }}
 
       - name: Deploy live site to Firebase Hosting
         id: firebase-deploy

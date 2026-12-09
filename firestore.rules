@@ -11,6 +11,22 @@ service cloud.firestore {
       return signedIn();
     }
 
+    function validCloudinaryAttachment(url) {
+      return url is string
+        && url.size() >= 40
+        && url.size() <= 2048
+        && url.matches('https://res\\.cloudinary\\.com/[A-Za-z0-9_-]+/image/upload/.+');
+    }
+
+    function validEnquiryAttachments(data) {
+      return !data.keys().hasAny(['attachments'])
+        || (data.attachments is list
+          && data.attachments.size() <= 3
+          && (data.attachments.size() < 1 || validCloudinaryAttachment(data.attachments[0]))
+          && (data.attachments.size() < 2 || validCloudinaryAttachment(data.attachments[1]))
+          && (data.attachments.size() < 3 || validCloudinaryAttachment(data.attachments[2])));
+    }
+
     function validPublicEnquiry() {
       let data = request.resource.data;
       return data.keys().hasAll([
@@ -21,8 +37,9 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'name', 'company', 'phone', 'email', 'service',
           'location', 'details', 'locale', 'status', 'source',
-          'createdAt', 'updatedAt'
+          'createdAt', 'updatedAt', 'attachments'
         ])
+        && validEnquiryAttachments(data)
         && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
         && data.company is string && data.company.size() <= 120
         && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 24
