@@ -50,6 +50,7 @@ export type MediaItem = {
   category: string;
   status: "draft" | "published" | "archived";
   sortOrder: number;
+  createdAt?: Timestamp | Date;
   updatedAt?: Timestamp | Date;
 };
 

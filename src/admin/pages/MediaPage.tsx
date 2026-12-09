@@ -142,7 +142,8 @@ export default function MediaPage() {
     try {
       for (const file of files) {
         const uploaded = await uploadCloudinaryImage(file, "gallery");
-        await addDoc(collection(db, "media"), {
+        const sortOrder = items.length + completed;
+        const mediaRef = await addDoc(collection(db, "media"), {
           publicId: uploaded.publicId,
           downloadURL: uploaded.secureUrl,
           fileName: file.name,
@@ -153,14 +154,34 @@ export default function MediaPage() {
           format: uploaded.format,
           altAr: "", altFr: "", captionAr: "", captionFr: "",
           category: "general", status: "draft",
-          sortOrder: items.length + completed,
+          sortOrder,
           createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
         });
         completed += 1;
         setUploadProgress({ completed, total: files.length });
+
+        // A single upload moves straight into its metadata editor. Batch uploads
+        // remain a queue of drafts so one large selection does not open dialogs.
+        if (files.length === 1) {
+          openEdit({
+            id: mediaRef.id,
+            publicId: uploaded.publicId,
+            downloadURL: uploaded.secureUrl,
+            fileName: file.name,
+            contentType: file.type,
+            size: uploaded.bytes,
+            altAr: "", altFr: "", captionAr: "", captionFr: "",
+            category: "general", status: "draft", sortOrder,
+            createdAt: new Date(), updatedAt: new Date(),
+          });
+          setMessage("تم رفع الصورة. أضف عنوانها ووصفها، ثم احفظها أو انشرها.");
+          setMessageTone("notice");
+        }
       }
-      setMessage("تم رفع " + completed + " صورة وإضافتها كمسودات. أضف النصوص البديلة قبل النشر.");
-      setMessageTone("success");
+      if (files.length > 1) {
+        setMessage("تم رفع " + completed + " صور وإضافتها كمسودات. يمكنك تحرير كل صورة على حدة.");
+        setMessageTone("success");
+      }
     } catch (error) {
       setMessage(completed
         ? "تم رفع " + completed + " صورة، ثم حدث خطأ: " + (error instanceof Error ? error.message : "تعذر الرفع")
@@ -265,9 +286,18 @@ export default function MediaPage() {
       visible.length === 0 ? <AdminEmptyState marker="02" title="مكتبة الصور فارغة" description="ارفع صوراً فعلية للمشاريع والخدمات. ستُحفظ الملفات في Cloudinary وتبقى بيانات العرض داخل لوحة DMC."/> :
       <div className="admin-media-grid">{visible.map((item) => <article className="admin-media-card" key={item.id}>
         <div className="admin-media-image"><img src={item.downloadURL} alt={item.altAr || item.fileName} loading="lazy" decoding="async"/><AdminStatusPill status={item.status} label={statusNames[item.status] || item.status}/></div>
-        <div className="admin-media-card-body"><div className="admin-media-card-top"><span>{categoryNames[item.category] || item.category}</span><small>{formatBytes(item.size)}</small></div>
-          <strong>{item.captionAr || item.fileName}</strong><small>{item.altAr || "لم يُضف وصف بديل بعد"}</small>
-          <div className="admin-media-card-footer"><time>{formatAdminDate(item.updatedAt)}</time><div><button type="button" onClick={() => copyImageUrl(item)}>نسخ الرابط</button><button type="button" onClick={() => openEdit(item)}>تعديل</button>{item.status !== "archived" && <button type="button" onClick={() => archive(item)}>أرشفة</button>}</div></div>
+        <div className="admin-media-card-body">
+          <div className="admin-media-card-top">
+            <span>{categoryNames[item.category] || item.category}</span>
+            <time aria-label="تاريخ إضافة الصورة">{formatAdminDate(item.createdAt || item.updatedAt)}</time>
+          </div>
+          <strong>{item.captionAr || item.fileName}</strong>
+          <small>{item.altAr || "لم يُضف وصف بديل بعد"}</small>
+          <div className={"admin-media-card-actions" + (item.status === "archived" ? " is-archived" : "")}>
+            <button type="button" className="is-edit" onClick={() => openEdit(item)}>تعديل البيانات</button>
+            <button type="button" className="is-copy" onClick={() => copyImageUrl(item)}>نسخ الرابط</button>
+            {item.status !== "archived" && <button type="button" className="is-archive" onClick={() => archive(item)}>أرشفة</button>}
+          </div>
         </div>
       </article>)}</div>}
     <p className="admin-media-footnote">الأرشفة تخفي الصورة من الموقع مع الاحتفاظ بالملف في مكتبة الصور. الحذف النهائي يتم من حساب خدمة الصور.</p>
