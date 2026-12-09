@@ -7,6 +7,7 @@ import { usePrerenderedContent } from "../lib/PrerenderedContent";
 import { BannerAtmosphere } from "../components/brand/BannerAtmosphere";
 import { getPublishedContentBySlug } from "../lib/publicContent";
 import { applyContentSEO, applyContentUnavailableSEO } from "../seo";
+import { PublicArticleSkeleton } from "../components/common/PublicContentSkeletons";
 function formatDate(value: string, lang: "ar" | "fr") {
   if (!value) return "";
   const date = new Date(value + (value.length === 10 ? "T12:00:00" : ""));
@@ -62,7 +63,7 @@ export default function ContentArticlePage() {
     if (item) applyContentSEO(item, lang);
     else if (!loading) applyContentUnavailableSEO(lang);
   }, [item, lang, loading]);
-  if (loading) return <section className="section"><div className="container public-content-loading" aria-live="polite">{lang === "ar" ? "جارٍ تحميل المحتوى..." : "Chargement du contenu..."}</div></section>;
+  if (loading) return <PublicArticleSkeleton lang={lang}/>;
   if (!item) return <section className="section"><div className="container empty-projects">
     <h1>{lang === "ar" ? "هذا المحتوى غير متاح" : "Ce contenu n'est pas disponible"}</h1>
     <p>{lang === "ar" ? "قد يكون المحتوى مسودة أو أُزيل من النشر." : "Ce contenu est peut-être en brouillon ou n'est plus publié."}</p>

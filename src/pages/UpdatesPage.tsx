@@ -4,6 +4,7 @@ import { useSiteLanguage } from "../contexts/LanguageContext";
 import { PageIntro } from "../components/common/PageIntro";
 import ContentCard from "../components/cards/ContentCard";
 import { getPublishedContent, type PublicContent } from "../lib/publicContent";
+import { PublicUpdatesSkeleton } from "../components/common/PublicContentSkeletons";
 export default function UpdatesPage() {
   const { lang } = useSiteLanguage();
   const page = content[lang].pages.updates;
@@ -19,7 +20,7 @@ export default function UpdatesPage() {
   return <>
     <PageIntro eyebrow={page.eyebrow} title={page.title} text={page.intro}/>
     <section className="section public-updates-section"><div className="container">
-      {loading ? <div className="public-content-loading" aria-live="polite">{lang === "ar" ? "جارٍ تحميل المستجدات..." : "Chargement des actualités..."}</div> :
+      {loading ? <PublicUpdatesSkeleton lang={lang}/> :
         items.length ? <div className="public-update-grid public-update-grid--listing">{items.map((item) =>
           <ContentCard key={item.source + ":" + item.id} item={item} lang={lang}/>)}</div> :
         <div className="empty-projects"><div className="empty-projects-mark"><span>DMC</span><i/></div>
