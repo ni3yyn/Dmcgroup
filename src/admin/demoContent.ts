@@ -2,7 +2,7 @@ import type { SiteContent } from "../lib/contentModel";
 
 export const DEMO_BATCH_ID = "dmc-cms-demo-published-v1";
 const placeholder = (seed: string, width = 1600, height = 1000) =>
-  \`https://picsum.photos/seed/dmc-\${seed}/\${width}/\${height}\`;
+  `https://picsum.photos/seed/dmc-${seed}/${width}/${height}`;
 
 type BlockDraft = {
   type: "heading" | "paragraph" | "image" | "quote" | "list" | "callout" | "divider";
@@ -311,7 +311,7 @@ export const DEMO_CONTENT_ITEMS: Array<Omit<SiteContent, "id" | "source" | "upda
     contentType: item.contentType, slug: item.slug,
     titleAr: item.titleAr, titleFr: item.titleFr, subtitleAr: item.subtitleAr, subtitleFr: item.subtitleFr,
     summaryAr: item.summaryAr, summaryFr: item.summaryFr, descriptionAr: "", descriptionFr: "",
-    blocks: item.blocks.map((block, blockIndex) => ({ id: \`\${item.slug}-block-\${blockIndex + 1}\`, ...block })),
+    blocks: item.blocks.map((block, blockIndex) => ({ id: `${item.slug}-block-${blockIndex + 1}`, ...block })),
     category: item.category, tags: ["DMC DEMO", "نموذج تجريبي", "Démonstration"],
     location: item.location || "", completedAt: item.completedAt || "", publishedAt: "2026-12-09",
     expiresAt: item.expiresAt || "", authorAr: "فريق DMC التحريري — نموذج",
@@ -338,8 +338,8 @@ const mediaSpecs = [
 ] as const;
 
 export const DEMO_MEDIA_ITEMS = mediaSpecs.map(([seed, category, altAr, altFr], index) => ({
-  publicId: \`demo/\${seed}\`, downloadURL: placeholder(seed),
-  fileName: \`DEMO-\${seed}.jpg\`, contentType: "image/jpeg", size: 420000 + index * 17000,
+  publicId: `demo/${seed}`, downloadURL: placeholder(seed),
+  fileName: `DEMO-${seed}.jpg`, contentType: "image/jpeg", size: 420000 + index * 17000,
   width: 1600, height: 1000, format: "jpg",
   altAr, altFr,
   captionAr: "صورة مؤقتة تجريبية من رابط خارجي لمعاينة مكتبة الوسائط.",
