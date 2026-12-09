@@ -317,7 +317,7 @@ export default function EnquiriesPage() {
       </button>)}
     </div>
 
-    {message&&<AdminFeedback message={message} tone={messageTone}/>}
+    {message&&!modalOpen&&<AdminFeedback message={message} tone={messageTone}/>} 
     {loading?<AdminLoadingState>جارٍ تحميل الطلبات...</AdminLoadingState>:
       <>
         <section className="admin-enquiry-results" aria-label="قائمة الطلبات">
@@ -380,6 +380,7 @@ export default function EnquiriesPage() {
               </div>
             </div>
             <div className="admin-enquiry-modal-content">
+              {message&&<AdminFeedback message={message} tone={messageTone}/>}
               <div className="admin-detail-heading">
                 <div className="admin-detail-title">
                   <div className="admin-detail-name-line"><h2 id="admin-enquiry-dialog-title">{selected.name||"طلب بدون اسم"}</h2><AdminStatusPill status={selected.status}/></div>
