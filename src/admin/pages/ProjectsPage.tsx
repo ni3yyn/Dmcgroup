@@ -926,7 +926,8 @@ export default function ProjectsPage() {
           </div>
           <div className="admin-content-editor-footer-actions">
             <div className="admin-content-validation-slot" aria-live="polite">
-              {message && <AdminFeedback message={message} tone={messageTone} className="admin-content-validation-note"/>}
+              {message && <AdminFeedback message={message} tone={messageTone}
+                className={messageTone === "error" ? "admin-content-validation-note" : ""}/>}
             </div>
             <div className="admin-modal-actions">
               <AdminButton type="button" variant="outline" onClick={() => closeEditor()} disabled={busy || uploading || modalClosing}>إلغاء</AdminButton>
