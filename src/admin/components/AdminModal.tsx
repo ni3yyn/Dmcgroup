@@ -6,9 +6,11 @@ export function AdminModal({ title, description, children, onClose, preventClose
   const dialogRef = useRef<HTMLElement>(null);
   const onCloseRef = useRef(onClose);
   const closingRef = useRef(closing);
+  const closingRef = useRef(closing);
   const titleId = useId();
   const descriptionId = useId();
   onCloseRef.current = onClose;
+  closingRef.current = closing;
   closingRef.current = closing;
 
   useEffect(() => {
