@@ -1095,9 +1095,6 @@
 .admin-enquiry-mobile-back{display:none}
 .admin-enquiry-outside-filter{margin:14px 0 0;padding:10px 12px;border-inline-start:3px solid #b39462;background:#faf7ef;color:#72664f;font-size:12px;line-height:1.7}
 .admin-enquiry-outside-filter button{margin-inline-start:5px;padding:0;border:0;background:none;color:#80643a;font:700 12px/1.7 "IBM Plex Sans Arabic",sans-serif;text-decoration:underline;cursor:pointer}
-.admin-enquiry-quick-actions{display:flex;flex-wrap:wrap;gap:8px;padding:13px 0 4px}
-.admin-enquiry-quick-actions a{min-height:37px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid #e7e2d8;background:#faf9f6;color:#5b6c7a;font-size:12px;font-weight:600;text-decoration:none;transition:border-color .18s ease,background .18s ease}
-.admin-enquiry-quick-actions a:hover{border-color:#c9b792;background:#f4f0e7}
 .admin-enquiry-record-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:9px 0;border-bottom:1px solid #efede8}
 .admin-enquiry-record-nav>span{color:#87929a;font-size:12px;font-variant-numeric:tabular-nums}
 .admin-enquiry-record-nav>div{display:flex;gap:6px}
@@ -1181,7 +1178,6 @@
  .admin-contact-item>span{font-size:11px}
  .admin-contact-value{gap:5px}
  .admin-contact-value button{padding-inline:6px;font-size:10px}
- .admin-enquiry-quick-actions a{flex:1 1 auto}
  .admin-note-form{grid-template-columns:minmax(0,1fr)}
  .admin-note-form>button{justify-self:stretch}
  .admin-note-templates button{flex:1 1 40%}
@@ -1194,7 +1190,7 @@
  .admin-enquiry-stats button strong{font-size:22px}
 }
 @media(prefers-reduced-motion:reduce){
- .admin-enquiry-stats button,.admin-enquiry-quick-actions a,.admin-enquiry-quick-status button{transition:none}
+ .admin-enquiry-stats button,.admin-enquiry-quick-status button{transition:none}
 }
 
 /* Enquiries list: use the document as the only vertical scroll surface.
@@ -1547,4 +1543,38 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-enquiry-attachments-grid img { transition: none; }
   .admin-enquiry-attachments-grid a:hover img { transform: none; }
+}
+
+
+/* Compact WhatsApp shortcut beside the phone number in enquiry details. */
+.admin-contact-value .admin-contact-whatsapp {
+  display: inline-flex;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  border: 1px solid rgba(37, 211, 102, .26);
+  background: rgba(37, 211, 102, .07);
+  color: #169b55;
+  text-decoration: none;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.admin-contact-value .admin-contact-whatsapp svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+.admin-contact-value .admin-contact-whatsapp:hover {
+  border-color: rgba(37, 211, 102, .55);
+  background: rgba(37, 211, 102, .15);
+  color: #087b3e;
+}
+.admin-contact-value .admin-contact-whatsapp:focus-visible {
+  outline: 2px solid rgba(37, 211, 102, .7);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-contact-value .admin-contact-whatsapp { transition: none; }
 }

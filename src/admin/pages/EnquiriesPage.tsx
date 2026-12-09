@@ -399,11 +399,6 @@ export default function EnquiriesPage() {
               {!filtered.some((item)=>item.id===selected.id)&&<div className="admin-enquiry-outside-filter" role="status">
                 هذا الطلب خارج الفلاتر الحالية، لكنه ما زال محدداً. <button type="button" onClick={clearFilters}>إظهار الطلب ضمن القائمة</button>
               </div>}
-              <div className="admin-enquiry-quick-actions" aria-label="إجراءات سريعة">
-                <a href={"tel:"+selected.phone}>اتصال هاتفي</a>
-                {selected.email&&<a href={"mailto:"+selected.email}>إرسال بريد</a>}
-                {phoneForWhatsApp(selected.phone)&&<a href={"https://wa.me/"+phoneForWhatsApp(selected.phone)} target="_blank" rel="noreferrer">فتح WhatsApp</a>}
-              </div>
               <div className="admin-enquiry-record-nav">
                 <span>{selectedIndex>=0?"الطلب "+(selectedIndex+1)+" من "+filtered.length:"طلب محدد"}</span>
                 <div><button type="button" onClick={()=>selectByOffset(-1)} disabled={selectedIndex<=0} aria-label="الطلب السابق">السابق</button>
@@ -416,7 +411,7 @@ export default function EnquiriesPage() {
                 {selected.status!=="archived"&&<button type="button" className="is-archive" onClick={()=>changeStatus("archived")} disabled={busy}>أرشفة</button>}
               </div>
               <div className="admin-contact-grid">
-                <ContactValue label="رقم الهاتف" value={selected.phone} href={"tel:"+selected.phone}/>
+                <ContactValue label="رقم الهاتف" value={selected.phone} href={"tel:"+selected.phone} whatsappPhone={phoneForWhatsApp(selected.phone)}/>
                 <ContactValue label="البريد الإلكتروني" value={selected.email} href={selected.email?"mailto:"+selected.email:undefined}/>
                 <ContactValue label="نوع الخدمة" value={serviceNames[selected.service]||selected.service}/>
                 <ContactValue label="موقع المشروع" value={selected.location||"—"}/>
@@ -468,7 +463,7 @@ export default function EnquiriesPage() {
   </div>;
 }
 
-function ContactValue({label,value,href}:{label:string;value:string;href?:string}) {
+function ContactValue({label,value,href,whatsappPhone}:{label:string;value:string;href?:string;whatsappPhone?:string}) {
   const [copied,setCopied]=useState(false);
   useEffect(()=>{
     if(!copied)return;
@@ -482,6 +477,13 @@ function ContactValue({label,value,href}:{label:string;value:string;href?:string
   return <div className="admin-contact-item">
     <span>{label}</span><div className="admin-contact-value">
       {href?<a href={href} dir="auto">{value||"—"}</a>:<strong dir="auto">{value||"—"}</strong>}
+      {whatsappPhone && <a className="admin-contact-whatsapp" href={"https://wa.me/"+whatsappPhone}
+        target="_blank" rel="noopener noreferrer" aria-label="فتح محادثة WhatsApp" title="WhatsApp">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M20.4 11.7a8.4 8.4 0 0 1-12.4 7.4L3 20.4l1.3-4.8a8.4 8.4 0 1 1 16.1-3.9Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/>
+          <path d="M8.2 7.5c-.2.3-.5.8-.5 1.3 0 .9.8 2.1 1.8 3.1 1.1 1.1 2.3 1.8 3.2 1.8.5 0 .9-.2 1.3-.5l.7-1-2-1.1-.8.8c-.8-.4-1.5-.9-1.9-1.7l.7-.8-1-2-1.5.1Z" fill="currentColor"/>
+        </svg>
+      </a>}
       <button type="button" onClick={copyValue} disabled={!value||value==="—"} aria-label={"نسخ "+label}>{copied?"تم النسخ ✓":"نسخ"}</button>
     </div>
   </div>;
