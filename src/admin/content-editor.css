@@ -768,3 +768,119 @@
   }
   .admin-content-quick-body.is-invalid{padding:11px}
 }
+
+
+/* Keep all editor feedback in one reserved footer slot; actions never reflow */
+.admin-content-editor-modal .admin-content-editor-footer{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:46px;
+  align-items:center;
+  gap:22px;
+  box-sizing:border-box;
+  height:calc(70px + env(safe-area-inset-bottom));
+  min-height:calc(70px + env(safe-area-inset-bottom));
+  padding:12px clamp(16px,3vw,42px) calc(12px + env(safe-area-inset-bottom));
+}
+.admin-content-editor-modal .admin-content-editor-footer-note{
+  display:flex;
+  align-items:center;
+  min-width:0;
+  width:100%;
+  height:46px;
+  min-height:46px;
+  margin:0;
+  padding:0;
+}
+.admin-content-editor-modal .admin-content-validation-slot{
+  display:flex;
+  align-items:center;
+  width:100%;
+  height:46px;
+  min-height:46px;
+  min-width:0;
+  margin:0;
+}
+.admin-content-editor-modal .admin-content-validation-slot .admin-inline-alert{
+  display:flex;
+  align-items:center;
+  box-sizing:border-box;
+  width:100%;
+  height:46px;
+  min-height:46px;
+  max-height:46px;
+  min-width:0;
+  margin:0;
+  padding:6px 11px;
+  overflow:hidden;
+  font-size:12px;
+  line-height:1.45;
+}
+.admin-content-editor-modal .admin-content-validation-slot .admin-inline-alert>span:last-child{
+  display:-webkit-box;
+  min-width:0;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+}
+.admin-content-editor-modal .admin-content-editor-footer-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  min-width:max-content;
+  min-height:46px;
+  margin:0;
+  padding:0;
+}
+.admin-content-editor-modal .admin-content-editor-footer-actions .admin-modal-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  min-height:46px;
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+.admin-content-editor-modal .admin-content-editor-footer-actions>small{display:none}
+@media(max-width:760px){
+  .admin-content-editor-modal .admin-content-editor-footer{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:42px 43px;
+    align-content:center;
+    gap:8px;
+    height:calc(111px + env(safe-area-inset-bottom));
+    min-height:calc(111px + env(safe-area-inset-bottom));
+    padding:9px 13px calc(9px + env(safe-area-inset-bottom));
+  }
+  .admin-content-editor-modal .admin-content-editor-footer-note,
+  .admin-content-editor-modal .admin-content-validation-slot{
+    height:42px;
+    min-height:42px;
+  }
+  .admin-content-editor-modal .admin-content-validation-slot .admin-inline-alert{
+    height:42px;
+    min-height:42px;
+    max-height:42px;
+    padding:5px 9px;
+    font-size:11px;
+  }
+  .admin-content-editor-modal .admin-content-editor-footer-actions{
+    width:100%;
+    min-width:0;
+    min-height:43px;
+    height:43px;
+  }
+  .admin-content-editor-modal .admin-content-editor-footer-actions .admin-modal-actions{
+    width:100%;
+    min-height:43px;
+    height:43px;
+    gap:7px;
+  }
+  .admin-content-editor-modal .admin-content-editor-footer-actions .admin-modal-actions button{
+    flex:1 1 0;
+    min-width:0;
+    min-height:43px;
+    height:43px;
+  }
+}

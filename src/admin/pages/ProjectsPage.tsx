@@ -918,17 +918,12 @@ export default function ProjectsPage() {
 
         <footer className="admin-content-editor-footer">
           <div className="admin-content-editor-footer-note">
-            <strong>{advancedMode ? "ملاحظات الحفظ والنشر" : "خيارات النشر"}</strong>
-            <span>{advancedMode ? (form.status === "published" ? "سيظهر المحتوى للزوار بعد الحفظ." : form.status === "archived" ? "سيبقى المحتوى مؤرشفاً ومخفياً عن الزوار." : "سيُحفظ المحتوى كمسودة ولن يظهر للزوار.") : "انشر المحتوى ليظهر للزوار، أو احفظه كمسودة للعودة إليه لاحقاً."}</span>
-            <span>{advancedMode ? "الفرنسية اختيارية · يمكنك حفظ العمل الآن وإضافة الترجمة لاحقاً." : "يمكنك إضافة الترجمة والخيارات التفصيلية لاحقاً من الوضع المتقدم."}</span>
-            {uploading && <span className="is-busy">يتم رفع الصورة الآن؛ لا تغلق المحرر حتى يكتمل الرفع.</span>}
-            {formDirty && !busy && <span className="is-dirty">لديك تغييرات لم تُحفظ بعد.</span>}
-          </div>
-          <div className="admin-content-editor-footer-actions">
             <div className="admin-content-validation-slot" aria-live="polite">
               {message && <AdminFeedback message={message} tone={messageTone}
                 className={messageTone === "error" ? "admin-content-validation-note" : ""}/>}
             </div>
+          </div>
+          <div className="admin-content-editor-footer-actions">
             <div className="admin-modal-actions">
               <AdminButton type="button" variant="outline" onClick={() => closeEditor()} disabled={busy || uploading || modalClosing}>إلغاء</AdminButton>
               {advancedMode
@@ -940,8 +935,7 @@ export default function ProjectsPage() {
             </div>
             <small>اختصار الحفظ: Ctrl + S</small>
           </div>
-        </footer>
-      </form>
+        </footer>      </form>
     </AdminModal>}
   </div>;
 }
