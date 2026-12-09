@@ -460,8 +460,6 @@ export default function ProjectsPage() {
       </article>)}</div>}
 
     {modalOpen && <AdminModal className="admin-content-editor-modal" title={editing ? "تعديل المحتوى" : "إنشاء محتوى جديد"}
-      description="تحكم في النصوص والتخطيط والوسائط، ثم احفظ كمسودة أو انشر مباشرة." onClose={() => setModalOpen(false)} preventClose={busy || uploading}>
-    {modalOpen && <AdminModal className="admin-content-editor-modal" title={editing ? "تعديل المحتوى" : "إنشاء محتوى جديد"}
       description="محرر منظم خطوة بخطوة. اكتب المحتوى الأساسي بالعربية، وأضف الفرنسية لاحقاً عند توفر الترجمة."
       onClose={closeEditor} preventClose={busy || uploading}>
       <form className="admin-editor-form admin-content-editor-form" onSubmit={save}
