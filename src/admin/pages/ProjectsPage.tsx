@@ -6,7 +6,8 @@ import { logAdminActivity, formatAdminDate } from "../data";
 import type { ContentBlock, ContentBlockType, ContentHeroLayout, ContentStatus, ContentType, ContentWidth, SiteContent } from "../../lib/contentModel";
 import { CONTENT_TYPE_LABELS } from "../../lib/contentModel";
 import { DEMO_BATCH_ID, DEMO_CONTENT_ITEMS, DEMO_MEDIA_ITEMS } from "../demoContent";
-import { AdminButton, AdminEmptyState, AdminFeedback, AdminField, AdminLoadingState, AdminModal, AdminPageHeading, AdminSearchInput, AdminSelect, AdminStatusPill } from "../components";
+import { AdminButton, AdminEmptyState, AdminFeedback, AdminField, AdminModal, AdminPageHeading, AdminSearchInput, AdminSelect, AdminStatusPill } from "../components";
+import { AdminContentGridSkeleton, AdminSkeleton } from "../components/AdminSkeletons";
 import "../content-editor.css";
 
 type ContentDraft = Omit<SiteContent, "id" | "source" | "updatedAt" | "createdAt">;
@@ -471,19 +472,19 @@ export default function ProjectsPage() {
       <AdminButton variant="quiet" onClick={removeDemoLibrary} disabled={demoBusy} icon="×">حذف الأمثلة</AdminButton>
     </AdminPageHeading>
     <div className="admin-content-filters">
-      <button type="button" className={typeFilter === "all" ? "is-active" : ""} onClick={() => setTypeFilter("all")}>الكل <small>{items.length}</small></button>
+      <button type="button" className={typeFilter === "all" ? "is-active" : ""} onClick={() => setTypeFilter("all")}>الكل <small>{loading ? <AdminSkeleton className="admin-skeleton--line admin-skeleton--chip-count"/> : items.length}</small></button>
       {(Object.keys(typeCounts) as ContentType[]).map((type) => <button type="button" key={type}
         className={typeFilter === type ? "is-active" : ""} onClick={() => setTypeFilter(type)}>
-        {typeCounts[type].ar}<small>{items.filter((item) => item.contentType === type).length}</small>
+        {typeCounts[type].ar}<small>{loading ? <AdminSkeleton className="admin-skeleton--line admin-skeleton--chip-count"/> : items.filter((item) => item.contentType === type).length}</small>
       </button>)}
     </div>
     <div className="admin-toolbar admin-content-toolbar">
       <AdminSearchInput value={search} onChange={setSearch} placeholder="ابحث بالعنوان أو التصنيف أو الوسوم..." label="بحث في المحتوى"/>
       <AdminSelect className="admin-filter-select" value={statusFilter} onChange={setStatusFilter} ariaLabel="تصفية المحتوى حسب الحالة"
         placeholder="كل الحالات" options={[{value:"all",label:"كل الحالات"},{value:"published",label:"منشور"},{value:"draft",label:"مسودة"},{value:"archived",label:"مؤرشف"}]}/>
-      <span className="admin-result-count">{visibleItems.length.toLocaleString("ar-DZ")} من {items.length.toLocaleString("ar-DZ")} عنصر</span>
+      <span className="admin-result-count">{loading ? <AdminSkeleton className="admin-skeleton--line admin-skeleton--count"/> : `${visibleItems.length.toLocaleString("ar-DZ")} من ${items.length.toLocaleString("ar-DZ")} عنصر`}</span>
     </div>
-    {loading ? <AdminLoadingState>جارٍ تحميل المحتوى...</AdminLoadingState> :
+    {loading ? <AdminContentGridSkeleton/> :
       items.length === 0 ? <AdminEmptyState marker="01" title="ابدأ بنشر أول تحديث" description="أنشئ خبراً أو مشروعاً أو مقالاً أو إعلاناً أو فرصة عمل. سيظهر المحتوى المنشور في الموقع تلقائياً."
         action={<AdminButton onClick={openNew} icon="＋">إنشاء أول محتوى</AdminButton>}/> :
       visibleItems.length === 0 ? <AdminEmptyState marker="02" title="لا توجد نتائج مطابقة" description="غيّر عبارة البحث أو نوع المحتوى أو حالة النشر."

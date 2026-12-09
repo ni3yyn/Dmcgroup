@@ -4,7 +4,8 @@ import { db } from "../../lib/firebase";
 import { isCloudinaryConfigured, MAX_MEDIA_FILE_SIZE, uploadCloudinaryImage } from "../../lib/cloudinary";
 import { logAdminActivity, formatAdminDate } from "../data";
 import type { MediaItem } from "../types";
-import { AdminButton, AdminEmptyState, AdminFeedback, AdminField, AdminLoadingState, AdminModal, AdminPageHeading, AdminSearchInput, AdminSelect, AdminStatusPill } from "../components";
+import { AdminButton, AdminEmptyState, AdminFeedback, AdminField, AdminModal, AdminPageHeading, AdminSearchInput, AdminSelect, AdminStatusPill } from "../components";
+import { AdminMediaGridSkeleton, AdminSkeleton } from "../components/AdminSkeletons";
 import "../content-editor.css";
 
 type MediaForm = Pick<MediaItem, "altAr" | "altFr" | "captionAr" | "captionFr" | "category" | "status" | "sortOrder">;
@@ -279,10 +280,10 @@ export default function MediaPage() {
       <AdminSearchInput value={search} onChange={setSearch} placeholder="ابحث باسم الملف أو الوصف..." label="بحث في الوسائط"/>
       <AdminSelect className="admin-filter-select" value={filter} onChange={setFilter} ariaLabel="تصفية الوسائط حسب الحالة" placeholder="كل الصور" options={[{value:"all",label:"كل الصور"},{value:"draft",label:"مسودات"},{value:"published",label:"منشورة"},{value:"archived",label:"مؤرشفة"}]}/>
       <AdminSelect className="admin-filter-select" value={categoryFilter} onChange={setCategoryFilter} ariaLabel="تصفية الوسائط حسب التصنيف" placeholder="كل التصنيفات" options={[{value:"all",label:"كل التصنيفات"},...Object.entries(categoryNames).map(([value,label]) => ({value,label}))]}/>
-      <span className="admin-result-count">{visible.length.toLocaleString("ar-DZ")} من {items.length.toLocaleString("ar-DZ")} صورة</span>
+      <span className="admin-result-count">{loading ? <AdminSkeleton className="admin-skeleton--line admin-skeleton--count"/> : `${visible.length.toLocaleString("ar-DZ")} من ${items.length.toLocaleString("ar-DZ")} صورة`}</span>
     </div>
     {uploading && <div className="admin-upload-progress" role="status" aria-live="polite"><span>تم رفع {uploadProgress.completed.toLocaleString("ar-DZ")} من {uploadProgress.total.toLocaleString("ar-DZ")}</span><div><i style={{ width: (uploadProgress.total ? uploadProgress.completed / uploadProgress.total * 100 : 0) + "%" }}/></div></div>}
-    {loading ? <AdminLoadingState>جارٍ تحميل المكتبة...</AdminLoadingState> :
+    {loading ? <AdminMediaGridSkeleton/> :
       visible.length === 0 ? <AdminEmptyState marker="02" title="مكتبة الصور فارغة" description="ارفع صوراً فعلية للمشاريع والخدمات. ستُحفظ الملفات في Cloudinary وتبقى بيانات العرض داخل لوحة DMC."/> :
       <div className="admin-media-grid">{visible.map((item) => <article className="admin-media-card" key={item.id}>
         <div className="admin-media-image"><img src={item.downloadURL} alt={item.altAr || item.fileName} loading="lazy" decoding="async"/><AdminStatusPill status={item.status} label={statusNames[item.status] || item.status}/></div>

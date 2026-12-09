@@ -11,3 +11,5 @@ export { AdminSelect } from "./AdminSelect";
 export { AdminStatusPill } from "./AdminStatusPill";
 export { AdminStats } from "./AdminStats";
 export type { AdminStatItem } from "./AdminStats";
+
+export { AdminSkeleton, AdminEnquiriesSkeleton, AdminOverviewRecentSkeleton, AdminOverviewActivitySkeleton, AdminContentGridSkeleton, AdminMediaGridSkeleton } from "./AdminSkeletons";

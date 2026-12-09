@@ -4,7 +4,8 @@ import { Link } from "react-router-dom";
 import { db } from "../../lib/firebase";
 import type { AdminActivity, Enquiry, MediaItem, Project } from "../types";
 import { formatAdminDate } from "../data";
-import { AdminFeedback, AdminLoadingState, AdminPageHeading, AdminSectionHeading, AdminStats, AdminStatusPill, type AdminStatItem } from "../components";
+import { AdminFeedback, AdminPageHeading, AdminSectionHeading, AdminStats, AdminStatusPill, type AdminStatItem } from "../components";
+import { AdminOverviewActivitySkeleton, AdminOverviewRecentSkeleton, AdminSkeleton } from "../components/AdminSkeletons";
 
 export default function OverviewPage() {
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
@@ -53,13 +54,13 @@ export default function OverviewPage() {
       <div className="admin-heading-meta"><span className="admin-live-status"><i aria-hidden="true"/>بيانات مباشرة</span><time className="admin-date-stamp" dateTime={new Date().toISOString()}>{new Intl.DateTimeFormat("ar-DZ", { dateStyle: "full" }).format(new Date())}</time></div>
     </AdminPageHeading>
     {loadError && <AdminFeedback message={loadError} tone="error"/>}
-    {!ready ? <AdminLoadingState>جارٍ تحميل مؤشرات اللوحة...</AdminLoadingState> :
-      <AdminStats ariaLabel="مؤشرات اللوحة" items={stats} />}
+    <AdminStats ariaLabel="مؤشرات اللوحة" items={stats} loading={!ready}/>
     <div className="admin-overview-grid">
       <section className="admin-panel admin-overview-enquiries">
         <AdminSectionHeading title="أحدث الطلبات" description="آخر الطلبات الواردة من الموقع" action={<Link to="/admin/enquiries" className="admin-inline-link">عرض الكل <span>↗</span></Link>}/>
-        {enquiries.length === 0 ? <div className="admin-empty-inline"><span className="admin-empty-mark">01</span><strong>لا توجد طلبات مستلمة بعد</strong><p>ستظهر هنا طلبات عروض الأسعار القادمة من الموقع.</p></div> :
-          <div className="admin-recent-list">{enquiries.slice(0, 6).map((item) => <Link to={"/admin/enquiries?selected=" + item.id} className="admin-recent-row" key={item.id}>
+        {!ready ? <AdminOverviewRecentSkeleton/> : enquiries.length === 0
+          ? <div className="admin-empty-inline"><span className="admin-empty-mark">01</span><strong>لا توجد طلبات مستلمة بعد</strong><p>ستظهر هنا طلبات عروض الأسعار القادمة من الموقع.</p></div>
+          : <div className="admin-recent-list">{enquiries.slice(0, 6).map((item) => <Link to={"/admin/enquiries?selected=" + item.id} className="admin-recent-row" key={item.id}>
             <span className="admin-recent-avatar">{item.name.trim().charAt(0) || "؟"}</span>
             <span className="admin-recent-copy"><strong>{item.name}</strong><small>{item.company || item.location || "طلب عبر الموقع"}</small></span>
             <AdminStatusPill status={item.status}/>
@@ -68,15 +69,16 @@ export default function OverviewPage() {
       </section>
       <section className="admin-panel admin-quick-actions">
         <AdminSectionHeading title="إجراءات سريعة"/>
-        <Link to="/admin/enquiries" className="admin-action-link"><span className="admin-action-number">01</span><span><strong>مراجعة الاستفسارات</strong><small>{newEnquiries} طلب جديد بانتظار المراجعة</small></span><b>↗</b></Link>
+        <Link to="/admin/enquiries" className="admin-action-link"><span className="admin-action-number">01</span><span><strong>مراجعة الاستفسارات</strong><small>{!ready ? <AdminSkeleton className="admin-skeleton--line admin-skeleton--quick-count"/> : `${newEnquiries} طلب جديد بانتظار المراجعة`}</small></span><b>↗</b></Link>
         <Link to="/admin/projects" className="admin-action-link"><span className="admin-action-number">02</span><span><strong>إدارة المحتوى والنشر</strong><small>إضافة خبر أو مشروع أو مقال جديد</small></span><b>↗</b></Link>
         <Link to="/admin/media" className="admin-action-link"><span className="admin-action-number">03</span><span><strong>رفع صور جديدة</strong><small>تنظيم الصور والنصوص البديلة</small></span><b>↗</b></Link>
       </section>
     </div>
     <section className="admin-panel admin-activity-panel">
       <AdminSectionHeading title="آخر التغييرات" description="آخر التعديلات التي تمت داخل اللوحة" action={<span className="admin-muted-label">سجل النشاط</span>}/>
-      {activity.length === 0 ? <p className="admin-no-activity">سيظهر هنا سجل التغييرات عند إضافة أو تحديث الطلبات والمحتوى والوسائط.</p> :
-        <div className="admin-activity-list">{activity.map((item) => <div className="admin-activity-row" key={item.id}>
+      {!ready ? <AdminOverviewActivitySkeleton/> : activity.length === 0
+        ? <p className="admin-no-activity">سيظهر هنا سجل التغييرات عند إضافة أو تحديث الطلبات والمحتوى والوسائط.</p>
+        : <div className="admin-activity-list">{activity.map((item) => <div className="admin-activity-row" key={item.id}>
           <i/><span><strong>{item.summary}</strong><small>{item.actor}</small></span><time>{formatAdminDate(item.createdAt, true)}</time>
         </div>)}</div>}
     </section>

@@ -6,7 +6,8 @@ import { logAdminActivity, formatAdminDate } from "../data";
 import { toDate } from "../types";
 import type { Enquiry, EnquiryStatus } from "../types";
 import { DEMO_ENQUIRY_BATCH_ID, deleteDemoEnquiries, seedDemoEnquiries } from "../demoEnquiries";
-import { AdminButton, AdminFeedback, AdminLoadingState, AdminPageHeading, AdminSearchInput, AdminSectionHeading, AdminSelect, AdminStats, AdminStatusPill } from "../components";
+import { AdminButton, AdminFeedback, AdminPageHeading, AdminSearchInput, AdminSectionHeading, AdminSelect, AdminStats, AdminStatusPill } from "../components";
+import { AdminEnquiriesSkeleton, AdminSkeleton } from "../components/AdminSkeletons";
 
 const statuses: Array<{ value: EnquiryStatus | "all"; label: string }> = [
   { value: "all", label: "كل الطلبات" }, { value: "new", label: "جديد" },
@@ -365,7 +366,7 @@ export default function EnquiriesPage() {
         loading={demoBusy} loadingText={demoSeeded ? "جارٍ الحذف..." : "جارٍ تجهيز البيانات..."} icon={demoSeeded ? "×" : "+"}>
         {demoSeeded ? "حذف الاستفسارات التجريبية" : "إضافة 15 استفسارًا تجريبيًا"}
       </AdminButton>
-      <AdminButton variant="outline" onClick={exportCsv} disabled={!filtered.length} icon="↓">تصدير {filtered.length.toLocaleString("ar-DZ")} طلب</AdminButton>
+      <AdminButton variant="outline" onClick={exportCsv} disabled={loading || !filtered.length} icon="↓">تصدير الطلبات</AdminButton>
     </AdminPageHeading>
 
     <AdminStats ariaLabel="ملخص الطلبات" items={[
@@ -373,7 +374,7 @@ export default function EnquiriesPage() {
       { label: "تحتاج إلى رد", value: statusCounts.new.toLocaleString("ar-DZ"), note: "طلبات جديدة", active: statusFilter === "new", onClick: () => setStatusFilter("new") },
       { label: "قيد المتابعة", value: statusCounts.in_progress.toLocaleString("ar-DZ"), note: "متابعة جارية", active: statusFilter === "in_progress", onClick: () => setStatusFilter("in_progress") },
       { label: "بانتظار قرار العميل", value: statusCounts.quoted.toLocaleString("ar-DZ"), note: "تم إرسال عرض السعر", active: statusFilter === "quoted", onClick: () => setStatusFilter("quoted") },
-    ]} />
+    ]} loading={loading}/>
 
     <div className="admin-enquiry-tools">
       <div className="admin-enquiry-search-line">
@@ -390,7 +391,7 @@ export default function EnquiriesPage() {
         options={[{value:"newest",label:"الأحدث أولاً"},{value:"oldest",label:"الأقدم أولاً"},{value:"name",label:"ترتيب الاسم"}]}
         placeholder="ترتيب العرض" ariaLabel="ترتيب الطلبات" className="admin-enquiry-filter"/>
       <div className="admin-enquiry-result-tools">
-        <span className="admin-result-count">{filtered.length.toLocaleString("ar-DZ")} من {items.length.toLocaleString("ar-DZ")} طلب</span>
+        <span className="admin-result-count">{loading ? <AdminSkeleton className="admin-skeleton--line admin-skeleton--count"/> : `${filtered.length.toLocaleString("ar-DZ")} من ${items.length.toLocaleString("ar-DZ")} طلب`}</span>
         {(search||statusFilter!=="all"||serviceFilter!=="all"||dateFilter!=="all"||localeFilter!=="all"||sortOrder!=="newest")&&
           <button type="button" className="admin-enquiry-clear-filters" onClick={clearFilters}>مسح الفلاتر</button>}
       </div>
@@ -399,12 +400,12 @@ export default function EnquiriesPage() {
     <div className="admin-filter-chips admin-enquiry-status-filters" role="group" aria-label="تصفية الطلبات حسب الحالة">
       {statuses.map((status)=><button key={status.value} type="button" className={statusFilter===status.value?"is-active":""}
         aria-pressed={statusFilter===status.value} onClick={()=>setStatusFilter(status.value)}>
-        <span>{status.label}</span><small>{statusCounts[status.value].toLocaleString("ar-DZ")}</small>
+        <span>{status.label}</span><small>{loading ? <AdminSkeleton className="admin-skeleton--line admin-skeleton--chip-count"/> : statusCounts[status.value].toLocaleString("ar-DZ")}</small>
       </button>)}
     </div>
 
     {message&&!modalOpen&&<AdminFeedback message={message} tone={messageTone}/>} 
-    {loading?<AdminLoadingState>جارٍ تحميل الطلبات...</AdminLoadingState>:
+    {loading ? <AdminEnquiriesSkeleton/> :
       <>
         <section className="admin-enquiry-results" aria-label="قائمة الطلبات">
           <div className="admin-enquiry-table">

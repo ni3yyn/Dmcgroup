@@ -13,11 +13,19 @@ export type AdminStatItem = {
 type Props = {
   items: readonly AdminStatItem[];
   ariaLabel: string;
+  loading?: boolean;
 };
 
-export function AdminStats({ items, ariaLabel }: Props) {
-  return <div className="admin-stats-grid" aria-label={ariaLabel}>
+export function AdminStats({ items, ariaLabel, loading = false }: Props) {
+  return <div className="admin-stats-grid" aria-label={ariaLabel} aria-busy={loading || undefined}>
     {items.map((item) => {
+      if (loading) {
+        return <div key={item.label} className={"admin-stat-card admin-stat-skeleton " + (item.tone ? "admin-stat-card--" + item.tone : "")} aria-hidden="true">
+          <span><span className="admin-skeleton admin-skeleton--line admin-skeleton--medium"/></span>
+          <strong><span className="admin-skeleton admin-skeleton--line admin-skeleton--number"/></strong>
+          <small><span className="admin-skeleton admin-skeleton--line admin-skeleton--short"/></small>
+        </div>;
+      }
       const className = [
         "admin-stat-card",
         item.tone ? `admin-stat-card--${item.tone}` : "",
