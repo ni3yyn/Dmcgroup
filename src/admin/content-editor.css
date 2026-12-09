@@ -701,3 +701,70 @@
   box-shadow:none;
   background:#fff;
 }
+
+
+/* Branded validation: no browser-native bubbles; errors remain in the docked footer */
+.admin-content-editor-modal .admin-editor-form input.is-invalid,
+.admin-content-editor-modal .admin-editor-form textarea.is-invalid,
+.admin-content-editor-modal .admin-editor-form select.is-invalid{
+  border:1px solid #b84f49!important;
+  box-shadow:0 0 0 2px rgba(184,79,73,.10);
+  background:#fffafa;
+}
+.admin-content-editor-modal .admin-editor-form input.is-invalid:focus,
+.admin-content-editor-modal .admin-editor-form textarea.is-invalid:focus,
+.admin-content-editor-modal .admin-editor-form select.is-invalid:focus{
+  border-color:#b13f39!important;
+  box-shadow:0 0 0 3px rgba(184,79,73,.15);
+}
+.admin-content-quick-body.is-invalid,
+.admin-content-editor-section.is-invalid{
+  border:1px solid #b84f49;
+  box-shadow:inset 0 0 0 1px rgba(184,79,73,.06);
+}
+.admin-content-quick-body.is-invalid{
+  padding:16px;
+  background:#fffafa;
+}
+.admin-content-quick-body.is-invalid .admin-content-quick-section-heading{
+  border-color:rgba(184,79,73,.3);
+}
+.admin-content-validation-slot{
+  width:100%;
+  min-width:0;
+  display:grid;
+  gap:0;
+}
+.admin-content-validation-note{
+  width:100%;
+  min-width:0;
+  border:1px solid #b85b53!important;
+  border-inline-start:4px solid #a83e38!important;
+  background:#fff4f2!important;
+  color:#873b36!important;
+  padding:10px 13px!important;
+  font-size:13px!important;
+  line-height:1.65!important;
+}
+.admin-content-validation-note .admin-feedback-mark{
+  width:21px;
+  height:21px;
+  flex:0 0 21px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(168,62,56,.35);
+  border-radius:50%;
+  color:#a83e38;
+  font-size:12px;
+  font-weight:800;
+}
+.admin-content-editor-footer-actions .admin-content-validation-note{
+  margin:0 0 2px;
+}
+@media(max-width:760px){
+  .admin-content-validation-note{
+    padding:8px 10px!important;
+    font-size:12px!important;
+  }
+  .admin-content-quick-body.is-invalid{padding:11px}
+}

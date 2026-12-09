@@ -130,6 +130,7 @@ export default function ProjectsPage() {
   const [formDirty, setFormDirty] = useState(false);
   const [advancedMode, setAdvancedMode] = useState(false);
   const [modalClosing, setModalClosing] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<{ title?: boolean; body?: boolean }>({});
   const closeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -167,8 +168,15 @@ export default function ProjectsPage() {
     });
   }, [items, search, typeFilter, statusFilter]);
 
+  function clearValidation(field: "title" | "body") {
+    if (!validationErrors[field]) return;
+    setValidationErrors((current) => ({ ...current, [field]: false }));
+    setMessage("");
+  }
   function change<K extends keyof ContentDraft>(key: K, value: ContentDraft[K]) {
     setForm((current) => ({ ...current, [key]: value }));
+    if (key === "titleAr") clearValidation("title");
+    if (key === "summaryAr") clearValidation("body");
     setFormDirty(true);
   }
   function closeEditor(skipConfirmation = false, allowBusy = false) {
@@ -203,9 +211,10 @@ export default function ProjectsPage() {
     setAdvancedMode(false);
     setEditing(null);
     setForm({ ...emptyForm, publishedAt: today() });
+    setValidationErrors({});
+    setMessage("");
     setFormDirty(false);
     setNewBlockType("paragraph");
-    setMessage("");
     setModalOpen(true);
   }
   function openEdit(item: SiteContent) {
@@ -237,6 +246,7 @@ export default function ProjectsPage() {
     });
     setNewBlockType("paragraph");
     setMessage("");
+    setValidationErrors({});
     setFormDirty(false);
     setModalOpen(true);
   }
@@ -245,15 +255,18 @@ export default function ProjectsPage() {
     const block: ContentBlock = { id: blockId(), type: newBlockType };
     if (newBlockType === "list") { block.itemsAr = []; block.itemsFr = []; }
     setForm((current) => ({ ...current, blocks: [...current.blocks, block] }));
+    clearValidation("body");
     setFormDirty(true);
   }
   function addQuickBlock(type: "heading" | "paragraph" | "image") {
     const block: ContentBlock = { id: blockId(), type };
     setForm((current) => ({ ...current, blocks: [...current.blocks, block] }));
+    clearValidation("body");
     setFormDirty(true);
   }
   function updateBlock(index: number, patch: Partial<ContentBlock>) {
     setForm((current) => ({ ...current, blocks: current.blocks.map((block, i) => i === index ? { ...block, ...patch } : block) }));
+    clearValidation("body");
     setFormDirty(true);
   }
   function moveBlock(index: number, direction: -1 | 1) {
@@ -306,15 +319,22 @@ export default function ProjectsPage() {
       ? (submitAction === "publish" ? "published" : "draft")
       : form.status;
     if (!form.titleAr.trim()) {
-      setMessage("أضف العنوان الأساسي بالعربية قبل الحفظ. الترجمة الفرنسية اختيارية ويمكن إضافتها لاحقاً.");
-      setMessageTone("notice");
+      setValidationErrors({ title: true, body: false });
+      setMessage("العنوان الرئيسي مطلوب. أدخل عنواناً قبل حفظ المحتوى أو نشره.");
+      setMessageTone("error");
+      document.getElementById(advancedMode ? "content-title-ar" : "quick-content-title")?.focus();
       return;
     }
-    if (saveStatus === "published" && !(form.summaryAr.trim() || hasContent(form.blocks, "ar"))) {
-      setMessage("قبل النشر، أضف ملخصاً أو قسماً نصياً واحداً على الأقل بالعربية.");
-      setMessageTone("notice");
+    const hasPublishContent = Boolean(form.summaryAr.trim() || hasContent(form.blocks, "ar"));
+    if (saveStatus === "published" && !hasPublishContent) {
+      setValidationErrors({ title: false, body: true });
+      setMessage("لا يمكن النشر دون محتوى. أضف ملخصاً أو فقرة نصية أو صورة واحدة على الأقل.");
+      setMessageTone("error");
+      document.getElementById(advancedMode ? "content-section-body" : "quick-content-body")
+        ?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       return;
     }
+    setValidationErrors({});
     const slug = safeSlug(form.slug || form.titleAr || form.titleFr, form.contentType);
     const normalizedSlug = slug.toLocaleLowerCase("en-US");
     const duplicate = items.some((item) =>
@@ -322,7 +342,7 @@ export default function ProjectsPage() {
       !(editing && item.id === editing.id && item.source === editing.source)
     );
     if (duplicate) { setMessage("هذا الرابط مستخدم في محتوى آخر. اختر رابطاً مختلفاً."); setMessageTone("error"); return; }
-    setBusy(true); setMessage("");
+    setBusy(true); setMessage(""); setValidationErrors({});
     const publishedAt = saveStatus === "published" ? (form.publishedAt || today()) : form.publishedAt;
     const data = { ...form, status: saveStatus, slug, publishedAt, sortOrder: Number(form.sortOrder) || 0, updatedAt: serverTimestamp() };
     try {
@@ -491,7 +511,7 @@ export default function ProjectsPage() {
     {(modalOpen || modalClosing) && <AdminModal className="admin-content-editor-modal" title={editing ? "تعديل المحتوى" : "إنشاء محتوى جديد"}
       description="اكتب المقال مباشرة، وانتقل إلى الإعدادات المتقدمة عند الحاجة."
       onClose={closeEditor} closing={modalClosing} preventClose={busy || uploading || modalClosing}>
-      <form className="admin-editor-form admin-content-editor-form" onSubmit={save}
+      <form className="admin-editor-form admin-content-editor-form" noValidate onSubmit={save}
         onKeyDown={(event) => {
           if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
             event.preventDefault();
@@ -512,7 +532,8 @@ export default function ProjectsPage() {
           {!advancedMode && <div className="admin-content-quick-editor">
             <div className="admin-content-quick-headline">
               <AdminField label="العنوان الرئيسي" htmlFor="quick-content-title" required>
-                <input id="quick-content-title" required maxLength={150} value={form.titleAr}
+                <input id="quick-content-title" className={validationErrors.title ? "is-invalid" : ""} aria-invalid={validationErrors.title || undefined}
+                  maxLength={150} value={form.titleAr}
                   onChange={(event) => change("titleAr", event.target.value)} placeholder="اكتب عنوان المقال"/>
                 <CharacterCount value={form.titleAr} max={150}/>
               </AdminField>
@@ -546,7 +567,9 @@ export default function ProjectsPage() {
               </div>
             </section>
 
-            <section className="admin-content-quick-body">
+            <section id="quick-content-body" tabIndex={-1}
+              className={"admin-content-quick-body" + (validationErrors.body ? " is-invalid" : "")}
+              aria-invalid={validationErrors.body || undefined}>
               <div className="admin-content-quick-section-heading">
                 <strong>متن المقال</strong>
                 <span>{form.blocks.filter((block) => block.type === "heading" || block.type === "paragraph" || block.type === "image").length.toLocaleString("ar-DZ")} عناصر</span>
@@ -672,7 +695,8 @@ export default function ProjectsPage() {
             </div>
             <div className="admin-content-primary-fields">
               <AdminField label="العنوان بالعربية" htmlFor="content-title-ar" required hint="عنوان واضح ومباشر. هذا هو الحقل اللغوي الوحيد المطلوب.">
-                <input id="content-title-ar" required maxLength={150} value={form.titleAr} onChange={(e) => change("titleAr", e.target.value)} placeholder="اكتب عنوان المحتوى"/>
+                <input id="content-title-ar" className={validationErrors.title ? "is-invalid" : ""} aria-invalid={validationErrors.title || undefined}
+                  maxLength={150} value={form.titleAr} onChange={(e) => change("titleAr", e.target.value)} placeholder="اكتب عنوان المحتوى"/>
                 <CharacterCount value={form.titleAr} max={150}/>
               </AdminField>
               <AdminField label="عنوان تمهيدي بالعربية" htmlFor="content-subtitle-ar" hint="سطر قصير يضيف سياقاً أو يوضح فكرة العنوان.">
@@ -728,7 +752,8 @@ export default function ProjectsPage() {
             </div>}
           </section>
 
-          <section className="admin-content-editor-section" id="content-section-body">
+          <section className={"admin-content-editor-section" + (validationErrors.body ? " is-invalid" : "")}
+            id="content-section-body" aria-invalid={validationErrors.body || undefined} tabIndex={-1}>
             <div className="admin-content-section-heading">
               <span>04</span><div><h3>بناء المحتوى والأقسام</h3><p>أضف النصوص والصور والقوائم والاقتباسات، ثم رتّبها كما تريد أن تظهر للزائر.</p></div>
               <span className="admin-content-block-count">{form.blocks.length.toLocaleString("ar-DZ")} قسم</span>
@@ -900,7 +925,9 @@ export default function ProjectsPage() {
             {formDirty && !busy && <span className="is-dirty">لديك تغييرات لم تُحفظ بعد.</span>}
           </div>
           <div className="admin-content-editor-footer-actions">
-            {message && <AdminFeedback message={message} tone={messageTone}/>}
+            <div className="admin-content-validation-slot" aria-live="polite">
+              {message && <AdminFeedback message={message} tone={messageTone} className="admin-content-validation-note"/>}
+            </div>
             <div className="admin-modal-actions">
               <AdminButton type="button" variant="outline" onClick={() => closeEditor()} disabled={busy || uploading || modalClosing}>إلغاء</AdminButton>
               {advancedMode
