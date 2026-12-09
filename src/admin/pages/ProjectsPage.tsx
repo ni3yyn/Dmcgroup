@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
-import { addDoc, collection, doc, onSnapshot, serverTimestamp, updateDoc } from "firebase/firestore";
+import { addDoc, collection, doc, getDocs, onSnapshot, query, serverTimestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { isCloudinaryConfigured, uploadCloudinaryImage } from "../../lib/cloudinary";
 import { logAdminActivity, formatAdminDate } from "../data";
 import type { ContentBlock, ContentBlockType, ContentHeroLayout, ContentStatus, ContentType, ContentWidth, SiteContent } from "../../lib/contentModel";
 import { CONTENT_TYPE_LABELS } from "../../lib/contentModel";
+import { DEMO_BATCH_ID, DEMO_CONTENT_ITEMS, DEMO_MEDIA_ITEMS } from "../demoContent";
 import { AdminButton, AdminEmptyState, AdminFeedback, AdminField, AdminLoadingState, AdminModal, AdminPageHeading, AdminSearchInput, AdminSelect, AdminStatusPill } from "../components";
 
 type ContentDraft = Omit<SiteContent, "id" | "source" | "updatedAt" | "createdAt">;
@@ -112,6 +113,7 @@ export default function ProjectsPage() {
   const [message, setMessage] = useState("");
   const [messageTone, setMessageTone] = useState<"error" | "success" | "notice">("error");
   const [loading, setLoading] = useState(true);
+  const [demoBusy, setDemoBusy] = useState(false);
 
   useEffect(() => {
     if (!db) { setMessage("قاعدة البيانات غير متاحة حالياً."); setMessageTone("error"); setLoading(false); return; }
@@ -282,11 +284,99 @@ export default function ProjectsPage() {
     } catch { setMessage("تعذرت أرشفة المحتوى."); setMessageTone("error"); }
   }
 
+
+  async function seedDemoLibrary() {
+    if (!db || demoBusy) return;
+    if (!window.confirm("ستُنشر 15 نموذج محتوى و8 صور تجريبية على الموقع العام. ستظهر عليها تسميات واضحة بأنها أمثلة، والصور روابط مؤقتة وليست ملفات Cloudinary. هل تريد المتابعة؟")) return;
+    setDemoBusy(true);
+    setMessage("");
+    try {
+      const [contentSnapshot, projectSnapshot, mediaSnapshot] = await Promise.all([
+        getDocs(collection(db, "content")),
+        getDocs(collection(db, "projects")),
+        getDocs(collection(db, "media")),
+      ]);
+      const existingSlugs = new Set(
+        [...contentSnapshot.docs, ...projectSnapshot.docs]
+          .map((item) => typeof item.data().slug === "string" ? item.data().slug.toLowerCase() : "")
+          .filter(Boolean)
+      );
+      const existingContentIds = new Set(contentSnapshot.docs.map((item) => item.id));
+      const existingMediaIds = new Set(mediaSnapshot.docs.map((item) => item.id));
+      const contentToAdd = DEMO_CONTENT_ITEMS.filter((item) =>
+        !existingSlugs.has(item.slug.toLowerCase()) && !existingContentIds.has("demo-" + item.slug)
+      );
+      const mediaToAdd = DEMO_MEDIA_ITEMS.filter((item) => !existingMediaIds.has("demo-" + item.publicId.split("/").pop()));
+      if (!contentToAdd.length && !mediaToAdd.length) {
+        setMessage("النماذج التجريبية موجودة مسبقاً. لم تتم إضافة نسخ مكررة.");
+        setMessageTone("notice");
+        return;
+      }
+      const batch = writeBatch(db);
+      for (const item of contentToAdd) {
+        batch.set(doc(db, "content", "demo-" + item.slug), {
+          ...item, demoBatchId: DEMO_BATCH_ID,
+          createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+        });
+      }
+      for (const item of mediaToAdd) {
+        const mediaId = "demo-" + item.publicId.split("/").pop();
+        batch.set(doc(db, "media", mediaId), {
+          ...item, demoBatchId: DEMO_BATCH_ID,
+          createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+      try {
+        await logAdminActivity("demo_content_seeded", "content", DEMO_BATCH_ID,
+          "إضافة نماذج منشورة: " + contentToAdd.length + " محتوى و" + mediaToAdd.length + " صورة تجريبية");
+      } catch { /* Demo data remains saved even if activity logging is unavailable. */ }
+      setMessage("تمت إضافة " + contentToAdd.length + " نموذج محتوى و" + mediaToAdd.length + " صورة. جميع النماذج منشورة وتظهر في الموقع العام.");
+      setMessageTone("success");
+    } catch (error) {
+      setMessage(error instanceof Error ? "تعذرت إضافة النماذج: " + error.message : "تعذرت إضافة النماذج التجريبية.");
+      setMessageTone("error");
+    } finally {
+      setDemoBusy(false);
+    }
+  }
+
+  async function removeDemoLibrary() {
+    if (!db || demoBusy) return;
+    if (!window.confirm("سيتم حذف جميع سجلات النماذج التجريبية التي أضافتها هذه الأداة من المحتوى ومكتبة الوسائط. لن تُحذف أي سجلات أخرى. متابعة؟")) return;
+    setDemoBusy(true);
+    setMessage("");
+    try {
+      const [contentSnapshot, mediaSnapshot] = await Promise.all([
+        getDocs(query(collection(db, "content"), where("demoBatchId", "==", DEMO_BATCH_ID))),
+        getDocs(query(collection(db, "media"), where("demoBatchId", "==", DEMO_BATCH_ID))),
+      ]);
+      const batch = writeBatch(db);
+      contentSnapshot.docs.forEach((item) => batch.delete(item.ref));
+      mediaSnapshot.docs.forEach((item) => batch.delete(item.ref));
+      await batch.commit();
+      try {
+        await logAdminActivity("demo_content_removed", "content", DEMO_BATCH_ID,
+          "حذف النماذج التجريبية: " + contentSnapshot.size + " محتوى و" + mediaSnapshot.size + " صورة");
+      } catch { /* Deletion remains complete even if activity logging is unavailable. */ }
+      setMessage("تم حذف " + contentSnapshot.size + " نموذج محتوى و" + mediaSnapshot.size + " صورة تجريبية.");
+      setMessageTone("success");
+    } catch (error) {
+      setMessage(error instanceof Error ? "تعذر حذف النماذج: " + error.message : "تعذر حذف النماذج التجريبية.");
+      setMessageTone("error");
+    } finally {
+      setDemoBusy(false);
+    }
+  }
+
   const typeCounts = CONTENT_TYPE_LABELS;
   return <div className="admin-page admin-content-page">
     <AdminPageHeading title="إدارة المحتوى" description="أنشئ المشاريع والأخبار والمقالات والإعلانات وفرص العمل من مساحة نشر واحدة.">
       <AdminButton onClick={openNew} icon="＋">إضافة محتوى جديد</AdminButton>
+      <AdminButton variant="outline" onClick={seedDemoLibrary} loading={demoBusy} disabled={loading} icon="✦">إضافة أمثلة منشورة</AdminButton>
+      <AdminButton variant="quiet" onClick={removeDemoLibrary} disabled={demoBusy} icon="×">حذف الأمثلة</AdminButton>
     </AdminPageHeading>
+    <AdminFeedback message="تنبيه: أمثلة المعاينة المنشورة ستكون ظاهرة للزوار. كل سجل موسوم بوضوح بأنه تجريبي، وروابط الصور مؤقتة ويمكن حذف المجموعة من هنا." tone="notice"/>
     {message && !modalOpen && <AdminFeedback message={message} tone={messageTone}/>}
     <div className="admin-content-filters">
       <button type="button" className={typeFilter === "all" ? "is-active" : ""} onClick={() => setTypeFilter("all")}>الكل <small>{items.length}</small></button>
