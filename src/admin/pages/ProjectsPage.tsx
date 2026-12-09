@@ -78,10 +78,22 @@ function normalizeItem(id: string, raw: Record<string, unknown>, source: "conten
   } as SiteContent;
 }
 
+const ARABIC_SLUG_LETTERS: Record<string, string> = {
+  ا: "a", أ: "a", إ: "i", آ: "a", ء: "", ب: "b", ت: "t", ث: "th",
+  ج: "j", ح: "h", خ: "kh", د: "d", ذ: "dh", ر: "r", ز: "z", س: "s",
+  ش: "sh", ص: "s", ض: "d", ط: "t", ظ: "z", ع: "a", غ: "gh", ف: "f",
+  ق: "q", ك: "k", ل: "l", م: "m", ن: "n", ه: "h", و: "w", ي: "y",
+  ى: "a", ة: "a", ؤ: "w", ئ: "y", ٱ: "a",
+};
 function safeSlug(value: string, fallback: string) {
-  const slug = value.trim().toLocaleLowerCase().normalize("NFD")
+  const latinized = Array.from(value.trim()).map((character) => ARABIC_SLUG_LETTERS[character] ?? character).join("");
+  const slug = latinized.toLocaleLowerCase().normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   return slug || fallback + "-" + Date.now().toString(36);
+}
+function CharacterCount({ value, max }: { value: string; max: number }) {
+  const count = value.length;
+  return <span className={"admin-content-character-count" + (count > max * 0.9 ? " is-near-limit" : "")}>{count.toLocaleString("ar-DZ")} / {max.toLocaleString("ar-DZ")}</span>;
 }
 function hasContent(blocks: ContentBlock[], language: "ar" | "fr") {
   return blocks.some((block) => {
@@ -114,6 +126,7 @@ export default function ProjectsPage() {
   const [messageTone, setMessageTone] = useState<"error" | "success" | "notice">("error");
   const [loading, setLoading] = useState(true);
   const [demoBusy, setDemoBusy] = useState(false);
+  const [formDirty, setFormDirty] = useState(false);
 
   useEffect(() => {
     if (!db) { setMessage("قاعدة البيانات غير متاحة حالياً."); setMessageTone("error"); setLoading(false); return; }
@@ -148,10 +161,32 @@ export default function ProjectsPage() {
 
   function change<K extends keyof ContentDraft>(key: K, value: ContentDraft[K]) {
     setForm((current) => ({ ...current, [key]: value }));
+    setFormDirty(true);
+  }
+  function closeEditor() {
+    if (busy || uploading) return;
+    if (formDirty && !window.confirm("لديك تعديلات غير محفوظة. هل تريد إغلاق المحرر وفقدانها؟")) return;
+    setModalOpen(false);
+    setFormDirty(false);
+  }
+  function duplicateBlock(index: number) {
+    setForm((current) => {
+      const original = current.blocks[index];
+      if (!original) return current;
+      const copy: ContentBlock = {
+        ...original,
+        id: blockId(),
+        itemsAr: original.itemsAr ? [...original.itemsAr] : undefined,
+        itemsFr: original.itemsFr ? [...original.itemsFr] : undefined,
+      };
+      return { ...current, blocks: [...current.blocks.slice(0, index + 1), copy, ...current.blocks.slice(index + 1)] };
+    });
+    setFormDirty(true);
   }
   function openNew() {
     setEditing(null);
     setForm({ ...emptyForm, publishedAt: today() });
+    setFormDirty(false);
     setNewBlockType("paragraph");
     setMessage("");
     setModalOpen(true);
@@ -182,6 +217,7 @@ export default function ProjectsPage() {
     });
     setNewBlockType("paragraph");
     setMessage("");
+    setFormDirty(false);
     setModalOpen(true);
   }
 
@@ -189,9 +225,11 @@ export default function ProjectsPage() {
     const block: ContentBlock = { id: blockId(), type: newBlockType };
     if (newBlockType === "list") { block.itemsAr = []; block.itemsFr = []; }
     setForm((current) => ({ ...current, blocks: [...current.blocks, block] }));
+    setFormDirty(true);
   }
   function updateBlock(index: number, patch: Partial<ContentBlock>) {
     setForm((current) => ({ ...current, blocks: current.blocks.map((block, i) => i === index ? { ...block, ...patch } : block) }));
+    setFormDirty(true);
   }
   function moveBlock(index: number, direction: -1 | 1) {
     setForm((current) => {
@@ -201,9 +239,11 @@ export default function ProjectsPage() {
       [next[index], next[target]] = [next[target], next[index]];
       return { ...current, blocks: next };
     });
+    setFormDirty(true);
   }
   function removeBlock(index: number) {
     setForm((current) => ({ ...current, blocks: current.blocks.filter((_, i) => i !== index) }));
+    setFormDirty(true);
   }
 
   async function uploadCover(event: ChangeEvent<HTMLInputElement>) {
@@ -213,6 +253,7 @@ export default function ProjectsPage() {
     try {
       const image = await uploadCloudinaryImage(file, "content");
       change("coverImageUrl", image.secureUrl);
+      setFormDirty(true);
       setMessage("تم رفع صورة الغلاف بنجاح."); setMessageTone("success");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "تعذر رفع الصورة."); setMessageTone("error");
@@ -234,15 +275,17 @@ export default function ProjectsPage() {
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!db || busy || uploading) return;
-    if (!form.titleAr.trim() || !form.titleFr.trim()) {
-      setMessage("أضف العنوان باللغتين العربية والفرنسية."); setMessageTone("notice"); return;
+    if (!form.titleAr.trim()) {
+      setMessage("أضف العنوان الأساسي بالعربية قبل الحفظ. الترجمة الفرنسية اختيارية ويمكن إضافتها لاحقاً.");
+      setMessageTone("notice");
+      return;
     }
-    if (form.status === "published" &&
-      !(form.summaryAr.trim() || hasContent(form.blocks, "ar")) ||
-      form.status === "published" && !(form.summaryFr.trim() || hasContent(form.blocks, "fr"))) {
-      setMessage("قبل النشر، أضف ملخصاً أو محتوى فعلياً باللغتين."); setMessageTone("notice"); return;
+    if (form.status === "published" && !(form.summaryAr.trim() || hasContent(form.blocks, "ar"))) {
+      setMessage("قبل النشر، أضف ملخصاً أو قسماً نصياً واحداً على الأقل بالعربية.");
+      setMessageTone("notice");
+      return;
     }
-    const slug = safeSlug(form.slug || form.titleFr, form.contentType);
+    const slug = safeSlug(form.slug || form.titleAr || form.titleFr, form.contentType);
     const normalizedSlug = slug.toLocaleLowerCase("en-US");
     const duplicate = items.some((item) =>
       item.slug.toLocaleLowerCase("en-US") === normalizedSlug &&
@@ -266,6 +309,7 @@ export default function ProjectsPage() {
           (editing ? "تحديث محتوى: " : "إضافة محتوى: ") + (form.titleAr || form.titleFr));
       } catch { /* Saving publication content must not be reported as failed if the activity log is unavailable. */ }
       setModalOpen(false);
+      setFormDirty(false);
       setMessage(editing ? "تم تحديث المحتوى بنجاح." : "تمت إضافة المحتوى بنجاح.");
       setMessageTone("success");
     } catch {
@@ -416,111 +460,318 @@ export default function ProjectsPage() {
 
     {modalOpen && <AdminModal className="admin-content-editor-modal" title={editing ? "تعديل المحتوى" : "إنشاء محتوى جديد"}
       description="تحكم في النصوص والتخطيط والوسائط، ثم احفظ كمسودة أو انشر مباشرة." onClose={() => setModalOpen(false)} preventClose={busy || uploading}>
-      <form className="admin-editor-form admin-content-editor-form" onSubmit={save}>
-        <div className="admin-form-section-title">التصنيف والحالة</div>
-        <div className="admin-form-grid admin-content-form-grid">
-          <AdminField label="نوع المحتوى" htmlFor="content-type" required><AdminSelect id="content-type" value={form.contentType}
-            onChange={(value) => change("contentType", value as ContentType)} options={typeOptions} placeholder="اختر النوع" ariaLabel="نوع المحتوى"/></AdminField>
-          <AdminField label="حالة النشر" htmlFor="content-status"><AdminSelect id="content-status" value={form.status}
-            onChange={(value) => change("status", value as ContentStatus)} options={[{value:"draft",label:"مسودة"},{value:"published",label:"منشور"},{value:"archived",label:"مؤرشف"}]} placeholder="اختر الحالة" ariaLabel="حالة النشر"/></AdminField>
-          <AdminField label="الرابط المختصر" htmlFor="content-slug" hint="يظهر في رابط صفحة المحتوى، ويفضل أن يكون بأحرف لاتينية."><input id="content-slug" maxLength={100} value={form.slug} onChange={(e) => change("slug", e.target.value)} placeholder="dmc-company-update"/></AdminField>
-          <AdminField label="التصنيف أو القسم" htmlFor="content-category"><input id="content-category" maxLength={80} value={form.category} onChange={(e) => change("category", e.target.value)} placeholder="مثال: أخبار الشركة"/></AdminField>
-          <AdminField label="الوسوم" htmlFor="content-tags" hint="افصل بين الوسوم بفاصلة."><input id="content-tags" maxLength={240} value={form.tags.join(", ")} onChange={(e) => change("tags", e.target.value.split(",").map((tag) => tag.trim()).filter(Boolean))} placeholder="DMC, الجزائر, مشاريع"/></AdminField>
-          <AdminField label="تاريخ النشر" htmlFor="content-published-at"><input id="content-published-at" type="date" value={form.publishedAt} onChange={(e) => change("publishedAt", e.target.value)}/></AdminField>
-          {form.contentType === "job" && <AdminField label="آخر أجل للتقديم" htmlFor="content-expires-at"><input id="content-expires-at" type="date" value={form.expiresAt} onChange={(e) => change("expiresAt", e.target.value)}/></AdminField>}
-          {(form.contentType === "project" || form.contentType === "job") && <AdminField label="الموقع" htmlFor="content-location"><input id="content-location" maxLength={140} value={form.location} onChange={(e) => change("location", e.target.value)} placeholder="المدينة أو الولاية"/></AdminField>}
-          {form.contentType === "project" && <AdminField label="تاريخ الإنجاز" htmlFor="content-completed-at"><input id="content-completed-at" type="date" value={form.completedAt} onChange={(e) => change("completedAt", e.target.value)}/></AdminField>}
-          <AdminField label="ترتيب العرض" htmlFor="content-sort-order"><input id="content-sort-order" type="number" min={0} max={9999} value={form.sortOrder} onChange={(e) => change("sortOrder", Number(e.target.value))}/></AdminField>
-        </div>
-
-        <div className="admin-form-section-title">العنوان والمقدمة · العربية والفرنسية</div>
-        <div className="admin-form-grid">
-          <AdminField label="العنوان بالعربية" htmlFor="content-title-ar" required><input id="content-title-ar" required maxLength={150} value={form.titleAr} onChange={(e) => change("titleAr", e.target.value)}/></AdminField>
-          <AdminField label="العنوان بالفرنسية" htmlFor="content-title-fr" required><input id="content-title-fr" required maxLength={150} value={form.titleFr} onChange={(e) => change("titleFr", e.target.value)}/></AdminField>
-          <AdminField label="عنوان تمهيدي بالعربية" htmlFor="content-subtitle-ar"><input id="content-subtitle-ar" maxLength={220} value={form.subtitleAr} onChange={(e) => change("subtitleAr", e.target.value)}/></AdminField>
-          <AdminField label="Sous-titre en français" htmlFor="content-subtitle-fr"><input id="content-subtitle-fr" maxLength={220} value={form.subtitleFr} onChange={(e) => change("subtitleFr", e.target.value)}/></AdminField>
-          <AdminField label="الملخص بالعربية" htmlFor="content-summary-ar"><textarea id="content-summary-ar" rows={3} maxLength={420} value={form.summaryAr} onChange={(e) => change("summaryAr", e.target.value)}/></AdminField>
-          <AdminField label="Résumé en français" htmlFor="content-summary-fr"><textarea id="content-summary-fr" rows={3} maxLength={420} value={form.summaryFr} onChange={(e) => change("summaryFr", e.target.value)}/></AdminField>
-        </div>
-
-        <div className="admin-form-section-title">صورة الغلاف</div>
-        <div className="admin-content-cover">
-          {form.coverImageUrl && <img src={form.coverImageUrl} alt="معاينة صورة الغلاف"/>}
-          <div><label className="admin-upload-button">{uploading ? "جارٍ الرفع..." : form.coverImageUrl ? "استبدال صورة الغلاف" : "رفع صورة الغلاف"}
-            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading || !isCloudinaryConfigured} onChange={uploadCover}/></label>
-            <small>{isCloudinaryConfigured ? "JPG / PNG / WebP / AVIF · حتى 8 ميغابايت" : "إعدادات Cloudinary غير مكتملة."}</small></div>
-        </div>
-        <div className="admin-form-grid">
-          <AdminField label="النص البديل للصورة بالعربية" htmlFor="content-cover-alt-ar"><input id="content-cover-alt-ar" maxLength={180} value={form.coverImageAltAr} onChange={(e) => change("coverImageAltAr", e.target.value)}/></AdminField>
-          <AdminField label="النص البديل للصورة بالفرنسية" htmlFor="content-cover-alt-fr"><input id="content-cover-alt-fr" maxLength={180} value={form.coverImageAltFr} onChange={(e) => change("coverImageAltFr", e.target.value)}/></AdminField>
-        </div>
-
-        <div className="admin-form-section-title">بناء المقال وترتيب أقسامه</div>
-        <p className="admin-content-help">أضف الأقسام بالترتيب الذي تريد ظهوره للزائر. لكل نص نسخة عربية وأخرى فرنسية، ويمكن تحريك الأقسام بعد إضافتها.</p>
-        <div className="admin-block-add-row">
-          <AdminSelect value={newBlockType} onChange={(value) => setNewBlockType(value as ContentBlockType)} options={blockOptions} placeholder="نوع القسم" ariaLabel="نوع قسم المقال"/>
-          <AdminButton type="button" variant="outline" onClick={addBlock} icon="＋">إضافة قسم</AdminButton>
-        </div>
-        {form.blocks.length === 0 ? <div className="admin-block-empty">لم تضف أقساماً بعد. أضف فقرة أو عنواناً أو صورة لبدء بناء المقال.</div> :
-          <div className="admin-content-block-list">{form.blocks.map((block, index) => <section className="admin-content-block-editor" key={block.id}>
-            <div className="admin-content-block-heading"><strong>{String(index + 1).padStart(2, "0")} · {blockLabels[block.type]}</strong>
-              <div><button type="button" disabled={index === 0} onClick={() => moveBlock(index, -1)} aria-label="تحريك القسم للأعلى">↑</button>
-                <button type="button" disabled={index === form.blocks.length - 1} onClick={() => moveBlock(index, 1)} aria-label="تحريك القسم للأسفل">↓</button>
-                <button type="button" className="is-remove" onClick={() => removeBlock(index)} aria-label="حذف القسم">×</button></div>
+    {modalOpen && <AdminModal className="admin-content-editor-modal" title={editing ? "تعديل المحتوى" : "إنشاء محتوى جديد"}
+      description="محرر منظم خطوة بخطوة. اكتب المحتوى الأساسي بالعربية، وأضف الفرنسية لاحقاً عند توفر الترجمة."
+      onClose={closeEditor} preventClose={busy || uploading}>
+      <form className="admin-editor-form admin-content-editor-form" onSubmit={save}
+        onKeyDown={(event) => {
+          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+            event.preventDefault();
+            event.currentTarget.requestSubmit();
+          }
+        }}>
+        <div className="admin-content-editor-scroll">
+          <div className="admin-content-editor-welcome">
+            <div>
+              <span className="admin-content-editor-kicker">{editing ? "مساحة تحرير المحتوى" : "مساحة إنشاء المحتوى"}</span>
+              <h3>{editing ? "راجع المحتوى وحدّثه" : "لنبدأ بتجهيز المحتوى"}</h3>
+              <p>الحقول العربية هي الأساس. كل حقول الفرنسية اختيارية ولا تمنع الحفظ أو النشر.</p>
             </div>
-            <div className="admin-form-grid admin-content-block-grid">
-              <AdminField label="نوع القسم" htmlFor={"content-block-type-" + block.id}>
-                <AdminSelect id={"content-block-type-" + block.id} value={block.type} onChange={(value) => updateBlock(index, { type: value as ContentBlockType })}
-                  options={blockOptions} placeholder="نوع القسم" ariaLabel="نوع قسم المحتوى"/>
+            <div className="admin-content-editor-summary">
+              <span className={"admin-content-editor-status-dot is-" + form.status}/>
+              <strong>{statusLabels[form.status]}</strong>
+              <small>{form.blocks.length.toLocaleString("ar-DZ")} قسم</small>
+            </div>
+          </div>
+
+          <section className="admin-content-editor-section" id="content-section-basics">
+            <div className="admin-content-section-heading">
+              <span>01</span><div><h3>هوية المحتوى</h3><p>حدد نوع المادة وحالتها ومعلومات تنظيمها داخل الموقع.</p></div>
+            </div>
+            <div className="admin-form-grid admin-content-form-grid">
+              <AdminField label="نوع المحتوى" htmlFor="content-type" required hint="اختر النوع الأقرب لطبيعة المادة.">
+                <AdminSelect id="content-type" value={form.contentType} onChange={(value) => change("contentType", value as ContentType)} options={typeOptions} placeholder="اختر نوع المحتوى" ariaLabel="نوع المحتوى"/>
               </AdminField>
-              {block.type === "image" ? <>
-                <AdminField label="رابط الصورة" htmlFor={"content-block-image-" + block.id}><input id={"content-block-image-" + block.id} value={block.imageUrl || ""} onChange={(e) => updateBlock(index, { imageUrl: e.target.value })} placeholder="https://..."/></AdminField>
-                <div className="admin-content-inline-upload"><label className="admin-upload-button">رفع صورة داخل المقال
-                  <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading || !isCloudinaryConfigured} onChange={(e) => uploadBlockImage(index, e)}/></label>
-                  {block.imageUrl && <img src={block.imageUrl} alt="معاينة الصورة داخل المقال"/>}</div>
-                <AdminField label="وصف الصورة بالعربية" htmlFor={"content-block-alt-ar-" + block.id}><input id={"content-block-alt-ar-" + block.id} value={block.imageAltAr || ""} onChange={(e) => updateBlock(index, { imageAltAr: e.target.value })}/></AdminField>
-                <AdminField label="Description de l'image" htmlFor={"content-block-alt-fr-" + block.id}><input id={"content-block-alt-fr-" + block.id} value={block.imageAltFr || ""} onChange={(e) => updateBlock(index, { imageAltFr: e.target.value })}/></AdminField>
-                <AdminField label="تعليق الصورة بالعربية" htmlFor={"content-block-caption-ar-" + block.id}><input id={"content-block-caption-ar-" + block.id} value={block.captionAr || ""} onChange={(e) => updateBlock(index, { captionAr: e.target.value })}/></AdminField>
-                <AdminField label="Légende de l'image" htmlFor={"content-block-caption-fr-" + block.id}><input id={"content-block-caption-fr-" + block.id} value={block.captionFr || ""} onChange={(e) => updateBlock(index, { captionFr: e.target.value })}/></AdminField>
-              </> : block.type === "list" ? <>
-                <AdminField label="العناصر بالعربية · كل عنصر في سطر" htmlFor={"content-block-list-ar-" + block.id}><textarea id={"content-block-list-ar-" + block.id} rows={4} value={(block.itemsAr || []).join("\n")} onChange={(e) => updateBlock(index, { itemsAr: e.target.value.split("\n") })}/></AdminField>
-                <AdminField label="Éléments en français · un par ligne" htmlFor={"content-block-list-fr-" + block.id}><textarea id={"content-block-list-fr-" + block.id} rows={4} value={(block.itemsFr || []).join("\n")} onChange={(e) => updateBlock(index, { itemsFr: e.target.value.split("\n") })}/></AdminField>
-              </> : block.type === "divider" ? <p className="admin-content-help">سيظهر فاصل بصري بسيط بين الأقسام.</p> : <>
-                <AdminField label={block.type === "heading" ? "العنوان بالعربية" : block.type === "quote" ? "الاقتباس بالعربية" : "النص بالعربية"}
-                  htmlFor={"content-block-ar-" + block.id}><textarea id={"content-block-ar-" + block.id} rows={block.type === "heading" ? 2 : 4} value={block.textAr || ""} onChange={(e) => updateBlock(index, { textAr: e.target.value })}/></AdminField>
-                <AdminField label={block.type === "heading" ? "Titre en français" : block.type === "quote" ? "Citation en français" : "Texte en français"}
-                  htmlFor={"content-block-fr-" + block.id}><textarea id={"content-block-fr-" + block.id} rows={block.type === "heading" ? 2 : 4} value={block.textFr || ""} onChange={(e) => updateBlock(index, { textFr: e.target.value })}/></AdminField>
-              </>}
+              <AdminField label="حالة النشر" htmlFor="content-status" hint="المسودة لا تظهر للزوار.">
+                <AdminSelect id="content-status" value={form.status} onChange={(value) => change("status", value as ContentStatus)}
+                  options={[{value:"draft",label:"مسودة"},{value:"published",label:"منشور"},{value:"archived",label:"مؤرشف"}]} placeholder="اختر حالة النشر" ariaLabel="حالة النشر"/>
+              </AdminField>
+              <AdminField label="التصنيف أو القسم" htmlFor="content-category" hint="مثال: خدمات التنظيف، أخبار الشركة، إدارة المرافق.">
+                <input id="content-category" maxLength={80} value={form.category} onChange={(e) => change("category", e.target.value)} placeholder="اكتب اسم التصنيف"/>
+              </AdminField>
+              <AdminField label="تاريخ النشر" htmlFor="content-published-at" hint="يُستخدم في بطاقة المحتوى وصفحته.">
+                <input id="content-published-at" type="date" value={form.publishedAt} onChange={(e) => change("publishedAt", e.target.value)}/>
+              </AdminField>
+              {(form.contentType === "project" || form.contentType === "job") && <AdminField label="الموقع" htmlFor="content-location" hint="المدينة أو الولاية أو نطاق العمل.">
+                <input id="content-location" maxLength={140} value={form.location} onChange={(e) => change("location", e.target.value)} placeholder="مثال: الجزائر العاصمة"/>
+              </AdminField>}
+              {form.contentType === "project" && <AdminField label="تاريخ الإنجاز" htmlFor="content-completed-at">
+                <input id="content-completed-at" type="date" value={form.completedAt} onChange={(e) => change("completedAt", e.target.value)}/>
+              </AdminField>}
+              {form.contentType === "job" && <AdminField label="آخر أجل للتقديم" htmlFor="content-expires-at" hint="بعد هذا التاريخ لن تظهر الفرصة ضمن الوظائف المنشورة.">
+                <input id="content-expires-at" type="date" value={form.expiresAt} onChange={(e) => change("expiresAt", e.target.value)}/>
+              </AdminField>}
+              <AdminField label="ترتيب العرض" htmlFor="content-sort-order" hint="الأرقام الأصغر تظهر أولاً عند تساوي التاريخ.">
+                <input id="content-sort-order" type="number" min={0} max={9999} value={form.sortOrder} onChange={(e) => change("sortOrder", Number(e.target.value))}/>
+              </AdminField>
+              <AdminField label="الوسوم" htmlFor="content-tags" hint="افصل بين الوسوم بفاصلة.">
+                <input id="content-tags" maxLength={240} value={form.tags.join(", ")} onChange={(e) => change("tags", e.target.value.split(",").map((tag) => tag.trim()).filter(Boolean))} placeholder="DMC, الجزائر, التنظيف"/>
+              </AdminField>
             </div>
-          </section>)}</div>}
+            <div className="admin-content-slug-row">
+              <AdminField label="الرابط المختصر" htmlFor="content-slug" hint="يُستخدم في رابط الصفحة. اتركه فارغاً لتوليده تلقائياً من العنوان العربي.">
+                <input id="content-slug" maxLength={100} value={form.slug} onChange={(e) => change("slug", e.target.value)} placeholder={form.titleAr ? safeSlug(form.titleAr, form.contentType) : "dmc-company-update"}/>
+              </AdminField>
+              <div className="admin-content-slug-preview">
+                <span>معاينة الرابط</span><code dir="ltr">/{form.slug.trim() ? safeSlug(form.slug, form.contentType) : (form.titleAr.trim() ? safeSlug(form.titleAr, form.contentType) : "رابط-المحتوى")}</code>
+                {form.titleAr.trim() && !form.slug.trim() && <button type="button" onClick={() => change("slug", safeSlug(form.titleAr, form.contentType))}>استخدام الرابط المقترح</button>}
+              </div>
+            </div>
+          </section>
 
-        <div className="admin-form-section-title">تخطيط صفحة المقال</div>
-        <div className="admin-form-grid">
-          <AdminField label="تصميم رأس المقال" htmlFor="content-hero-layout"><AdminSelect id="content-hero-layout" value={form.heroLayout}
-            onChange={(value) => change("heroLayout", value as ContentHeroLayout)} options={layoutOptions} placeholder="اختر التصميم" ariaLabel="تصميم رأس المقال"/></AdminField>
-          <AdminField label="عرض منطقة القراءة" htmlFor="content-width"><AdminSelect id="content-width" value={form.contentWidth}
-            onChange={(value) => change("contentWidth", value as ContentWidth)} options={widthOptions} placeholder="اختر العرض" ariaLabel="عرض المقال"/></AdminField>
-          <AdminField label="اسم الكاتب بالعربية" htmlFor="content-author-ar"><input id="content-author-ar" maxLength={100} value={form.authorAr} onChange={(e) => change("authorAr", e.target.value)}/></AdminField>
-          <AdminField label="Nom de l'auteur" htmlFor="content-author-fr"><input id="content-author-fr" maxLength={100} value={form.authorFr} onChange={(e) => change("authorFr", e.target.value)}/></AdminField>
-        </div>
-        <div className="admin-content-toggles">
-          <label><input type="checkbox" checked={form.showCoverImage} onChange={(e) => change("showCoverImage", e.target.checked)}/> عرض صورة الغلاف</label>
-          <label><input type="checkbox" checked={form.showPublishedDate} onChange={(e) => change("showPublishedDate", e.target.checked)}/> عرض تاريخ النشر</label>
-          <label><input type="checkbox" checked={form.showAuthor} onChange={(e) => change("showAuthor", e.target.checked)}/> عرض اسم الكاتب</label>
-          <label><input type="checkbox" checked={form.featured} onChange={(e) => change("featured", e.target.checked)}/> تثبيت المحتوى ضمن المميز</label>
+          <section className="admin-content-editor-section" id="content-section-copy">
+            <div className="admin-content-section-heading">
+              <span>02</span><div><h3>العنوان والمقدمة</h3><p>اكتب النسخة العربية الأساسية. يمكنك ترك الفرنسية فارغة وإضافتها لاحقاً.</p></div>
+            </div>
+            <div className="admin-content-primary-fields">
+              <AdminField label="العنوان بالعربية" htmlFor="content-title-ar" required hint="عنوان واضح ومباشر. هذا هو الحقل اللغوي الوحيد المطلوب.">
+                <input id="content-title-ar" required maxLength={150} value={form.titleAr} onChange={(e) => change("titleAr", e.target.value)} placeholder="اكتب عنوان المحتوى"/>
+                <CharacterCount value={form.titleAr} max={150}/>
+              </AdminField>
+              <AdminField label="عنوان تمهيدي بالعربية" htmlFor="content-subtitle-ar" hint="سطر قصير يضيف سياقاً أو يوضح فكرة العنوان.">
+                <input id="content-subtitle-ar" maxLength={220} value={form.subtitleAr} onChange={(e) => change("subtitleAr", e.target.value)} placeholder="عنوان فرعي اختياري"/>
+                <CharacterCount value={form.subtitleAr} max={220}/>
+              </AdminField>
+              <AdminField label="الملخص بالعربية" htmlFor="content-summary-ar" hint="يظهر في بطاقات المستجدات ويساعد الزائر على فهم المحتوى سريعاً.">
+                <textarea id="content-summary-ar" rows={4} maxLength={420} value={form.summaryAr} onChange={(e) => change("summaryAr", e.target.value)} placeholder="اكتب ملخصاً موجزاً ومفيداً..."/>
+                <CharacterCount value={form.summaryAr} max={420}/>
+              </AdminField>
+            </div>
+            <details className="admin-content-optional-translation" open={Boolean(form.titleFr || form.subtitleFr || form.summaryFr)}>
+              <summary><span><strong>النسخة الفرنسية</strong><small>اختيارية بالكامل — يمكن إضافتها أو ترجمتها آلياً لاحقاً.</small></span><em>إظهار / إخفاء</em></summary>
+              <div className="admin-content-translation-grid">
+                <AdminField label="العنوان بالفرنسية" htmlFor="content-title-fr"><input id="content-title-fr" maxLength={150} value={form.titleFr} onChange={(e) => change("titleFr", e.target.value)} placeholder="Titre français (facultatif)"/></AdminField>
+                <AdminField label="Sous-titre en français" htmlFor="content-subtitle-fr"><input id="content-subtitle-fr" maxLength={220} value={form.subtitleFr} onChange={(e) => change("subtitleFr", e.target.value)} placeholder="Sous-titre facultatif"/></AdminField>
+                <AdminField label="Résumé en français" htmlFor="content-summary-fr"><textarea id="content-summary-fr" rows={4} maxLength={420} value={form.summaryFr} onChange={(e) => change("summaryFr", e.target.value)} placeholder="Résumé facultatif..."/></AdminField>
+              </div>
+            </details>
+          </section>
+
+          <section className="admin-content-editor-section" id="content-section-cover">
+            <div className="admin-content-section-heading">
+              <span>03</span><div><h3>صورة الغلاف</h3><p>الصورة الرئيسية التي تظهر في بطاقة المحتوى ورأس صفحته.</p></div>
+            </div>
+            <div className="admin-content-cover-workspace">
+              <div className="admin-content-cover-preview">
+                {form.coverImageUrl ? <img src={form.coverImageUrl} alt={form.coverImageAltAr || "معاينة صورة الغلاف"} onError={(event) => { event.currentTarget.dataset.imageError = "true"; }}/> :
+                  <div className="admin-content-cover-empty"><span> DMC </span><strong>لا توجد صورة غلاف</strong><small>يمكنك رفع صورة أو لصق رابط مباشر.</small></div>}
+              </div>
+              <div className="admin-content-cover-controls">
+                <label className={"admin-upload-button" + (!isCloudinaryConfigured || uploading ? " is-disabled" : "")}>
+                  {uploading ? "جارٍ رفع الصورة..." : form.coverImageUrl ? "استبدال صورة الغلاف" : "رفع صورة الغلاف"}
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading || !isCloudinaryConfigured} onChange={uploadCover}/>
+                </label>
+                <AdminField label="أو الصق رابط الصورة" htmlFor="content-cover-url" hint="استخدم رابط HTTPS مباشر لصورة يمكن عرضها علناً.">
+                  <input id="content-cover-url" type="url" value={form.coverImageUrl} onChange={(e) => change("coverImageUrl", e.target.value)} placeholder="https://example.com/image.jpg"/>
+                </AdminField>
+                {form.coverImageUrl && <AdminButton variant="quiet" type="button" onClick={() => change("coverImageUrl", "")}>إزالة صورة الغلاف</AdminButton>}
+                <p className="admin-content-upload-note">{isCloudinaryConfigured ? "JPG أو PNG أو WebP أو AVIF · الحد الأقصى 8 ميغابايت." : "رفع الصور غير مهيأ حالياً؛ يمكنك لصق رابط صورة بدلاً من ذلك."}</p>
+              </div>
+            </div>
+            {form.coverImageUrl && <div className="admin-form-grid admin-content-form-grid">
+              <AdminField label="النص البديل للصورة بالعربية" htmlFor="content-cover-alt-ar" hint="وصف موجز لما يظهر فعلياً في الصورة.">
+                <input id="content-cover-alt-ar" maxLength={180} value={form.coverImageAltAr} onChange={(e) => change("coverImageAltAr", e.target.value)} placeholder="مثال: مدخل مبنى حديث"/>
+              </AdminField>
+              <details className="admin-content-inline-translation" open={Boolean(form.coverImageAltFr)}>
+                <summary>الوصف الفرنسي اختياري</summary>
+                <AdminField label="Texte alternatif en français" htmlFor="content-cover-alt-fr">
+                  <input id="content-cover-alt-fr" maxLength={180} value={form.coverImageAltFr} onChange={(e) => change("coverImageAltFr", e.target.value)} placeholder="Description de l'image (facultatif)"/>
+                </AdminField>
+              </details>
+            </div>}
+          </section>
+
+          <section className="admin-content-editor-section" id="content-section-body">
+            <div className="admin-content-section-heading">
+              <span>04</span><div><h3>بناء المحتوى والأقسام</h3><p>أضف النصوص والصور والقوائم والاقتباسات، ثم رتّبها كما تريد أن تظهر للزائر.</p></div>
+              <span className="admin-content-block-count">{form.blocks.length.toLocaleString("ar-DZ")} قسم</span>
+            </div>
+            <div className="admin-content-block-toolbar">
+              <AdminField label="نوع القسم الجديد" htmlFor="content-new-block-type">
+                <AdminSelect id="content-new-block-type" value={newBlockType} onChange={(value) => setNewBlockType(value as ContentBlockType)} options={blockOptions} placeholder="اختر نوع القسم" ariaLabel="نوع القسم الجديد"/>
+              </AdminField>
+              <AdminButton type="button" variant="outline" onClick={addBlock} icon="＋">إضافة القسم</AdminButton>
+            </div>
+            <div className="admin-content-block-shortcuts">
+              <span>إضافة سريعة:</span>
+              {(["paragraph","heading","image","list","quote","callout","divider"] as ContentBlockType[]).map((type) =>
+                <button type="button" key={type} onClick={() => {
+                  const block: ContentBlock = { id:blockId(), type };
+                  if (type === "list") { block.itemsAr=[]; block.itemsFr=[]; }
+                  setForm((current) => ({...current,blocks:[...current.blocks,block]}));
+                  setFormDirty(true);
+                }}>{blockLabels[type]} <i>＋</i></button>
+              )}
+            </div>
+            {form.blocks.length === 0 ? <div className="admin-block-empty">
+              <strong>لم تضف أي أقسام بعد</strong><span>ابدأ بفقرة نصية، ثم أضف عناوين أو صوراً أو قوائم لتنظيم الصفحة.</span>
+            </div> :
+              <div className="admin-content-block-list">{form.blocks.map((block, index) => <section className="admin-content-block-editor" key={block.id}>
+                <div className="admin-content-block-heading">
+                  <div className="admin-content-block-title"><span>{String(index + 1).padStart(2,"0")}</span><div><strong>{blockLabels[block.type]}</strong><small>{block.type === "image" ? "وسائط مرئية" : block.type === "divider" ? "فاصل بين الأقسام" : "محتوى نصي"}</small></div></div>
+                  <div className="admin-content-block-actions">
+                    <button type="button" disabled={index === 0} onClick={() => moveBlock(index,-1)} aria-label="تحريك القسم للأعلى" title="تحريك للأعلى">↑</button>
+                    <button type="button" disabled={index === form.blocks.length - 1} onClick={() => moveBlock(index,1)} aria-label="تحريك القسم للأسفل" title="تحريك للأسفل">↓</button>
+                    <button type="button" onClick={() => duplicateBlock(index)} aria-label="نسخ القسم" title="نسخ القسم">⧉</button>
+                    <button type="button" className="is-remove" onClick={() => removeBlock(index)} aria-label="حذف القسم" title="حذف القسم">×</button>
+                  </div>
+                </div>
+                <div className="admin-content-block-editor-body">
+                  {block.type === "image" ? <>
+                    <div className="admin-content-block-image-row">
+                      <AdminField label="رابط الصورة" htmlFor={"content-block-image-" + block.id}>
+                        <input id={"content-block-image-" + block.id} type="url" value={block.imageUrl || ""} onChange={(e) => updateBlock(index,{imageUrl:e.target.value})} placeholder="https://example.com/image.jpg"/>
+                      </AdminField>
+                      <label className={"admin-upload-button" + (!isCloudinaryConfigured || uploading ? " is-disabled" : "")}>رفع صورة من الجهاز
+                        <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading || !isCloudinaryConfigured} onChange={(e) => uploadBlockImage(index,e)}/>
+                      </label>
+                    </div>
+                    {block.imageUrl && <img className="admin-content-block-image-preview" src={block.imageUrl} alt={block.imageAltAr || "معاينة صورة القسم"}/>}
+                    <div className="admin-form-grid admin-content-block-grid">
+                      <AdminField label="وصف الصورة بالعربية" htmlFor={"content-block-alt-ar-" + block.id}>
+                        <input id={"content-block-alt-ar-" + block.id} value={block.imageAltAr || ""} onChange={(e) => updateBlock(index,{imageAltAr:e.target.value})} placeholder="وصف ما يظهر في الصورة"/>
+                      </AdminField>
+                      <AdminField label="تعليق الصورة بالعربية" htmlFor={"content-block-caption-ar-" + block.id}>
+                        <input id={"content-block-caption-ar-" + block.id} value={block.captionAr || ""} onChange={(e) => updateBlock(index,{captionAr:e.target.value})} placeholder="تعليق يظهر أسفل الصورة"/>
+                      </AdminField>
+                    </div>
+                    <details className="admin-content-optional-translation" open={Boolean(block.imageAltFr || block.captionFr)}>
+                      <summary><span><strong>بيانات الصورة بالفرنسية</strong><small>اختيارية ويمكن إضافتها لاحقاً.</small></span><em>إظهار / إخفاء</em></summary>
+                      <div className="admin-content-translation-grid">
+                        <AdminField label="Description de l'image" htmlFor={"content-block-alt-fr-" + block.id}>
+                          <input id={"content-block-alt-fr-" + block.id} value={block.imageAltFr || ""} onChange={(e) => updateBlock(index,{imageAltFr:e.target.value})}/>
+                        </AdminField>
+                        <AdminField label="Légende de l'image" htmlFor={"content-block-caption-fr-" + block.id}>
+                          <input id={"content-block-caption-fr-" + block.id} value={block.captionFr || ""} onChange={(e) => updateBlock(index,{captionFr:e.target.value})}/>
+                        </AdminField>
+                      </div>
+                    </details>
+                  </> : block.type === "list" ? <>
+                    <AdminField label="عناصر القائمة بالعربية" htmlFor={"content-block-list-ar-" + block.id} hint="اكتب كل عنصر في سطر مستقل.">
+                      <textarea id={"content-block-list-ar-" + block.id} rows={4} value={(block.itemsAr || []).join("\n")} onChange={(e) => updateBlock(index,{itemsAr:e.target.value.split("\n")})} placeholder={"العنصر الأول\nالعنصر الثاني\nالعنصر الثالث"}/>
+                    </AdminField>
+                    <details className="admin-content-optional-translation" open={Boolean(block.itemsFr?.some(Boolean))}>
+                      <summary><span><strong>القائمة بالفرنسية</strong><small>اختيارية بالكامل.</small></span><em>إظهار / إخفاء</em></summary>
+                      <AdminField label="Éléments en français" htmlFor={"content-block-list-fr-" + block.id}>
+                        <textarea id={"content-block-list-fr-" + block.id} rows={4} value={(block.itemsFr || []).join("\n")} onChange={(e) => updateBlock(index,{itemsFr:e.target.value.split("\n")})} placeholder="Un élément par ligne"/>
+                      </AdminField>
+                    </details>
+                  </> : block.type === "divider" ? <div className="admin-content-divider-preview"><span/><small>سيظهر فاصل رفيع بين هذا القسم والقسم التالي.</small></div> : <>
+                    <AdminField label={block.type === "heading" ? "العنوان الفرعي بالعربية" : block.type === "quote" ? "نص الاقتباس بالعربية" : "النص بالعربية"}
+                      htmlFor={"content-block-ar-" + block.id} hint={block.type === "paragraph" ? "يمكن استخدام فقرات متعددة لبناء نص مريح للقراءة." : undefined}>
+                      <textarea id={"content-block-ar-" + block.id} rows={block.type === "heading" ? 2 : 4} value={block.textAr || ""} onChange={(e) => updateBlock(index,{textAr:e.target.value})}
+                        placeholder={block.type === "heading" ? "عنوان يوضح الفكرة التالية" : block.type === "quote" ? "اكتب الاقتباس هنا..." : block.type === "callout" ? "اكتب الملاحظة التي تريد إبرازها..." : "اكتب الفقرة هنا..."}/>
+                    </AdminField>
+                    <details className="admin-content-optional-translation" open={Boolean(block.textFr)}>
+                      <summary><span><strong>النسخة الفرنسية لهذا القسم</strong><small>اختيارية — لا تؤثر على إمكانية النشر.</small></span><em>إظهار / إخفاء</em></summary>
+                      <AdminField label={block.type === "heading" ? "Titre en français" : block.type === "quote" ? "Citation en français" : "Texte en français"}
+                        htmlFor={"content-block-fr-" + block.id}>
+                        <textarea id={"content-block-fr-" + block.id} rows={block.type === "heading" ? 2 : 4} value={block.textFr || ""} onChange={(e) => updateBlock(index,{textFr:e.target.value})}/>
+                      </AdminField>
+                    </details>
+                  </>}
+                </div>
+              </section>)}</div>}
+          </section>
+
+          <section className="admin-content-editor-section" id="content-section-layout">
+            <div className="admin-content-section-heading">
+              <span>05</span><div><h3>شكل صفحة المحتوى</h3><p>تحكم في شكل رأس الصفحة وعرض القراءة والعناصر الإضافية.</p></div>
+            </div>
+            <div className="admin-content-choice-group">
+              <strong>تصميم رأس الصفحة</strong>
+              <div className="admin-content-choice-grid admin-content-layout-choices">
+                {[
+                  {value:"editorial",label:"تحريري",description:"عنوان وصورة أسفل النص",icon:"▤"},
+                  {value:"immersive",label:"صورة ممتدة",description:"صورة خلف العنوان",icon:"▧"},
+                  {value:"compact",label:"موجز",description:"رأس أصغر ومباشر",icon:"☰"},
+                ].map((option) => <button type="button" key={option.value} className={form.heroLayout===option.value?"is-selected":""}
+                  aria-pressed={form.heroLayout===option.value} onClick={() => change("heroLayout",option.value as ContentHeroLayout)}>
+                  <i>{option.icon}</i><strong>{option.label}</strong><small>{option.description}</small>
+                </button>)}
+              </div>
+            </div>
+            <div className="admin-content-choice-group">
+              <strong>عرض منطقة القراءة</strong>
+              <div className="admin-content-choice-grid admin-content-width-choices">
+                {[
+                  {value:"narrow",label:"ضيّق",description:"للمقالات الطويلة"},
+                  {value:"standard",label:"قياسي",description:"مناسب لمعظم المحتوى"},
+                  {value:"wide",label:"عريض",description:"للصور والمحتوى الممتد"},
+                ].map((option) => <button type="button" key={option.value} className={form.contentWidth===option.value?"is-selected":""}
+                  aria-pressed={form.contentWidth===option.value} onClick={() => change("contentWidth",option.value as ContentWidth)}>
+                  <span className={"admin-content-width-diagram is-" + option.value}><i/></span><strong>{option.label}</strong><small>{option.description}</small>
+                </button>)}
+              </div>
+            </div>
+            <div className="admin-content-toggles">
+              <label><input type="checkbox" checked={form.showCoverImage} onChange={(e) => change("showCoverImage",e.target.checked)}/><span><strong>عرض صورة الغلاف</strong><small>إظهار الصورة أعلى صفحة المحتوى.</small></span></label>
+              <label><input type="checkbox" checked={form.showPublishedDate} onChange={(e) => change("showPublishedDate",e.target.checked)}/><span><strong>عرض تاريخ النشر</strong><small>إظهار التاريخ بجانب التصنيف.</small></span></label>
+              <label><input type="checkbox" checked={form.showAuthor} onChange={(e) => change("showAuthor",e.target.checked)}/><span><strong>عرض اسم الكاتب</strong><small>إظهار اسم الكاتب في رأس الصفحة.</small></span></label>
+              <label><input type="checkbox" checked={form.featured} onChange={(e) => change("featured",e.target.checked)}/><span><strong>تثبيت ضمن المميز</strong><small>تقديم المحتوى في ترتيب المستجدات.</small></span></label>
+            </div>
+            <div className="admin-form-grid admin-content-form-grid admin-content-author-fields">
+              <AdminField label="اسم الكاتب بالعربية" htmlFor="content-author-ar"><input id="content-author-ar" maxLength={100} value={form.authorAr} onChange={(e) => change("authorAr",e.target.value)} placeholder="اسم الكاتب أو الفريق"/></AdminField>
+              <details className="admin-content-inline-translation" open={Boolean(form.authorFr)}>
+                <summary>اسم الكاتب بالفرنسية اختياري</summary>
+                <AdminField label="Nom de l'auteur" htmlFor="content-author-fr"><input id="content-author-fr" maxLength={100} value={form.authorFr} onChange={(e) => change("authorFr",e.target.value)}/></AdminField>
+              </details>
+            </div>
+          </section>
+
+          <section className="admin-content-editor-section" id="content-section-seo">
+            <div className="admin-content-section-heading">
+              <span>06</span><div><h3>الظهور في محركات البحث</h3><p>هذه الحقول اختيارية. عند تركها فارغة يُستخدم العنوان والملخص الأساسيان.</p></div>
+            </div>
+            <div className="admin-content-primary-fields admin-content-seo-fields">
+              <AdminField label="عنوان SEO بالعربية" htmlFor="content-seo-title-ar" hint="يفضل عنواناً واضحاً ومختصراً لا يتجاوز 70 حرفاً.">
+                <input id="content-seo-title-ar" maxLength={70} value={form.seoTitleAr} onChange={(e) => change("seoTitleAr",e.target.value)} placeholder="اتركه فارغاً لاستخدام عنوان المحتوى"/>
+                <CharacterCount value={form.seoTitleAr} max={70}/>
+              </AdminField>
+              <AdminField label="وصف SEO بالعربية" htmlFor="content-seo-description-ar">
+                <textarea id="content-seo-description-ar" rows={3} maxLength={170} value={form.seoDescriptionAr} onChange={(e) => change("seoDescriptionAr",e.target.value)} placeholder="وصف مختصر يظهر في نتائج البحث..."/>
+                <CharacterCount value={form.seoDescriptionAr} max={170}/>
+              </AdminField>
+            </div>
+            <details className="admin-content-optional-translation" open={Boolean(form.seoTitleFr || form.seoDescriptionFr)}>
+              <summary><span><strong>بيانات SEO بالفرنسية</strong><small>اختيارية ويمكن توليدها لاحقاً ضمن الترجمة الآلية.</small></span><em>إظهار / إخفاء</em></summary>
+              <div className="admin-content-translation-grid">
+                <AdminField label="Titre SEO en français" htmlFor="content-seo-title-fr"><input id="content-seo-title-fr" maxLength={70} value={form.seoTitleFr} onChange={(e) => change("seoTitleFr",e.target.value)}/></AdminField>
+                <AdminField label="Description SEO en français" htmlFor="content-seo-description-fr"><textarea id="content-seo-description-fr" rows={3} maxLength={170} value={form.seoDescriptionFr} onChange={(e) => change("seoDescriptionFr",e.target.value)}/></AdminField>
+              </div>
+            </details>
+          </section>
         </div>
 
-        <div className="admin-form-section-title">تحسين الظهور في محركات البحث</div>
-        <div className="admin-form-grid">
-          <AdminField label="عنوان SEO بالعربية" htmlFor="content-seo-title-ar"><input id="content-seo-title-ar" maxLength={70} value={form.seoTitleAr} onChange={(e) => change("seoTitleAr", e.target.value)}/></AdminField>
-          <AdminField label="Titre SEO en français" htmlFor="content-seo-title-fr"><input id="content-seo-title-fr" maxLength={70} value={form.seoTitleFr} onChange={(e) => change("seoTitleFr", e.target.value)}/></AdminField>
-          <AdminField label="وصف SEO بالعربية" htmlFor="content-seo-description-ar"><textarea id="content-seo-description-ar" rows={2} maxLength={170} value={form.seoDescriptionAr} onChange={(e) => change("seoDescriptionAr", e.target.value)}/></AdminField>
-          <AdminField label="Description SEO en français" htmlFor="content-seo-description-fr"><textarea id="content-seo-description-fr" rows={2} maxLength={170} value={form.seoDescriptionFr} onChange={(e) => change("seoDescriptionFr", e.target.value)}/></AdminField>
-        </div>
-        {message && <AdminFeedback message={message} tone={messageTone}/>}
-        <div className="admin-modal-actions"><AdminButton type="button" variant="outline" onClick={() => setModalOpen(false)} disabled={busy || uploading}>إلغاء</AdminButton>
-          <AdminButton type="submit" loading={busy} loadingText="جارٍ الحفظ..." disabled={uploading} icon="↗">حفظ المحتوى</AdminButton></div>
+        <footer className="admin-content-editor-footer">
+          <div className="admin-content-editor-footer-note">
+            <strong>ملاحظات الحفظ والنشر</strong>
+            <span>{form.status === "published" ? "سيظهر المحتوى للزوار بعد الحفظ." : form.status === "archived" ? "سيبقى المحتوى مؤرشفاً ومخفياً عن الزوار." : "سيُحفظ المحتوى كمسودة ولن يظهر للزوار."}</span>
+            <span>الفرنسية اختيارية · يمكنك حفظ العمل الآن وإضافة الترجمة لاحقاً.</span>
+            {uploading && <span className="is-busy">يتم رفع الصورة الآن؛ لا تغلق المحرر حتى يكتمل الرفع.</span>}
+            {formDirty && !busy && <span className="is-dirty">لديك تغييرات لم تُحفظ بعد.</span>}
+          </div>
+          <div className="admin-content-editor-footer-actions">
+            {message && <AdminFeedback message={message} tone={messageTone}/>}
+            <div className="admin-modal-actions">
+              <AdminButton type="button" variant="outline" onClick={closeEditor} disabled={busy || uploading}>إلغاء</AdminButton>
+              <AdminButton type="submit" loading={busy} loadingText="جارٍ حفظ المحتوى..." disabled={uploading} icon="↗">حفظ المحتوى</AdminButton>
+            </div>
+            <small>اختصار الحفظ: Ctrl + S</small>
+          </div>
+        </footer>
       </form>
+    </AdminModal>}/form>
     </AdminModal>}
   </div>;
 }
