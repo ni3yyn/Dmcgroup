@@ -39,27 +39,17 @@
   gap: 10px;
   white-space: nowrap;
 }
-.site-header .brand-symbol {
+.site-header .brand-lockup {
   display: block;
-  flex: 0 0 auto;
-  width: 40px;
-  height: 34px;
+  flex: 0 1 182px;
+  width: 182px;
+  max-width: 100%;
+  height: auto;
   object-fit: contain;
   transition: transform .25s ease, filter .25s ease;
 }
-.site-header .brand-wordmark {
-  display: block;
-  flex: 0 0 auto;
-  padding-top: 0;
-  color: var(--navy);
-  font: 700 19px/1 "DM Sans",sans-serif;
-  letter-spacing: .015em;
-  white-space: nowrap;
-  direction: ltr;
-  unicode-bidi: isolate;
-}
 @media (hover:hover) and (pointer:fine) {
-  .site-header .brand:hover .brand-symbol {
+  .site-header .brand:hover .brand-lockup {
     transform: translateY(-1px);
     filter: drop-shadow(0 4px 7px rgba(16,31,53,.10));
   }
@@ -199,8 +189,7 @@
     min-height: 76px;
     gap: 18px;
   }
-  .site-header .brand-symbol { width: 37px; height: 31.5px; }
-  .site-header .brand-wordmark { font-size: 18.5px; }
+  .site-header .brand-lockup { width: 168px; flex-basis: 168px; }
   .menu-toggle { display: grid; }
 
   .site-header .main-nav {
@@ -265,8 +254,7 @@
     min-height: 70px;
     gap: 10px;
   }
-  .site-header .brand-symbol { width: 33px; height: 28px; }
-  .site-header .brand-wordmark { font-size: 17px; }
+  .site-header .brand-lockup { width: 150px; flex-basis: 150px; }
   .site-header .brand { gap: 8px; }
   .header-controls { gap: 8px; }
   .header-actions { gap: 8px; }
@@ -303,14 +291,12 @@
 }
 @media (max-width: 380px) {
   .header-inner { width: calc(100% - 28px); gap: 7px; }
-  .site-header .brand-symbol { width: 30px; height: 25.5px; }
-  .site-header .brand-wordmark { font-size: 15.5px; }
+  .site-header .brand-lockup { width: 138px; flex-basis: 138px; }
   .header-controls, .header-actions { gap: 7px; }
 }
 @media (max-height: 560px) and (orientation: landscape) and (max-width: 1160px) {
   .header-inner { min-height: 62px; }
-  .site-header .brand-symbol { width: 30px; height: 25.5px; }
-  .site-header .brand-wordmark { font-size: 15.5px; }
+  .site-header .brand-lockup { width: 138px; flex-basis: 138px; }
   .site-header .main-nav.is-open { max-height: calc(100svh - 62px); }
 }
 @media (hover:none) {

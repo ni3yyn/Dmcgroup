@@ -63,29 +63,28 @@ const requiredAssets = [
   "public/favicon.svg",
   "public/favicon-48.png",
   "public/apple-touch-icon.png",
-  "public/icon-192.png",
-  "public/icon-512.png",
-  "public/assets/dmc-social-card.png",
-  "src/assets/dmc-separator-mark.svg"
+  "public/assets/dmc-social-card.svg",
+  "public/assets/dmc-logo-horizontal-white.svg",
+  "public/assets/dmc-logo-horizontal-navy.svg",
+  "public/assets/dmc-logo-mark-white.svg",
+  "public/assets/dmc-logo-mark-navy.svg"
 ];
 for (const asset of requiredAssets) {
   if (!existsSync(join(root, asset))) throw new Error("Missing SEO asset: " + asset);
 }
 
-const separatorMarkSvg = readFileSync(join(root, "src/assets/dmc-separator-mark.svg"), "utf8");
+const brandMarkSvg = readFileSync(join(root, "public/assets/dmc-logo-mark-navy.svg"), "utf8");
 const faviconSvg = readFileSync(join(root, "public/favicon.svg"), "utf8");
 const requiredMarkFragments = [
-  'fill="#1b3047"',
-  'fill="#b68e61"',
-  "M0 52.25L23 35V85H0Z",
-  "M29 18L53 0V85H29Z",
-  "M59 17L79 32V85H59Z",
-  "M85 49L100 60.25V85H85Z"
+  'viewBox="-6 -6 220.0 198"',
+  'fill="#0B1A33"',
+  'url(#golds3)',
+  'clipPath id="us3"',
+  'clipPath id="ls3"'
 ];
-if (requiredMarkFragments.some((fragment) => !separatorMarkSvg.includes(fragment)) ||
-    requiredMarkFragments.some((fragment) => !faviconSvg.includes(fragment)) ||
-    faviconSvg.includes("<rect") || faviconSvg.includes("<text")) {
-  throw new Error("The separator mark and SVG favicon must use the same transparent four-column DMC artwork, without a background or lettering.");
+if (requiredMarkFragments.some((fragment) => !brandMarkSvg.includes(fragment)) ||
+    requiredMarkFragments.some((fragment) => !faviconSvg.includes(fragment))) {
+  throw new Error("The site favicon must reuse the supplied DMC symbol artwork and its gold detail.");
 }
 function verifyTransparentPng(path, expectedSize) {
   const png = readFileSync(join(root, path));
@@ -123,8 +122,7 @@ for (const route of routes) {
   if (!html.includes('property="og:title"') || !html.includes('name="twitter:card"')) {
     throw new Error("Missing social metadata: " + route);
   }
-  if (!html.includes('property="og:image" content="' + siteUrl + '/assets/dmc-social-card.png"') ||
-      !html.includes('property="og:image:type" content="image/png"') ||
+  if (!html.includes('property="og:image" content="' + siteUrl + '/assets/dmc-social-card.svg"') ||
       !html.includes('name="twitter:image:alt"')) {
     throw new Error("Missing or inconsistent social image metadata: " + route);
   }

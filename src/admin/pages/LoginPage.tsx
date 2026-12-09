@@ -36,7 +36,7 @@ export default function LoginPage({ onLogin, onResetPassword }: LoginPageProps) 
 
   return <main className="admin-login-page" dir="rtl" lang="ar">
     <div className="admin-login-brand">
-      <span className="admin-brand-house" aria-hidden="true">⌂</span>
+      <img className="admin-brand-symbol" src={import.meta.env.BASE_URL + "assets/dmc-logo-mark-white.svg"} alt="" width="43" height="43" />
       <span><strong>DMC GROUP</strong><small>لوحة الإدارة</small></span>
     </div>
     <section className="admin-login-panel">

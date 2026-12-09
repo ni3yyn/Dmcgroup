@@ -1,6 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-const MARK_PATH = "M0 52.25L23 35V85H0Z M29 18L53 0V85H29Z M59 17L79 32V85H59Z M85 49L100 60.25V85H85Z";
 const STEP_U = 46;
 const STEP_V = 40;
 const MARK_WIDTH = 30;
@@ -91,7 +90,7 @@ export function BannerAtmosphere({ variant = "banner", direction = "ltr" }: { va
           // No rotate() here: this is the upright variant from the supplied file.
           transform:
             "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ") " +
-            "scale(" + scale.toFixed(4) + ") translate(-50 -42.5)",
+            "scale(" + scale.toFixed(4) + ") translate(-50 -45)",
           lit,
         });
       }
@@ -105,7 +104,7 @@ export function BannerAtmosphere({ variant = "banner", direction = "ltr" }: { va
       <div className="dmc-banner-wash" />
       <svg viewBox={"0 0 " + Math.max(1, size.width) + " " + Math.max(1, size.height)} fill="currentColor" focusable="false">
         <defs>
-          <path id={markId} d={MARK_PATH} />
+          <image id={markId} href={import.meta.env.BASE_URL + "assets/dmc-logo-mark-white.svg"} x="0" y="0" width="100" height="90" preserveAspectRatio="xMidYMid meet" />
         </defs>
         {marks.map((mark) => (
           <use

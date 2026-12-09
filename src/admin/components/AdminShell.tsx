@@ -28,7 +28,7 @@ export default function AdminShell({ email, onSignOut }: AdminShellProps) {
     <a className="admin-skip-link" href="#admin-main">تخطي إلى المحتوى الرئيسي</a>
     <aside className="admin-sidebar" aria-label="لوحة الإدارة">
       <NavLink to="/admin" className="admin-side-brand" aria-label="DMC Group — الصفحة الرئيسية للوحة الإدارة">
-        <span className="admin-brand-house" aria-hidden="true">⌂</span>
+        <img className="admin-brand-symbol" src={import.meta.env.BASE_URL + "assets/dmc-logo-mark-white.svg"} alt="" width="43" height="43" />
         <span><strong>DMC GROUP</strong><small>لوحة الإدارة</small></span>
       </NavLink>
       <div className="admin-side-label">إدارة الموقع</div>

@@ -152,10 +152,11 @@ export function BrandDivider({ tone = "light", className = "" }: { tone?: "light
       focusable="false"
     >
       <path vectorEffect="non-scaling-stroke" className="divider-rule" d="M8 18H438M522 18H952" />
-      <g transform="translate(459 .15) scale(.42)">
-        <path fill={tone === "dark" ? "#f7f6f2" : "#1b3047"} d="M0 52.25L23 35V85H0ZM29 18L53 0V85H29Z" />
-        <path fill="#b68e61" d="M59 17L79 32V85H59ZM85 49L100 60.25V85H85Z" />
-      </g>
+      <image
+        href={tone === "dark" ? import.meta.env.BASE_URL + "assets/dmc-logo-mark-white.svg" : import.meta.env.BASE_URL + "assets/dmc-logo-mark-navy.svg"}
+        x="459" y="0" width="42" height="36"
+        preserveAspectRatio="xMidYMid meet"
+      />
     </svg>
   );
 }

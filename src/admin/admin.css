@@ -33,10 +33,12 @@
   color: #fff;
 }
 .admin-side-brand { display: flex; align-items: center; gap: 13px; padding: 8px 7px 31px; border-bottom: 1px solid rgba(255,255,255,.11); }
-.admin-brand-house {
-  width: 43px; height: 43px; display: grid; place-items: center;
-  color: var(--admin-gold); border: 1px solid rgba(179,148,98,.65);
-  font: 32px/1 "DM Sans",sans-serif;
+.admin-brand-symbol {
+  display: block;
+  flex: 0 0 43px;
+  width: 43px;
+  height: 43px;
+  object-fit: contain;
 }
 .admin-side-brand > span:last-child { display: grid; gap: 5px; }
 .admin-side-brand strong { font: 700 13px/1 "DM Sans",sans-serif; letter-spacing: .11em; }

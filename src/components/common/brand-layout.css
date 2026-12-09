@@ -331,31 +331,19 @@
 }
 .site-footer .brand-footer {
   display: inline-flex;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
+  max-width: 100%;
   direction: inherit;
-  color: #f7f6f2;
 }
-.site-footer .footer-symbol {
+.site-footer .footer-lockup {
   display: block;
-  flex: 0 0 auto;
-  width: 42px;
+  width: 196px;
+  max-width: 100%;
   height: auto;
-  filter: brightness(0) invert(1);
-}
-.site-footer .footer-wordmark {
-  display: block;
-  padding-top: 2px;
-  color: #f7f6f2;
-  font: 700 19px/1.15 "DM Sans",sans-serif;
-  letter-spacing: .015em;
-  white-space: nowrap;
-  direction: ltr;
-  unicode-bidi: isolate;
+  object-fit: contain;
 }
 @media (max-width: 760px) {
-  .site-footer .footer-symbol { width: 36px; }
-  .site-footer .footer-wordmark { font-size: 17px; }
+  .site-footer .footer-lockup { width: 174px; }
 }
 
 
@@ -380,7 +368,7 @@
   inset-inline-end: 0;
   display: block;
   width: 108px;
-  height: 91.8px;
+  height: 97.2px;
   max-width: none;
   overflow: visible;
   transform: translateY(-50%);
@@ -398,7 +386,7 @@
 .dmc-brand-atmosphere--hero svg {
   width: clamp(250px, 27vw, 360px);
   height: auto;
-  aspect-ratio: 100 / 85;
+  aspect-ratio: 100 / 90;
 }
 
 html[dir="rtl"] .dmc-brand-atmosphere {
@@ -486,7 +474,7 @@ html[dir="rtl"] .dmc-brand-atmosphere {
   .dmc-brand-atmosphere { inset-block: 6px; }
   .dmc-brand-atmosphere svg {
     width: 94px;
-    height: 79.9px;
+    height: 84.6px;
   }
   .dmc-brand-atmosphere--hero { width: 78px; }
   .dmc-brand-atmosphere--hero svg {
@@ -529,10 +517,7 @@ html[dir="rtl"] .dmc-brand-atmosphere {
   mask-image: linear-gradient(270deg, #000 0%, rgba(0,0,0,.88) 34%, rgba(0,0,0,.38) 72%, transparent 100%);
   -webkit-mask-image: linear-gradient(270deg, #000 0%, rgba(0,0,0,.88) 34%, rgba(0,0,0,.38) 72%, transparent 100%);
 }
-.dmc-brand-atmosphere--page-hero-grid.dmc-brand-atmosphere--dark svg {
-  filter: brightness(1.45);
-}
-html[dir="rtl"] .dmc-brand-atmosphere--page-hero-grid {
+.dmc-brand-atmosphere--page-hero-gridhtml[dir="rtl"] .dmc-brand-atmosphere--page-hero-grid {
   inset-inline-start: 0;
   inset-inline-end: auto;
   mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.88) 34%, rgba(0,0,0,.38) 72%, transparent 100%);

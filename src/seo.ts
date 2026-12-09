@@ -9,7 +9,7 @@ const configuredSiteOrigin = (import.meta.env.VITE_SITE_URL as string | undefine
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 const siteUrl = configuredSiteOrigin || `${defaultSiteOrigin}${basePath}`;
 const brand = "DMC Group";
-const socialImage = `${siteUrl}/assets/dmc-social-card.png`;
+const socialImage = `${siteUrl}/assets/dmc-social-card.svg`;
 
 const copy = {
   ar: {
@@ -59,7 +59,7 @@ export function getPageSEO({ lang, path, services }: SEOInput) {
   const description = service ? service.summary.slice(0, 155) : entry.description;
   const organization = {
     "@type": "Organization", "@id": `${siteUrl}/#organization`, name: brand, url: siteUrl,
-    logo: { "@type": "ImageObject", url: `${siteUrl}/assets/dmc-group-mark.png` },
+    logo: { "@type": "ImageObject", url: `${siteUrl}/assets/dmc-logo-mark-navy.svg` },
     description: lang === "ar" ? "خدمات تنظيف المباني والبناء والتهيئة والصيانة التقنية والخدمات العقارية." : "Nettoyage de bâtiments, construction, aménagement, maintenance technique et services immobiliers."
   };
   const segments = normalizedPath.split("/").filter(Boolean);
@@ -165,7 +165,7 @@ export function getContentSEO(item: SiteContent, lang: Language) {
     datePublished: item.publishedAt || undefined,
     inLanguage: lang === "ar" ? "ar-DZ" : "fr-DZ",
     author: author ? { "@type": "Person", name: author } : { "@type": "Organization", name: brand },
-    publisher: { "@type": "Organization", name: brand, logo: { "@type": "ImageObject", url: siteUrl + "/assets/dmc-group-mark.png" } },
+    publisher: { "@type": "Organization", name: brand, logo: { "@type": "ImageObject", url: siteUrl + "/assets/dmc-logo-mark-navy.svg" } },
     mainEntityOfPage: url,
   };
   return {
