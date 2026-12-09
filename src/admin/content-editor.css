@@ -266,50 +266,54 @@
   white-space:nowrap;
   line-height:1;
 }
-.admin-content-modebar{
-  position:sticky;
-  z-index:5;
-  top:0;
+.admin-content-editor-modal .admin-modal-heading-title{
+  flex:1 1 auto;
+  min-width:0;
+}
+.admin-content-editor-modal .admin-modal-heading-title h2{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.admin-content-editor-modal .admin-modal-heading-accessory{
+  flex:0 0 auto;
+  min-width:0;
+}
+.admin-content-header-tools{
   display:flex;
   align-items:center;
-  justify-content:space-between;
-  gap:18px;
-  margin:0 calc(clamp(16px,3vw,42px) * -1) 24px;
-  padding:12px clamp(16px,3vw,42px);
-  background:rgba(247,246,242,.96);
-  border-bottom:1px solid #e9e5dc;
-  backdrop-filter:none;
+  gap:8px;
+  white-space:nowrap;
 }
-.admin-content-modebar>div{
-  min-width:0;
-  display:grid;
-  gap:2px;
-}
-.admin-content-modebar strong{
+.admin-content-mode-label{
+  display:inline-flex;
+  align-items:center;
+  min-height:32px;
+  padding:0 10px;
+  border-inline-start:2px solid var(--admin-gold);
+  background:#f4f0e8;
   color:var(--admin-navy);
-  font-size:15px;
-  line-height:1.5;
-}
-.admin-content-modebar span{
-  color:#7b858d;
   font-size:12px;
-  line-height:1.55;
+  font-weight:700;
 }
-.admin-content-modebar>button{
-  flex:0 0 auto;
-  min-height:38px;
-  padding:0 14px;
+.admin-content-mode-switch{
+  min-height:34px;
+  padding:0 11px;
   border:1px solid #d9d0bf;
   background:#fff;
   color:#745d38;
-  font:700 13px/1.4 "IBM Plex Sans Arabic",sans-serif;
+  font:700 12px/1.4 "IBM Plex Sans Arabic",sans-serif;
   cursor:pointer;
   transition:background .18s ease,border-color .18s ease,color .18s ease;
 }
-.admin-content-modebar>button:hover{
+.admin-content-mode-switch:hover{
   border-color:#b99d6e;
   background:#f8f5ee;
   color:#4d3e26;
+}
+.admin-content-mode-switch:focus-visible{
+  outline:2px solid rgba(179,148,98,.85);
+  outline-offset:3px;
 }
 .admin-content-quick-editor{
   width:min(980px,100%);
@@ -592,18 +596,9 @@
   .admin-content-editor-modal .admin-modal-heading h2{font-size:17px}
   .admin-content-editor-modal .admin-modal-heading p{font-size:11px}
   .admin-content-editor-scroll{padding:0 13px 24px}
-  .admin-content-modebar{
-    margin:0 -13px 16px;
-    padding:10px 13px;
-    gap:10px;
-  }
-  .admin-content-modebar strong{font-size:13px}
-  .admin-content-modebar span{font-size:11px}
-  .admin-content-modebar>button{
-    min-height:35px;
-    padding:0 10px;
-    font-size:11px;
-  }
+  .admin-content-header-tools{gap:5px}
+  .admin-content-mode-label{min-height:28px;padding:0 7px;font-size:10px}
+  .admin-content-mode-switch{min-height:30px;padding:0 7px;font-size:10px}
   .admin-content-quick-editor{gap:20px;padding:4px 0 22px}
   .admin-content-quick-headline{padding:12px 0 18px}
   .admin-content-editor-modal .admin-content-quick-headline input{
@@ -640,10 +635,6 @@
   }
 }
 @media(max-width:420px){
-  .admin-content-modebar{align-items:flex-start}
-  .admin-content-modebar>div{gap:1px}
-  .admin-content-modebar span{max-width:180px}
-  .admin-content-modebar>button{max-width:130px;white-space:normal}
   .admin-content-quick-section-heading{align-items:flex-start;flex-direction:column;gap:3px}
   .admin-content-quick-add button{flex:1 1 42%}
 }

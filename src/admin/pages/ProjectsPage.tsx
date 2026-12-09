@@ -470,8 +470,6 @@ export default function ProjectsPage() {
       <AdminButton variant="outline" onClick={seedDemoLibrary} loading={demoBusy} disabled={loading} icon="✦">إضافة أمثلة منشورة</AdminButton>
       <AdminButton variant="quiet" onClick={removeDemoLibrary} disabled={demoBusy} icon="×">حذف الأمثلة</AdminButton>
     </AdminPageHeading>
-    <AdminFeedback message="تنبيه: أمثلة المعاينة المنشورة ستكون ظاهرة للزوار. كل سجل موسوم بوضوح بأنه تجريبي، وروابط الصور مؤقتة ويمكن حذف المجموعة من هنا." tone="notice"/>
-    {message && !modalOpen && <AdminFeedback message={message} tone={messageTone}/>}
     <div className="admin-content-filters">
       <button type="button" className={typeFilter === "all" ? "is-active" : ""} onClick={() => setTypeFilter("all")}>الكل <small>{items.length}</small></button>
       {(Object.keys(typeCounts) as ContentType[]).map((type) => <button type="button" key={type}
@@ -509,7 +507,16 @@ export default function ProjectsPage() {
       </article>)}</div>}
 
     {(modalOpen || modalClosing) && <AdminModal className="admin-content-editor-modal" title={editing ? "تعديل المحتوى" : "إنشاء محتوى جديد"}
-      description="اكتب المقال مباشرة، وانتقل إلى الإعدادات المتقدمة عند الحاجة."
+      headerAccessory={
+        <div className="admin-content-header-tools">
+          <span className="admin-content-mode-label">{advancedMode ? "الإعدادات المتقدمة" : "وضع الكتابة"}</span>
+          <button type="button" className="admin-content-mode-switch"
+            onClick={() => setAdvancedMode((current) => !current)} aria-pressed={advancedMode}
+            aria-label={advancedMode ? "العودة إلى وضع الكتابة" : "فتح الإعدادات المتقدمة"}>
+            {advancedMode ? "كتابة" : "متقدم"}
+          </button>
+        </div>
+      }
       onClose={closeEditor} closing={modalClosing} preventClose={busy || uploading || modalClosing}>
       <form className="admin-editor-form admin-content-editor-form" noValidate onSubmit={save}
         onKeyDown={(event) => {
@@ -519,16 +526,6 @@ export default function ProjectsPage() {
           }
         }}>
         <div className="admin-content-editor-scroll">
-          <div className="admin-content-modebar">
-            <div>
-              <strong>{advancedMode ? "الإعدادات المتقدمة" : "المحرر السريع"}</strong>
-              <span>{advancedMode ? "كل تفاصيل النشر والتنظيم والتحسين متاحة هنا." : "مساحة كتابة مباشرة تشبه صفحة جريدة: عنوان، نصوص وصور فقط."}</span>
-            </div>
-            <button type="button" onClick={() => setAdvancedMode((current) => !current)} aria-pressed={advancedMode}>
-              {advancedMode ? "العودة إلى المحرر السريع" : "فتح الإعدادات المتقدمة"}
-            </button>
-          </div>
-
           {!advancedMode && <div className="admin-content-quick-editor">
             <div className="admin-content-quick-headline">
               <AdminField label="العنوان الرئيسي" htmlFor="quick-content-title" required>

@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from "react";
 
-type Props = { title: string; description?: string; children: ReactNode; onClose: () => void; preventClose?: boolean; closing?: boolean; className?: string };
+type Props = { title: string; description?: string; headerAccessory?: ReactNode; children: ReactNode; onClose: () => void; preventClose?: boolean; closing?: boolean; className?: string };
 
-export function AdminModal({ title, description, children, onClose, preventClose = false, closing = false, className = "" }: Props) {
+export function AdminModal({ title, description, headerAccessory, children, onClose, preventClose = false, closing = false, className = "" }: Props) {
   const dialogRef = useRef<HTMLElement>(null);
   const onCloseRef = useRef(onClose);
   const closingRef = useRef(closing);
@@ -59,7 +59,8 @@ export function AdminModal({ title, description, children, onClose, preventClose
   return <div className={`admin-modal-backdrop ${className ? `${className}-backdrop` : ""}${closing ? " is-closing" : ""}`.trim()} role="presentation" onMouseDown={closeFromBackdrop}>
     <section ref={dialogRef} className={`admin-editor-modal ${className}${closing ? " is-closing" : ""}`.trim()} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} tabIndex={-1}>
       <div className="admin-modal-heading">
-        <div><h2 id={titleId}>{title}</h2>{description && <p id={descriptionId}>{description}</p>}</div>
+        <div className="admin-modal-heading-title"><h2 id={titleId}>{title}</h2>{description && <p id={descriptionId}>{description}</p>}</div>
+        {headerAccessory && <div className="admin-modal-heading-accessory">{headerAccessory}</div>}
         <button className="admin-close-button" type="button" data-modal-close onClick={onClose} disabled={preventClose || closing} aria-label="إغلاق">×</button>
       </div>
       {children}
