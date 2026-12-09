@@ -30,7 +30,23 @@ service cloud.firestore {
     function validDemoEnquiry(enquiryId) {
       let data = request.resource.data;
       return isAdmin()
-        && enquiryId in ['demo_enquiry_01', 'demo_enquiry_02', 'demo_enquiry_03', 'demo_enquiry_04', 'demo_enquiry_05', 'demo_enquiry_06', 'demo_enquiry_07', 'demo_enquiry_08', 'demo_enquiry_09', 'demo_enquiry_10', 'demo_enquiry_11', 'demo_enquiry_12', 'demo_enquiry_13', 'demo_enquiry_14', 'demo_enquiry_15']
+        && (
+        enquiryId == 'demo_enquiry_01'
+        || enquiryId == 'demo_enquiry_02'
+        || enquiryId == 'demo_enquiry_03'
+        || enquiryId == 'demo_enquiry_04'
+        || enquiryId == 'demo_enquiry_05'
+        || enquiryId == 'demo_enquiry_06'
+        || enquiryId == 'demo_enquiry_07'
+        || enquiryId == 'demo_enquiry_08'
+        || enquiryId == 'demo_enquiry_09'
+        || enquiryId == 'demo_enquiry_10'
+        || enquiryId == 'demo_enquiry_11'
+        || enquiryId == 'demo_enquiry_12'
+        || enquiryId == 'demo_enquiry_13'
+        || enquiryId == 'demo_enquiry_14'
+        || enquiryId == 'demo_enquiry_15'
+        )
         && data.keys().hasAll(['name','company','phone','email','service','location','details','locale','status','source','createdAt','updatedAt','isDemo','demoBatchId'])
         && data.keys().hasOnly(['name','company','phone','email','service','location','details','locale','status','source','createdAt','updatedAt','isDemo','demoBatchId'])
         && data.isDemo == true
@@ -40,11 +56,11 @@ service cloud.firestore {
         && data.company is string && data.company.size() <= 120
         && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 24
         && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
-        && data.service in ['cleaning','construction','maintenance','real-estate']
+        && data['service'] in ['cleaning','construction','maintenance','real-estate']
         && data.location is string && data.location.size() >= 2 && data.location.size() <= 180
         && data.details is string && data.details.size() >= 10 && data.details.size() <= 2000
-        && data.locale in ['ar','fr']
-        && data.status in ['new','in_progress','quoted','won','lost','archived']
+        && data['locale'] in ['ar','fr']
+        && data['status'] in ['new','in_progress','quoted','won','lost','archived']
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
