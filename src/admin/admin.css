@@ -1196,3 +1196,45 @@
 @media(prefers-reduced-motion:reduce){
  .admin-enquiry-stats button,.admin-enquiry-quick-actions a,.admin-enquiry-quick-status button{transition:none}
 }
+
+/* Enquiries list: use the document as the only vertical scroll surface.
+   This prevents the list from trapping wheel/touch scrolling at its own edge. */
+.admin-enquiry-list {
+  position: static;
+  top: auto;
+  max-height: none;
+  overflow: visible;
+  overscroll-behavior: auto;
+  scrollbar-gutter: auto;
+}
+.admin-enquiry-list-heading {
+  position: relative;
+  top: auto;
+}
+
+@media (max-width: 680px) {
+  /* On phones, the enquiries pane is an open list, not a nested card/panel. */
+  .admin-enquiry-list {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .admin-enquiry-list-heading {
+    padding-inline: 0;
+    background: transparent;
+  }
+  .admin-enquiry-row {
+    padding-inline: 0;
+    border-inline-start: 0;
+    border-bottom: 1px solid var(--enquiry-line, #e8e3d9);
+    background: transparent;
+    box-shadow: none;
+  }
+  .admin-enquiry-row:hover {
+    background: rgba(255, 255, 255, .52);
+  }
+  .admin-enquiry-row.is-selected {
+    border-inline-start: 0;
+    background: #f5f2ea;
+  }
+}
