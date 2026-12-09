@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import { arrayUnion, collection, doc, limit, onSnapshot, orderBy, query, serverTimestamp, updateDoc } from "firebase/firestore";
+import { arrayUnion, collection, doc, limit, onSnapshot, orderBy, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { auth, db } from "../../lib/firebase";
 import { logAdminActivity, formatAdminDate } from "../data";
 import { toDate } from "../types";
 import type { Enquiry, EnquiryStatus } from "../types";
+import { DEMO_ENQUIRY_BATCH_ID, deleteDemoEnquiries, seedDemoEnquiries } from "../demoEnquiries";
 import { AdminButton, AdminFeedback, AdminLoadingState, AdminPageHeading, AdminSearchInput, AdminSectionHeading, AdminSelect, AdminStatusPill } from "../components";
 
 const statuses: Array<{ value: EnquiryStatus | "all"; label: string }> = [
@@ -27,6 +28,7 @@ const noteTemplates = [
 type DateFilter = "all" | "today" | "7d" | "30d";
 type SortOrder = "newest" | "oldest" | "name";
 type LocaleFilter = "all" | "ar" | "fr";
+const ENQUIRIES_PER_PAGE = 15;
 
 function normalized(value: unknown) {
   return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().replace(/\s+/g, " ").trim();
@@ -59,14 +61,23 @@ export default function EnquiriesPage() {
   const [message, setMessage] = useState("");
   const [messageTone, setMessageTone] = useState<"error" | "success" | "notice">("error");
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [demoBusy, setDemoBusy] = useState(false);
+  const [demoSeeded, setDemoSeeded] = useState(false);
 
   useEffect(() => {
     if (!db) { setMessage("قاعدة البيانات غير متاحة حالياً."); setMessageTone("error"); setLoading(false); return; }
-    return onSnapshot(query(collection(db, "enquiries"), orderBy("createdAt", "desc"), limit(300)), (snapshot) => {
+    const unsubscribeItems = onSnapshot(query(collection(db, "enquiries"), orderBy("createdAt", "desc"), limit(300)), (snapshot) => {
       const next = snapshot.docs.map((item) => ({ id:item.id, ...item.data() }) as Enquiry);
       setItems(next);
       setLoading(false);
     }, () => { setMessage("تعذر تحميل الطلبات. تحقق من قواعد Firestore."); setMessageTone("error"); setLoading(false); });
+    const unsubscribeDemo = onSnapshot(
+      query(collection(db, "enquiries"), where("demoBatchId", "==", DEMO_ENQUIRY_BATCH_ID), limit(1)),
+      (snapshot) => setDemoSeeded(!snapshot.empty),
+      () => setDemoSeeded(false),
+    );
+    return () => { unsubscribeItems(); unsubscribeDemo(); };
   }, []);
 
   useEffect(() => {
@@ -147,7 +158,27 @@ export default function EnquiriesPage() {
       : sortOrder === "oldest" ? timestamp(a.createdAt)-timestamp(b.createdAt) : timestamp(b.createdAt)-timestamp(a.createdAt));
   }, [items,statusFilter,serviceFilter,localeFilter,dateFilter,sortOrder,search]);
 
+  useEffect(() => {
+    setPage(1);
+  }, [search,statusFilter,serviceFilter,localeFilter,dateFilter,sortOrder]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / ENQUIRIES_PER_PAGE));
+  const currentPage = Math.min(page, pageCount);
+  const pageStart = filtered.length ? (currentPage - 1) * ENQUIRIES_PER_PAGE + 1 : 0;
+  const pageEnd = Math.min(currentPage * ENQUIRIES_PER_PAGE, filtered.length);
+  const pageItems = filtered.slice(pageStart - 1, pageEnd);
+
+  useEffect(() => {
+    setPage((current) => Math.min(current, pageCount));
+  }, [pageCount]);
+
   const selected = items.find((item) => item.id === selectedId) || null;
+
+  useEffect(() => {
+    if (!selectedId) return;
+    const index = filtered.findIndex((item) => item.id === selectedId);
+    if (index >= 0) setPage(Math.floor(index / ENQUIRIES_PER_PAGE) + 1);
+  }, [selectedId, filtered]);
   const selectedIndex = filtered.findIndex((item) => item.id === selectedId);
   const sortedNotes = useMemo(() => [...(selected?.internalNotes || [])].sort((a,b) => timestamp(b.createdAt)-timestamp(a.createdAt)), [selected?.internalNotes]);
 
@@ -178,7 +209,10 @@ export default function EnquiriesPage() {
     const base = selectedIndex >= 0 ? selectedIndex : 0;
     const index = Math.max(0,Math.min(filtered.length-1,base+offset));
     const item = filtered[index];
-    if (item) selectEnquiry(item);
+    if (item) {
+      setPage(Math.floor(index / ENQUIRIES_PER_PAGE) + 1);
+      selectEnquiry(item);
+    }
   }
   function handleListKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
     if (!["ArrowDown","ArrowUp","Home","End"].includes(event.key)) return;
@@ -188,6 +222,7 @@ export default function EnquiriesPage() {
       : Math.max(0,Math.min(filtered.length-1,base+(event.key === "ArrowDown" ? 1 : -1)));
     const item = filtered[index];
     if (item) {
+      setPage(Math.floor(index / ENQUIRIES_PER_PAGE) + 1);
       selectEnquiry(item);
       window.requestAnimationFrame(() => {
         const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".admin-enquiry-row"));
@@ -197,6 +232,60 @@ export default function EnquiriesPage() {
   }
   function clearFilters() {
     setSearch(""); setStatusFilter("all"); setServiceFilter("all"); setDateFilter("all"); setLocaleFilter("all"); setSortOrder("newest");
+  }
+
+  async function addDemoEnquiries() {
+    if (!db || demoBusy) return;
+    if (!window.confirm("ستُضاف 15 استفسارًا وهميًا إلى قاعدة البيانات لاختبار القائمة والتصفية والحالات والتواصل. لن تمثل هذه السجلات عملاء حقيقيين، وأرقامها وبريدها تجريبية. هل تريد المتابعة؟")) return;
+    setDemoBusy(true);
+    setMessage("");
+    try {
+      const result = await seedDemoEnquiries(db);
+      if (result.alreadySeeded) {
+        setDemoSeeded(true);
+        setMessage("الاستفسارات التجريبية موجودة مسبقًا. لم تتم إضافة نسخ مكررة.");
+        setMessageTone("notice");
+        return;
+      }
+      try {
+        await logAdminActivity("demo_enquiries_seeded", "enquiry", DEMO_ENQUIRY_BATCH_ID, "إضافة 15 استفسارًا تجريبيًا للمعاينة");
+      } catch { /* Demo records remain available if activity logging is unavailable. */ }
+      setSearch("");
+      setStatusFilter("all");
+      setServiceFilter("all");
+      setDateFilter("all");
+      setLocaleFilter("all");
+      setSortOrder("newest");
+      setPage(1);
+      setMessage("تمت إضافة 15 استفسارًا تجريبيًا. جميعها موسومة بوضوح ويمكن حذفها بعد انتهاء الاختبار.");
+      setMessageTone("success");
+    } catch {
+      setMessage("تعذرت إضافة الاستفسارات التجريبية. تحقق من الاتصال وقواعد Firestore ثم حاول مجددًا.");
+      setMessageTone("error");
+    } finally {
+      setDemoBusy(false);
+    }
+  }
+
+  async function removeDemoEnquiries() {
+    if (!db || demoBusy) return;
+    if (!window.confirm("سيتم حذف الاستفسارات التجريبية الـ15 التي أضافتها هذه الأداة فقط. لن تتأثر أي استفسارات حقيقية. هل تريد المتابعة؟")) return;
+    setDemoBusy(true);
+    setMessage("");
+    try {
+      const removed = await deleteDemoEnquiries(db);
+      try {
+        await logAdminActivity("demo_enquiries_removed", "enquiry", DEMO_ENQUIRY_BATCH_ID, "حذف " + removed + " استفسارًا تجريبيًا");
+      } catch { /* Demo removal remains complete if activity logging is unavailable. */ }
+      setPage(1);
+      setMessage("تم حذف " + removed.toLocaleString("ar-DZ") + " استفسار تجريبي.");
+      setMessageTone("success");
+    } catch {
+      setMessage("تعذر حذف الاستفسارات التجريبية. حاول مجددًا.");
+      setMessageTone("error");
+    } finally {
+      setDemoBusy(false);
+    }
   }
 
   async function changeStatus(status: EnquiryStatus) {
@@ -272,6 +361,10 @@ export default function EnquiriesPage() {
 
   return <div className="admin-page admin-enquiries-page">
     <AdminPageHeading title="الطلبات والاستفسارات" description="مساحة متابعة عملية لفرز الطلبات والتواصل مع أصحابها وتوثيق كل خطوة.">
+      <AdminButton variant={demoSeeded ? "quiet" : "outline"} onClick={demoSeeded ? removeDemoEnquiries : addDemoEnquiries}
+        loading={demoBusy} loadingText={demoSeeded ? "جارٍ الحذف..." : "جارٍ تجهيز البيانات..."} icon={demoSeeded ? "×" : "+"}>
+        {demoSeeded ? "حذف الاستفسارات التجريبية" : "إضافة 15 استفسارًا تجريبيًا"}
+      </AdminButton>
       <AdminButton variant="outline" onClick={exportCsv} disabled={!filtered.length} icon="↓">تصدير {filtered.length.toLocaleString("ar-DZ")} طلب</AdminButton>
     </AdminPageHeading>
 
@@ -335,7 +428,7 @@ export default function EnquiriesPage() {
               <p>{items.length?"جرّب توسيع الفلاتر أو البحث بعبارة أخرى.":"ستظهر هنا طلبات عروض الأسعار فور إرسالها من الموقع."}</p>
               {items.length>0&&<button type="button" className="admin-text-button" onClick={clearFilters}>عرض جميع الطلبات</button>}
             </div>:<div className="admin-enquiry-rows" onKeyDown={handleListKeyDown}>
-              {filtered.map((item)=><button type="button" key={item.id} data-enquiry-id={item.id}
+              {pageItems.map((item)=><button type="button" key={item.id} data-enquiry-id={item.id}
                 onClick={()=>selectEnquiry(item)}
                 className={"admin-enquiry-row"+(item.id===selectedId?" is-selected":"")+(item.status==="new"?" is-new":"")}
                 aria-haspopup="dialog" aria-controls="admin-enquiry-dialog">
@@ -356,6 +449,7 @@ export default function EnquiriesPage() {
                   <small dir="auto">{item.email||"لا يوجد بريد إلكتروني"}</small>
                 </span>
                 <span className="admin-enquiry-row-state">
+                  {item.isDemo && <small className="admin-enquiry-demo-tag">تجريبي</small>}
                   <AdminStatusPill status={item.status}/>
                   {item.internalNotes?.length?<small>▤ {item.internalNotes.length.toLocaleString("ar-DZ")} ملاحظات</small>:null}
                   {item.attachments?.length?<small>▧ {item.attachments.length.toLocaleString("ar-DZ")} صور</small>:null}
@@ -367,6 +461,19 @@ export default function EnquiriesPage() {
               </button>)}
             </div>}
           </div>
+          {filtered.length > 0 && <nav className="admin-enquiry-pagination" aria-label="التنقل بين صفحات الطلبات">
+            <span>عرض {pageStart.toLocaleString("ar-DZ")}–{pageEnd.toLocaleString("ar-DZ")} من {filtered.length.toLocaleString("ar-DZ")} · 15 طلبًا في الصفحة</span>
+            <div className="admin-enquiry-page-buttons">
+              <button type="button" onClick={() => setPage(Math.max(1, currentPage - 1))} disabled={currentPage === 1}>السابق</button>
+              {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) =>
+                <button key={pageNumber} type="button" onClick={() => setPage(pageNumber)}
+                  aria-current={currentPage === pageNumber ? "page" : undefined}>
+                  {pageNumber.toLocaleString("ar-DZ")}
+                </button>
+              )}
+              <button type="button" onClick={() => setPage(Math.min(pageCount, currentPage + 1))} disabled={currentPage === pageCount}>التالي</button>
+            </div>
+          </nav>}
         </section>
 
         {modalOpen&&selected&&<div className="admin-modal-backdrop admin-enquiry-backdrop" role="presentation"
@@ -374,7 +481,7 @@ export default function EnquiriesPage() {
           <section className="admin-enquiry-modal" id="admin-enquiry-dialog" role="dialog" aria-modal="true"
             aria-labelledby="admin-enquiry-dialog-title" dir="rtl">
             <div className="admin-enquiry-modal-topbar">
-              <span>تفاصيل الاستفسار</span>
+              <span>تفاصيل الاستفسار {selected.isDemo && <small className="admin-enquiry-demo-tag">بيانات تجريبية</small>}</span>
               <div>
                 <small>{selectedIndex>=0?"الطلب "+(selectedIndex+1)+" من "+filtered.length:"طلب محدد"}</small>
                 <button ref={modalCloseRef} type="button" className="admin-close-button" onClick={closeEnquiryModal}

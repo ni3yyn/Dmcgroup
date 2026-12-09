@@ -1578,3 +1578,34 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-contact-value .admin-contact-whatsapp { transition: none; }
 }
+
+
+/* Enquiries: render only one compact 15-record page at a time. */
+.admin-enquiries-page .admin-page-heading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.admin-enquiry-pagination {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 12px; padding: 14px 2px 4px; border-top: 1px solid #e8e3d9;
+}
+.admin-enquiry-pagination > span { color: #7d8992; font-size: 13px; font-variant-numeric: tabular-nums; }
+.admin-enquiry-page-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.admin-enquiry-page-buttons button {
+  min-width: 38px; min-height: 38px; padding: 0 10px; border: 1px solid #e8e3d9;
+  background: #fff; color: #435466; font: 600 13px/1.4 "IBM Plex Sans Arabic", sans-serif; cursor: pointer;
+}
+.admin-enquiry-page-buttons button:hover:not(:disabled) { border-color: #cbb891; background: #faf8f3; }
+.admin-enquiry-page-buttons button[aria-current="page"] { border-color: #1b3047; background: #1b3047; color: #fff; }
+.admin-enquiry-page-buttons button:disabled { opacity: .42; cursor: not-allowed; }
+.admin-enquiry-page-buttons button:focus-visible { outline: 2px solid #b39462; outline-offset: 2px; }
+.admin-enquiry-demo-tag {
+  display: inline-flex; align-items: center; width: fit-content; padding: 3px 7px;
+  border: 1px solid #e8dfcb; background: #f8f4e9; color: #80663e;
+  font-size: 11px; font-style: normal; font-weight: 700; line-height: 1.4;
+}
+.admin-enquiry-modal-topbar .admin-enquiry-demo-tag { margin-inline-start: 8px; vertical-align: middle; }
+@media (max-width: 680px) {
+  .admin-enquiry-pagination { align-items: stretch; flex-direction: column; gap: 10px; }
+  .admin-enquiry-pagination > span { text-align: center; }
+  .admin-enquiry-page-buttons { justify-content: center; }
+  .admin-enquiry-page-buttons button { min-width: 35px; min-height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .admin-enquiry-page-buttons button { transition: none; } }
