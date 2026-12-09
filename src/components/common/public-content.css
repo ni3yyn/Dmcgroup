@@ -118,7 +118,7 @@
 .public-article--compact .public-article-hero h1 { font-size:clamp(27px,3.5vw,42px); }
 .public-article--compact .public-article-cover { height:clamp(180px,27vw,340px); }
 .public-article-hero--immersive { position:relative; display:grid; grid-template-columns:minmax(0,1fr); min-height:clamp(420px,58vw,680px); padding:0; background:#101f35; border:0; }
-.public-article-hero--immersive .public-article-hero-inner { grid-area:1/1; z-index:2; align-self:end; width:100%; padding-top:45px; padding-bottom:42px; color:#fff; }
+.public-article-hero--immersive .public-article-hero-inner { grid-area:1/1; z-index:2; align-self:end; padding-top:45px; padding-bottom:42px; color:#fff; }
 .public-article-hero--immersive .public-article-meta { color:rgba(255,255,255,.76); }
 .public-article-hero--immersive h1, .public-article-hero--immersive .public-article-summary { color:#fff; }
 .public-article-hero--immersive .public-article-subtitle { color:#f0dcb9; }
