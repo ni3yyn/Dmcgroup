@@ -346,6 +346,12 @@ export default function MediaPage() {
                       onChange={(event) => changeForm("captionAr", event.target.value)} placeholder="اكتب تسمية الصورة..."/>
                     <MediaCharacterCount value={form.captionAr} max={180}/>
                   </AdminField>
+                  <AdminField label="حالة النشر" htmlFor="media-quick-status" hint="عند اختيار النشر، سيطلب المحرر الوصف الفرنسي إن كان ناقصاً.">
+                    <AdminSelect id="media-quick-status" value={form.status}
+                      onChange={(value) => changeForm("status", value as MediaForm["status"])}
+                      options={[{value:"draft",label:"مسودة"},{value:"published",label:"منشور"},{value:"archived",label:"مؤرشف"}]}
+                      placeholder="اختر حالة النشر" ariaLabel="حالة نشر الصورة"/>
+                  </AdminField>
                 </div>
               </div>
             </section>
@@ -439,7 +445,7 @@ export default function MediaPage() {
           <div className="admin-content-editor-footer-actions">
             <div className="admin-modal-actions">
               <AdminButton type="button" variant="outline" onClick={() => closeEditor()} disabled={busy || modalClosing}>إلغاء</AdminButton>
-              <AdminButton type="submit" loading={busy} loadingText="جارٍ حفظ بيانات الصورة..." disabled={modalClosing} icon="↗">حفظ التعديلات</AdminButton>
+              <AdminButton type="submit" loading={busy} loadingText={form.status === "published" ? "جارٍ النشر..." : "جارٍ حفظ بيانات الصورة..."} disabled={modalClosing} icon="↗">{form.status === "published" ? "نشر الصورة" : "حفظ التعديلات"}</AdminButton>
             </div>
           </div>
         </footer>
