@@ -1,59 +1,99 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { arrayUnion, collection, doc, limit, onSnapshot, orderBy, query, serverTimestamp, updateDoc } from "firebase/firestore";
 import { auth, db } from "../../lib/firebase";
 import { logAdminActivity, formatAdminDate } from "../data";
+import { toDate } from "../types";
 import type { Enquiry, EnquiryStatus } from "../types";
 import { AdminButton, AdminFeedback, AdminLoadingState, AdminPageHeading, AdminSearchInput, AdminSectionHeading, AdminSelect, AdminStatusPill } from "../components";
 
 const statuses: Array<{ value: EnquiryStatus | "all"; label: string }> = [
-  { value: "all", label: "كل الطلبات" },
-  { value: "new", label: "جديد" },
-  { value: "in_progress", label: "قيد المتابعة" },
-  { value: "quoted", label: "تم التسعير" },
-  { value: "won", label: "مكتمل" },
-  { value: "lost", label: "غير متابع" },
-  { value: "archived", label: "مؤرشف" },
+  { value: "all", label: "كل الطلبات" }, { value: "new", label: "جديد" },
+  { value: "in_progress", label: "قيد المتابعة" }, { value: "quoted", label: "تم التسعير" },
+  { value: "won", label: "مكتمل" }, { value: "lost", label: "غير متابع" }, { value: "archived", label: "مؤرشف" },
 ];
-
 const serviceNames: Record<string, string> = {
   cleaning: "خدمات التنظيف", construction: "البناء وأشغال التهيئة",
   maintenance: "الصيانة والخدمات التقنية", "real-estate": "الخدمات العقارية",
 };
+const serviceOptions = [{ value: "all", label: "كل الخدمات" }, ...Object.entries(serviceNames).map(([value,label]) => ({ value,label }))];
+const dateOptions = [{value:"all",label:"كل الفترات"},{value:"today",label:"اليوم"},{value:"7d",label:"آخر 7 أيام"},{value:"30d",label:"آخر 30 يوماً"}];
+const noteTemplates = [
+  { label:"تم الاتصال", text:"تم التواصل مع العميل هاتفياً." },
+  { label:"بانتظار الرد", text:"تم إرسال رسالة، وبانتظار رد العميل." },
+  { label:"طلب معلومات", text:"نحتاج إلى معلومات إضافية لتجهيز عرض السعر." },
+  { label:"تم التسعير", text:"تم تجهيز عرض السعر وإرساله للعميل." },
+];
+type DateFilter = "all" | "today" | "7d" | "30d";
+type SortOrder = "newest" | "oldest" | "name";
+type LocaleFilter = "all" | "ar" | "fr";
+
+function normalized(value: unknown) {
+  return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().replace(/\s+/g, " ").trim();
+}
+function timestamp(value: unknown) {
+  return toDate(value)?.getTime() || 0;
+}
+function phoneForWhatsApp(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+  if (phone.trim().startsWith("+") && digits.length >= 8) return digits;
+  if (/^0[567]\d{8}$/.test(digits)) return "213" + digits.slice(1);
+  if (digits.startsWith("213") && digits.length >= 11) return digits;
+  return "";
+}
 
 export default function EnquiriesPage() {
   const [items, setItems] = useState<Enquiry[]>([]);
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedId, setSelectedId] = useState(() => searchParams.get("selected") || "");
   const [statusFilter, setStatusFilter] = useState<EnquiryStatus | "all">("all");
+  const [serviceFilter, setServiceFilter] = useState("all");
+  const [dateFilter, setDateFilter] = useState<DateFilter>("all");
+  const [localeFilter, setLocaleFilter] = useState<LocaleFilter>("all");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
   const [search, setSearch] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [messageTone, setMessageTone] = useState<"error" | "success">("error");
+  const [messageTone, setMessageTone] = useState<"error" | "success" | "notice">("error");
   const [loading, setLoading] = useState(true);
+  const [mobilePane, setMobilePane] = useState<"list" | "detail">("list");
 
   useEffect(() => {
     if (!db) { setMessage("قاعدة البيانات غير متاحة حالياً."); setMessageTone("error"); setLoading(false); return; }
     return onSnapshot(query(collection(db, "enquiries"), orderBy("createdAt", "desc"), limit(300)), (snapshot) => {
-      const next = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as Enquiry);
+      const next = snapshot.docs.map((item) => ({ id:item.id, ...item.data() }) as Enquiry);
       setItems(next);
       setLoading(false);
-      setSelectedId((current) => current || searchParams.get("selected") || next[0]?.id || "");
+      setSelectedId((current) => {
+        if (current && next.some((item) => item.id === current)) return current;
+        const requested = searchParams.get("selected");
+        return (requested && next.some((item) => item.id === requested) ? requested : next[0]?.id) || "";
+      });
     }, () => { setMessage("تعذر تحميل الطلبات. تحقق من قواعد Firestore."); setMessageTone("error"); setLoading(false); });
   }, []);
 
-  const filtered = useMemo(() => {
-    const term = search.trim().toLocaleLowerCase();
-    return items.filter((item) => {
-      const matchesStatus = statusFilter === "all" || item.status === statusFilter;
-      const haystack = [item.name, item.company, item.phone, item.email, item.location, item.details, serviceNames[item.service]]
-        .filter(Boolean).join(" ").toLocaleLowerCase();
-      return matchesStatus && (!term || haystack.includes(term));
-    });
-  }, [items, statusFilter, search]);
+  useEffect(() => {
+    const requested = searchParams.get("selected");
+    if (requested && requested !== selectedId && items.some((item) => item.id === requested)) setSelectedId(requested);
+  }, [searchParams, items, selectedId]);
 
-  const selected = items.find((item) => item.id === selectedId) || null;
+  useEffect(() => {
+    function onShortcut(event: KeyboardEvent) {
+      const target = event.target;
+      const typing = target instanceof HTMLElement && (target.isContentEditable || ["INPUT","TEXTAREA","SELECT"].includes(target.tagName));
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        document.querySelector<HTMLInputElement>(".admin-enquiry-search input")?.focus();
+      } else if (event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        document.querySelector<HTMLInputElement>(".admin-enquiry-search input")?.focus();
+      } else if (event.key === "Escape" && search && !typing) setSearch("");
+    }
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, [search]);
+
   const statusCounts = useMemo(() => ({
     all: items.length,
     new: items.filter((item) => item.status === "new").length,
@@ -64,102 +104,290 @@ export default function EnquiriesPage() {
     archived: items.filter((item) => item.status === "archived").length,
   }), [items]);
 
+  const filtered = useMemo(() => {
+    const term = normalized(search);
+    const now = new Date();
+    const dateStart = new Date(now);
+    if (dateFilter === "today") dateStart.setHours(0,0,0,0);
+    if (dateFilter === "7d") dateStart.setDate(dateStart.getDate() - 7);
+    if (dateFilter === "30d") dateStart.setDate(dateStart.getDate() - 30);
+    const next = items.filter((item) => {
+      const matchesStatus = statusFilter === "all" || item.status === statusFilter;
+      const matchesService = serviceFilter === "all" || item.service === serviceFilter;
+      const matchesLocale = localeFilter === "all" || item.locale === localeFilter;
+      const created = timestamp(item.createdAt);
+      const matchesDate = dateFilter === "all" || (created >= dateStart.getTime() && created <= now.getTime());
+      const haystack = normalized([
+        item.name,item.company,item.phone,item.email,item.location,item.details,serviceNames[item.service],
+        item.locale === "ar" ? "العربية عربي" : "الفرنسية français",
+        ...(item.internalNotes || []).map((entry) => entry.text),
+      ].filter(Boolean).join(" "));
+      return matchesStatus && matchesService && matchesLocale && matchesDate && (!term || haystack.includes(term));
+    });
+    return next.sort((a,b) => sortOrder === "name"
+      ? a.name.localeCompare(b.name,"ar")
+      : sortOrder === "oldest" ? timestamp(a.createdAt)-timestamp(b.createdAt) : timestamp(b.createdAt)-timestamp(a.createdAt));
+  }, [items,statusFilter,serviceFilter,localeFilter,dateFilter,sortOrder,search]);
+
+  const selected = items.find((item) => item.id === selectedId) || null;
+  const selectedIndex = filtered.findIndex((item) => item.id === selectedId);
+  const sortedNotes = useMemo(() => [...(selected?.internalNotes || [])].sort((a,b) => timestamp(b.createdAt)-timestamp(a.createdAt)), [selected?.internalNotes]);
+
+  function selectEnquiry(item: Enquiry) {
+    setSelectedId(item.id);
+    setMobilePane("detail");
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      next.set("selected",item.id);
+      return next;
+    });
+    setNote("");
+    setMessage("");
+  }
+  function selectByOffset(offset: number) {
+    if (!filtered.length) return;
+    const base = selectedIndex >= 0 ? selectedIndex : 0;
+    const index = Math.max(0,Math.min(filtered.length-1,base+offset));
+    const item = filtered[index];
+    if (item) selectEnquiry(item);
+  }
+  function handleListKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
+    if (!["ArrowDown","ArrowUp","Home","End"].includes(event.key)) return;
+    event.preventDefault();
+    const base = selectedIndex >= 0 ? selectedIndex : 0;
+    const index = event.key === "Home" ? 0 : event.key === "End" ? filtered.length-1
+      : Math.max(0,Math.min(filtered.length-1,base+(event.key === "ArrowDown" ? 1 : -1)));
+    const item = filtered[index];
+    if (item) {
+      selectEnquiry(item);
+      window.requestAnimationFrame(() => {
+        const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".admin-enquiry-row"));
+        buttons.find((button) => button.dataset.enquiryId === item.id)?.focus();
+      });
+    }
+  }
+  function clearFilters() {
+    setSearch(""); setStatusFilter("all"); setServiceFilter("all"); setDateFilter("all"); setLocaleFilter("all"); setSortOrder("newest");
+  }
+
   async function changeStatus(status: EnquiryStatus) {
-    if (!db || !selected || selected.status === status) return;
+    if (!db || !selected || selected.status === status || busy) return;
+    if (status === "archived" && !window.confirm("أرشفة هذا الطلب؟ سيبقى محفوظاً ويمكن عرضه مجدداً من تصفية الأرشيف.")) return;
     setBusy(true); setMessage("");
     try {
-      await updateDoc(doc(db, "enquiries", selected.id), { status, updatedAt: serverTimestamp() });
-      await logAdminActivity("status_changed", "enquiry", selected.id, "تغيير حالة طلب " + selected.name + " إلى " + statusName(status));
-      setMessage("تم تحديث حالة الطلب بنجاح.");
+      await updateDoc(doc(db,"enquiries",selected.id),{status,updatedAt:serverTimestamp()});
+      try { await logAdminActivity("status_changed","enquiry",selected.id,"تغيير حالة طلب "+selected.name+" إلى "+statusName(status)); }
+      catch { /* The enquiry update remains successful if activity logging is unavailable. */ }
+      setMessage("تم تحديث حالة الطلب إلى: "+statusName(status)+".");
       setMessageTone("success");
-    } catch { setMessage("تعذر تحديث حالة الطلب. حاول مجدداً."); setMessageTone("error"); }
-    finally { setBusy(false); }
+    } catch {
+      setMessage("تعذر تحديث حالة الطلب. تحقق من الاتصال وحاول مجدداً.");
+      setMessageTone("error");
+    } finally { setBusy(false); }
   }
 
   async function addNote(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!db || !selected || !note.trim()) return;
+    if (!db || !selected || !note.trim() || busy) return;
     setBusy(true); setMessage("");
-    const noteText = note.trim().slice(0, 1200);
+    const noteText = note.trim().slice(0,1200);
     try {
-      await updateDoc(doc(db, "enquiries", selected.id), {
-        internalNotes: arrayUnion({
-          id: crypto.randomUUID(), text: noteText,
-          author: auth?.currentUser?.email || "admin", createdAt: new Date(),
-        }),
-        updatedAt: serverTimestamp(),
+      await updateDoc(doc(db,"enquiries",selected.id),{
+        internalNotes:arrayUnion({id:crypto.randomUUID(),text:noteText,author:auth?.currentUser?.email||"admin",createdAt:new Date()}),
+        updatedAt:serverTimestamp(),
       });
-      await logAdminActivity("note_added", "enquiry", selected.id, "إضافة ملاحظة داخلية لطلب " + selected.name);
-      setNote("");
-      setMessage("تمت إضافة الملاحظة الداخلية.");
-      setMessageTone("success");
-    } catch { setMessage("تعذرت إضافة الملاحظة."); setMessageTone("error"); }
-    finally { setBusy(false); }
+      try { await logAdminActivity("note_added","enquiry",selected.id,"إضافة ملاحظة داخلية لطلب "+selected.name); }
+      catch { /* Notes are saved independently from the activity feed. */ }
+      setNote(""); setMessage("تمت إضافة الملاحظة الداخلية."); setMessageTone("success");
+    } catch {
+      setMessage("تعذرت إضافة الملاحظة. لم يتم حذف النص الذي كتبته."); setMessageTone("error");
+    } finally { setBusy(false); }
+  }
+
+  async function copyEnquirySummary() {
+    if (!selected) return;
+    const summary = [
+      "الاسم: "+selected.name,"المؤسسة: "+(selected.company||"—"),"الهاتف: "+selected.phone,
+      "البريد: "+selected.email,"الخدمة: "+(serviceNames[selected.service]||selected.service),
+      "الموقع: "+selected.location,"اللغة: "+(selected.locale==="ar"?"العربية":"Français"),
+      "الحالة: "+statusName(selected.status),"تاريخ الاستلام: "+formatAdminDate(selected.createdAt,true),
+      "التفاصيل: "+selected.details,
+    ].join("\n");
+    try { await navigator.clipboard.writeText(summary); setMessage("تم نسخ بيانات الطلب كاملة."); setMessageTone("success"); }
+    catch { setMessage("تعذر نسخ بيانات الطلب من هذا المتصفح."); setMessageTone("error"); }
   }
 
   function exportCsv() {
     const rows = [
-      ["الاسم", "المؤسسة", "الهاتف", "البريد", "الخدمة", "الموقع", "التفاصيل", "الحالة", "تاريخ الاستلام"],
+      ["الاسم","المؤسسة","الهاتف","البريد","الخدمة","الموقع","التفاصيل","اللغة","الحالة","تاريخ الاستلام","عدد الملاحظات"],
       ...filtered.map((item) => [
-        item.name, item.company || "", item.phone, item.email, serviceNames[item.service] || item.service,
-        item.location, item.details, statusName(item.status), formatAdminDate(item.createdAt, true),
+        item.name,item.company||"",item.phone,item.email,serviceNames[item.service]||item.service,item.location,item.details,
+        item.locale==="ar"?"العربية":"Français",statusName(item.status),formatAdminDate(item.createdAt,true),String(item.internalNotes?.length||0),
       ]),
     ];
-    const csv = "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const csv = "\uFEFF"+rows.map((row)=>row.map(csvCell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
     const link = document.createElement("a");
-    link.href = url; link.download = "dmc-enquiries.csv"; link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    link.href=url;
+    link.download="dmc-enquiries-"+new Date().toISOString().slice(0,10)+".csv";
+    link.click();
+    window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
 
-  return <div className="admin-page">
-    <AdminPageHeading title="الطلبات والاستفسارات" description="تابع طلبات عروض الأسعار وسجل التواصل الداخلي لكل طلب.">
-      <AdminButton variant="outline" onClick={exportCsv} disabled={!filtered.length} icon="↓">تصدير CSV</AdminButton>
+  const quickStatuses = [
+    {status:"in_progress" as EnquiryStatus,label:"بدء المتابعة",className:"is-follow-up"},
+    {status:"quoted" as EnquiryStatus,label:"تم إرسال التسعير",className:"is-quoted"},
+    {status:"won" as EnquiryStatus,label:"إتمام الطلب",className:"is-won"},
+  ];
+
+  return <div className="admin-page admin-enquiries-page">
+    <AdminPageHeading title="الطلبات والاستفسارات" description="مساحة متابعة عملية لفرز الطلبات والتواصل مع أصحابها وتوثيق كل خطوة.">
+      <AdminButton variant="outline" onClick={exportCsv} disabled={!filtered.length} icon="↓">تصدير {filtered.length.toLocaleString("ar-DZ")} طلب</AdminButton>
     </AdminPageHeading>
-    <div className="admin-toolbar">
-      <AdminSearchInput value={search} onChange={setSearch} placeholder="ابحث بالاسم أو الهاتف أو الخدمة..." label="بحث في الطلبات"/>
-      <span className="admin-result-count">{filtered.length.toLocaleString("ar-DZ")} من {items.length.toLocaleString("ar-DZ")} طلب</span>
+
+    <div className="admin-enquiry-stats" aria-label="ملخص الطلبات">
+      <button type="button" className={statusFilter==="all"?"is-active":""} onClick={()=>setStatusFilter("all")}>
+        <span>إجمالي الطلبات</span><strong>{statusCounts.all.toLocaleString("ar-DZ")}</strong><small>ضمن آخر ٣٠٠ طلب مستلم</small>
+      </button>
+      <button type="button" className={statusFilter==="new"?"is-active":""} onClick={()=>setStatusFilter("new")}>
+        <span>تحتاج إلى رد</span><strong>{statusCounts.new.toLocaleString("ar-DZ")}</strong><small>طلبات جديدة</small>
+      </button>
+      <button type="button" className={statusFilter==="in_progress"?"is-active":""} onClick={()=>setStatusFilter("in_progress")}>
+        <span>قيد المتابعة</span><strong>{statusCounts.in_progress.toLocaleString("ar-DZ")}</strong><small>متابعة جارية</small>
+      </button>
+      <button type="button" className={statusFilter==="quoted"?"is-active":""} onClick={()=>setStatusFilter("quoted")}>
+        <span>بانتظار قرار العميل</span><strong>{statusCounts.quoted.toLocaleString("ar-DZ")}</strong><small>تم إرسال عرض السعر</small>
+      </button>
     </div>
-    <div className="admin-filter-chips" role="group" aria-label="تصفية الطلبات حسب الحالة">
-      {statuses.map((status) => <button key={status.value} type="button" className={statusFilter === status.value ? "is-active" : ""} aria-pressed={statusFilter === status.value} onClick={() => setStatusFilter(status.value)}><span>{status.label}</span><small>{statusCounts[status.value]}</small></button>)}
+
+    <div className="admin-enquiry-tools">
+      <div className="admin-enquiry-search-line">
+        <AdminSearchInput className="admin-enquiry-search" value={search} onChange={setSearch}
+          placeholder="ابحث بالاسم أو الهاتف أو المؤسسة أو تفاصيل الطلب..." label="بحث في جميع بيانات الطلبات"/>
+        <span className="admin-enquiry-shortcut" aria-hidden="true">/</span>
+      </div>
+      <AdminSelect value={serviceFilter} onChange={setServiceFilter} options={serviceOptions} placeholder="كل الخدمات" ariaLabel="تصفية حسب الخدمة" className="admin-enquiry-filter"/>
+      <AdminSelect value={dateFilter} onChange={(value)=>setDateFilter(value as DateFilter)} options={dateOptions} placeholder="كل الفترات" ariaLabel="تصفية حسب تاريخ الاستلام" className="admin-enquiry-filter"/>
+      <AdminSelect value={localeFilter} onChange={(value)=>setLocaleFilter(value as LocaleFilter)}
+        options={[{value:"all",label:"كل اللغات"},{value:"ar",label:"العربية"},{value:"fr",label:"Français"}]}
+        placeholder="كل اللغات" ariaLabel="تصفية حسب لغة الطلب" className="admin-enquiry-filter"/>
+      <AdminSelect value={sortOrder} onChange={(value)=>setSortOrder(value as SortOrder)}
+        options={[{value:"newest",label:"الأحدث أولاً"},{value:"oldest",label:"الأقدم أولاً"},{value:"name",label:"ترتيب الاسم"}]}
+        placeholder="ترتيب العرض" ariaLabel="ترتيب الطلبات" className="admin-enquiry-filter"/>
+      <div className="admin-enquiry-result-tools">
+        <span className="admin-result-count">{filtered.length.toLocaleString("ar-DZ")} من {items.length.toLocaleString("ar-DZ")} طلب</span>
+        {(search||statusFilter!=="all"||serviceFilter!=="all"||dateFilter!=="all"||localeFilter!=="all"||sortOrder!=="newest")&&
+          <button type="button" className="admin-enquiry-clear-filters" onClick={clearFilters}>مسح الفلاتر</button>}
+      </div>
     </div>
-    {message && <AdminFeedback message={message} tone={messageTone}/>}
-    {loading ? <AdminLoadingState>جارٍ تحميل الطلبات...</AdminLoadingState> :
-      <div className="admin-enquiries-layout">
-        <section className="admin-panel admin-enquiry-list" aria-label="قائمة الطلبات">
-          {filtered.length === 0 ? <div className="admin-empty-inline"><span className="admin-empty-mark">01</span><strong>لا توجد نتائج</strong><p>جرّب تغيير كلمات البحث أو حالة الطلب.</p><button type="button" className="admin-text-button" onClick={() => { setSearch(""); setStatusFilter("all"); }}>مسح عوامل التصفية</button></div> :
-            filtered.map((item) => <button type="button" key={item.id} onClick={() => { setSelectedId(item.id); setSearchParams({ selected: item.id }); }} className={"admin-enquiry-row" + (item.id === selectedId ? " is-selected" : "")} aria-pressed={item.id === selectedId}>
-              <span className="admin-enquiry-row-top"><strong>{item.name}</strong><time>{formatAdminDate(item.createdAt)}</time></span>
-              <span className="admin-enquiry-row-meta">{item.company || item.phone} <i>·</i> {serviceNames[item.service] || item.service}</span>
-              <AdminStatusPill status={item.status}/>
-            </button>)}
+
+    <div className="admin-filter-chips admin-enquiry-status-filters" role="group" aria-label="تصفية الطلبات حسب الحالة">
+      {statuses.map((status)=><button key={status.value} type="button" className={statusFilter===status.value?"is-active":""}
+        aria-pressed={statusFilter===status.value} onClick={()=>setStatusFilter(status.value)}>
+        <span>{status.label}</span><small>{statusCounts[status.value].toLocaleString("ar-DZ")}</small>
+      </button>)}
+    </div>
+
+    {message&&<AdminFeedback message={message} tone={messageTone}/>}
+    {loading?<AdminLoadingState>جارٍ تحميل الطلبات...</AdminLoadingState>:
+      <div className={"admin-enquiries-layout "+(mobilePane==="detail"?"is-mobile-detail":"is-mobile-list")}>
+        <section className="admin-panel admin-enquiry-list" aria-label="قائمة الطلبات" onKeyDown={handleListKeyDown}>
+          <div className="admin-enquiry-list-heading">
+            <div><strong>قائمة الطلبات</strong><span>{filtered.length.toLocaleString("ar-DZ")} نتيجة</span></div>
+            <small>↑ ↓ للتنقل</small>
+          </div>
+          {filtered.length===0?<div className="admin-empty-inline admin-enquiry-empty">
+            <span className="admin-empty-mark">01</span><strong>{items.length?"لا توجد نتائج مطابقة":"لا توجد طلبات بعد"}</strong>
+            <p>{items.length?"جرّب توسيع الفلاتر أو البحث بعبارة أخرى.":"ستظهر هنا طلبات عروض الأسعار فور إرسالها من الموقع."}</p>
+            {items.length>0&&<button type="button" className="admin-text-button" onClick={clearFilters}>عرض جميع الطلبات</button>}
+          </div>:filtered.map((item)=><button type="button" key={item.id} data-enquiry-id={item.id}
+            onClick={()=>selectEnquiry(item)}
+            className={"admin-enquiry-row"+(item.id===selectedId?" is-selected":"")+(item.status==="new"?" is-new":"")}
+            aria-pressed={item.id===selectedId}>
+            <span className="admin-enquiry-row-top"><strong>{item.name||"بدون اسم"}</strong>
+              <time title={formatAdminDate(item.createdAt,true)}>{formatAdminDate(item.createdAt)}</time></span>
+            <span className="admin-enquiry-row-company">{item.company||item.phone}</span>
+            <span className="admin-enquiry-row-meta"><span>{serviceNames[item.service]||item.service}</span>
+              {item.location&&<><i>·</i><span>{item.location}</span></>}</span>
+            {item.details&&<span className="admin-enquiry-row-excerpt">{item.details}</span>}
+            <span className="admin-enquiry-row-bottom"><AdminStatusPill status={item.status}/>
+              <span className="admin-enquiry-row-bottom-meta">
+                {item.internalNotes?.length?<span title="ملاحظات داخلية">▤ {item.internalNotes.length.toLocaleString("ar-DZ")}</span>:null}
+                <span>{item.locale==="ar"?"عربي":"FR"}</span>
+              </span>
+            </span>
+          </button>)}
         </section>
-        <section className="admin-panel admin-enquiry-detail">
-          {!selected ? <div className="admin-empty-inline"><strong>اختر طلباً لعرض تفاصيله</strong></div> : <>
-            <div className="admin-detail-heading"><div><h2>{selected.name}</h2><p>{selected.company || "طلب فردي"} · {formatAdminDate(selected.createdAt, true)}</p></div>
-              <AdminSelect
-                value={selected.status}
-                disabled={busy}
-                onChange={(value) => changeStatus(value as EnquiryStatus)}
-                ariaLabel="تغيير حالة الطلب"
-                placeholder="تغيير الحالة"
-                className={"admin-status-select admin-status-select--" + selected.status}
-                options={statuses.filter((item) => item.value !== "all")}
-              />
+
+        <section className="admin-panel admin-enquiry-detail" aria-label="تفاصيل الطلب المحدد">
+          {!selected?<div className="admin-empty-inline"><strong>اختر طلباً لعرض تفاصيله</strong><p>حدد طلباً من القائمة لعرض معلومات العميل وسجل المتابعة.</p></div>:<>
+            <div className="admin-detail-heading">
+              <div className="admin-detail-title">
+                <button type="button" className="admin-enquiry-mobile-back" onClick={()=>setMobilePane("list")}>← العودة إلى القائمة</button>
+                <div className="admin-detail-name-line"><h2>{selected.name||"طلب بدون اسم"}</h2><AdminStatusPill status={selected.status}/></div>
+                <p>{selected.company||"طلب فردي"} <i>·</i> استُلم {formatAdminDate(selected.createdAt,true)}</p>
+              </div>
+              <div className="admin-detail-heading-actions">
+                <AdminSelect value={selected.status} disabled={busy} onChange={(value)=>changeStatus(value as EnquiryStatus)}
+                  ariaLabel="تغيير حالة الطلب" placeholder="تغيير الحالة"
+                  className={"admin-status-select admin-status-select--"+selected.status}
+                  options={statuses.filter((item)=>item.value!=="all")}/>
+                <button type="button" className="admin-enquiry-copy-all" onClick={copyEnquirySummary} title="نسخ جميع بيانات الطلب">نسخ البيانات</button>
+              </div>
+            </div>
+            {!filtered.some((item)=>item.id===selected.id)&&<div className="admin-enquiry-outside-filter" role="status">
+              هذا الطلب خارج الفلاتر الحالية، لكنه ما زال محدداً. <button type="button" onClick={clearFilters}>إظهار الطلب ضمن القائمة</button>
+            </div>}
+            <div className="admin-enquiry-quick-actions" aria-label="إجراءات سريعة">
+              <a href={"tel:"+selected.phone}>اتصال هاتفي</a>
+              {selected.email&&<a href={"mailto:"+selected.email}>إرسال بريد</a>}
+              {phoneForWhatsApp(selected.phone)&&<a href={"https://wa.me/"+phoneForWhatsApp(selected.phone)} target="_blank" rel="noreferrer">فتح WhatsApp</a>}
+            </div>
+            <div className="admin-enquiry-record-nav">
+              <span>{selectedIndex>=0?"الطلب "+(selectedIndex+1)+" من "+filtered.length:"طلب محدد"}</span>
+              <div><button type="button" onClick={()=>selectByOffset(-1)} disabled={selectedIndex<=0} aria-label="الطلب السابق">السابق</button>
+                <button type="button" onClick={()=>selectByOffset(1)} disabled={selectedIndex<0||selectedIndex>=filtered.length-1} aria-label="الطلب التالي">التالي</button></div>
+            </div>
+            <div className="admin-enquiry-quick-status">
+              <span>تحديث سريع للحالة</span>
+              {quickStatuses.filter((item)=>item.status!==selected.status).map((item)=>
+                <button key={item.status} type="button" className={item.className} onClick={()=>changeStatus(item.status)} disabled={busy}>{item.label}</button>)}
+              {selected.status!=="archived"&&<button type="button" className="is-archive" onClick={()=>changeStatus("archived")} disabled={busy}>أرشفة</button>}
             </div>
             <div className="admin-contact-grid">
-              <ContactValue label="رقم الهاتف" value={selected.phone} href={"tel:" + selected.phone}/>
-              <ContactValue label="البريد الإلكتروني" value={selected.email} href={"mailto:" + selected.email}/>
-              <ContactValue label="نوع الخدمة" value={serviceNames[selected.service] || selected.service}/>
-              <ContactValue label="موقع المشروع" value={selected.location}/>
-              <ContactValue label="لغة الطلب" value={selected.locale === "ar" ? "العربية" : "Français"}/>
+              <ContactValue label="رقم الهاتف" value={selected.phone} href={"tel:"+selected.phone}/>
+              <ContactValue label="البريد الإلكتروني" value={selected.email} href={selected.email?"mailto:"+selected.email:undefined}/>
+              <ContactValue label="نوع الخدمة" value={serviceNames[selected.service]||selected.service}/>
+              <ContactValue label="موقع المشروع" value={selected.location||"—"}/>
+              <ContactValue label="لغة الطلب" value={selected.locale==="ar"?"العربية":"Français"}/>
+              <ContactValue label="المؤسسة" value={selected.company||"عميل فردي"}/>
             </div>
-            <div className="admin-enquiry-message"><span className="admin-field-label">تفاصيل الطلب</span><p>{selected.details}</p></div>
+            <div className="admin-enquiry-message">
+              <div className="admin-enquiry-message-heading"><span className="admin-field-label">تفاصيل الطلب</span><small>{selected.details.length.toLocaleString("ar-DZ")} حرف</small></div>
+              <p dir="auto">{selected.details||"لم يضف العميل تفاصيل إضافية."}</p>
+            </div>
             <div className="admin-notes-section">
-              <AdminSectionHeading title="ملاحظات داخلية" level="h3" action={<span className="admin-muted-label">لا تظهر للعميل</span>}/>
-              {(selected.internalNotes || []).length === 0 ? <p className="admin-note-empty">لا توجد ملاحظات لهذا الطلب.</p> :
-                <div className="admin-notes-list">{(selected.internalNotes || []).map((entry) => <article key={entry.id}><p>{entry.text}</p><small>{entry.author} · {formatAdminDate(entry.createdAt, true)}</small></article>)}</div>}
-              <form className="admin-note-form" onSubmit={addNote}><div className="admin-note-input-wrap"><textarea value={note} onChange={(event) => setNote(event.target.value)} rows={3} maxLength={1200} placeholder="أضف ملاحظة للفريق الداخلي..." aria-label="ملاحظة داخلية"/><small>{note.length.toLocaleString("ar-DZ")} / ١٢٠٠</small></div><AdminButton type="submit" loading={busy} loadingText="جارٍ الإضافة..." disabled={!note.trim()} icon="↗">إضافة ملاحظة</AdminButton></form>
+              <AdminSectionHeading title="ملاحظات داخلية" level="h3"
+                action={<span className="admin-muted-label">{sortedNotes.length.toLocaleString("ar-DZ")} ملاحظة · لا تظهر للعميل</span>}/>
+              {sortedNotes.length===0?<p className="admin-note-empty">لا توجد ملاحظات لهذا الطلب. سجّل المكالمات والمتابعات هنا ليطّلع عليها الفريق.</p>:
+                <div className="admin-notes-list">{sortedNotes.map((entry)=><article key={entry.id}>
+                  <p dir="auto">{entry.text}</p><small>{entry.author} <i>·</i> {formatAdminDate(entry.createdAt,true)}</small>
+                </article>)}</div>}
+              <div className="admin-note-templates" aria-label="قوالب ملاحظات سريعة">
+                <span>إضافة سريعة:</span>
+                {noteTemplates.map((template)=><button type="button" key={template.label}
+                  onClick={()=>setNote((current)=>(current.trim()?current.trim()+"\n":"")+template.text)} disabled={busy}>{template.label}</button>)}
+              </div>
+              <form className="admin-note-form" onSubmit={addNote}>
+                <div className="admin-note-input-wrap">
+                  <textarea value={note} onChange={(event)=>setNote(event.target.value)} onKeyDown={(event)=>{
+                    if((event.ctrlKey||event.metaKey)&&event.key==="Enter"&&note.trim()&&!busy){event.preventDefault();event.currentTarget.form?.requestSubmit();}
+                  }} rows={3} maxLength={1200} placeholder="سجّل نتيجة مكالمة أو خطوة المتابعة التالية..."
+                    aria-label="ملاحظة داخلية" aria-describedby="admin-note-help"/>
+                  <div className="admin-note-input-meta"><small id="admin-note-help">Ctrl + Enter للإضافة · ملاحظات الفريق فقط</small><small>{note.length.toLocaleString("ar-DZ")} / ١٢٠٠</small></div>
+                </div>
+                <AdminButton type="submit" loading={busy} loadingText="جارٍ الإضافة..." disabled={!note.trim()||busy} icon="↗">إضافة ملاحظة</AdminButton>
+              </form>
             </div>
           </>}
         </section>
@@ -167,20 +395,30 @@ export default function EnquiriesPage() {
   </div>;
 }
 
-function ContactValue({ label, value, href }: { label: string; value: string; href?: string }) {
-  const [copied, setCopied] = useState(false);
+function ContactValue({label,value,href}:{label:string;value:string;href?:string}) {
+  const [copied,setCopied]=useState(false);
+  useEffect(()=>{
+    if(!copied)return;
+    const timer=window.setTimeout(()=>setCopied(false),1500);
+    return ()=>window.clearTimeout(timer);
+  },[copied]);
   async function copyValue() {
-    try { await navigator.clipboard.writeText(value); setCopied(true); window.setTimeout(() => setCopied(false), 1600); }
-    catch { setCopied(false); }
+    if(!value||value==="—")return;
+    try{await navigator.clipboard.writeText(value);setCopied(true);}catch{setCopied(false);}
   }
-  return <div><span>{label}</span><div className="admin-contact-value">{href ? <a href={href} dir="auto">{value}</a> : <strong dir="auto">{value}</strong>}<button type="button" onClick={copyValue} aria-label={"نسخ " + label}>{copied ? "تم النسخ" : "نسخ"}</button></div></div>;
+  return <div className="admin-contact-item">
+    <span>{label}</span><div className="admin-contact-value">
+      {href?<a href={href} dir="auto">{value||"—"}</a>:<strong dir="auto">{value||"—"}</strong>}
+      <button type="button" onClick={copyValue} disabled={!value||value==="—"} aria-label={"نسخ "+label}>{copied?"تم النسخ ✓":"نسخ"}</button>
+    </div>
+  </div>;
 }
 
-function statusName(status: string) {
-  return ({ new: "جديد", in_progress: "قيد المتابعة", quoted: "تم التسعير", won: "مكتمل", lost: "غير متابع", archived: "مؤرشف" } as Record<string, string>)[status] || status;
+function statusName(status:string) {
+  return ({new:"جديد",in_progress:"قيد المتابعة",quoted:"تم التسعير",won:"مكتمل",lost:"غير متابع",archived:"مؤرشف"} as Record<string,string>)[status]||status;
 }
-function csvCell(value: string) {
-  let safe = String(value ?? "");
-  if (/^[=+\-@]/.test(safe)) safe = "'" + safe;
-  return '"' + safe.replace(/"/g, '""') + '"';
+function csvCell(value:string) {
+  let safe=String(value??"");
+  if(/^[=+\-@]/.test(safe))safe="'"+safe;
+  return '"'+safe.replace(/"/g,'""')+'"';
 }
