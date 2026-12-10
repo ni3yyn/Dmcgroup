@@ -40,7 +40,7 @@ export default function AdminShell({ email, onSignOut }: AdminShellProps) {
     const touch = event.touches[0];
     touchStart.current = { x: touch.clientX, y: touch.clientY, fromDrawer: Boolean((event.target as HTMLElement).closest(".admin-sidebar")) };
   }
-  function handleTouchEnd(event: React.TouchEvent<HTMLDivElement>) {
+  function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
     const start = touchStart.current; touchStart.current = null;
     if (!start || window.innerWidth > 680) return;
     const touch = event.changedTouches[0], dx = touch.clientX - start.x, dy = touch.clientY - start.y;
@@ -79,10 +79,5 @@ export default function AdminShell({ email, onSignOut }: AdminShellProps) {
       <main id="admin-main" className="admin-content" tabIndex={-1}><Outlet/></main>
       <footer className="admin-footer"><span>DMC GROUP</span><span>لوحة إدارة الموقع · {new Date().getFullYear()}</span></footer>
     </div>
-    <nav className="admin-mobile-nav" aria-label="التنقل الرئيسي">
-      {navigation.map((item) => <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => isActive ? "is-active" : ""}>
-        <NavIcon name={item.icon}/><span>{item.label}</span>
-      </NavLink>)}
-    </nav>
   </div>;
 }
