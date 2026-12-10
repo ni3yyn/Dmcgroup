@@ -129,7 +129,7 @@ export default function ServiceCard({ service, ctaLabel, seed }: ServiceCardProp
               height="85"
               preserveAspectRatio="xMidYMid meet"
               className={mark.lit ? "lit" : undefined}
-              opacity={mark.opacity.toFixed(3)}
+              opacity={(mark.lit ? mark.opacity : mark.opacity * 0.7).toFixed(3)}
               transform={mark.transform}
             />
           ))}

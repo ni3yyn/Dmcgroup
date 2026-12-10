@@ -110,7 +110,7 @@ export function BannerAtmosphere({ variant = "banner", direction = "ltr" }: { va
             width="100"
             height="85"
             preserveAspectRatio="xMidYMid meet"
-            opacity={mark.opacity}
+            opacity={mark.lit ? mark.opacity : (Number(mark.opacity) * 0.64).toFixed(3)}
             transform={mark.transform}
           />
         ))}
