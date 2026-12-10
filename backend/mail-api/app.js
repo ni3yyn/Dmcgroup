@@ -41,7 +41,14 @@ async function mailbox(fn) {
 const formatAddress = a => a?.value?.map(x=>x.name?x.name+" <"+x.address+">":x.address).join(", ")||"";
 const summary = m => ({uid:m.uid,subject:m.envelope?.subject||"(بدون موضوع)",from:m.envelope?.from?.map(x=>x.name?x.name+" <"+x.address+">":x.address).join(", ")||"",to:m.envelope?.to?.map(x=>x.address).join(", ")||"",date:m.envelope?.date||m.internalDate||null,seen:m.flags?.has("\\Seen")||false});
 
-app.get("/api/diagnostics",async(req,res,next)=>{\n req.mailStage="imap_connect_and_list";\n try{const folders=await mailbox(async c=>(await c.list()).map(f=>({path:f.path,specialUse:f.specialUse||null})));\n req.mailStage="smtp_verify";const smtpResult=await smtp.verify();\n res.json({ok:true,imap:{ok:true,folderCount:folders.length},smtp:{ok:Boolean(smtpResult)}});\n }catch(e){next(e);}\n});\napp.get("/api/folders",async(req,res,next)=>{try{req.mailStage="imap_connect_and_list";const folders=await mailbox(async c=>(await c.list()).map(f=>({path:f.path,name:f.name,specialUse:f.specialUse||null})));res.json({folders});}catch(e){next(e);}});
+app.get("/api/diagnostics",async(req,res,next)=>{
+ req.mailStage="imap_connect_and_list";
+ try{const folders=await mailbox(async c=>(await c.list()).map(f=>({path:f.path,specialUse:f.specialUse||null})));
+ req.mailStage="smtp_verify";const smtpResult=await smtp.verify();
+ res.json({ok:true,imap:{ok:true,folderCount:folders.length},smtp:{ok:Boolean(smtpResult)}});
+ }catch(e){next(e);}
+});
+app.get("/api/folders",async(req,res,next)=>{try{req.mailStage="imap_connect_and_list";const folders=await mailbox(async c=>(await c.list()).map(f=>({path:f.path,name:f.name,specialUse:f.specialUse||null})));res.json({folders});}catch(e){next(e);}});
 app.get("/api/messages",async(req,res,next)=>{try{req.mailStage="imap_list_messages";
  const folder=String(req.query.folder||"INBOX").slice(0,200),q=String(req.query.q||"").trim().slice(0,160);
  const messages=await mailbox(async c=>{const lock=await c.getMailboxLock(folder);try{
@@ -81,5 +88,10 @@ app.post("/api/send",async(req,res,next)=>{try{req.mailStage="smtp_send_message"
  const info=await smtp.sendMail({from:{name:process.env.MAIL_FROM_NAME||"DMC GROUP",address:process.env.MAIL_USER},to,cc:typeof cc==="string"?cc.slice(0,2000):undefined,subject:subject.trim(),text});
  res.json({ok:true,messageId:info.messageId});
 }catch(e){next(e);}});
-app.use((err,req,res,_next)=>{\n const denied=err?.message==="Origin not allowed";\n const details={timestamp:new Date().toISOString(),requestId:req.requestId||null,method:req.method,path:req.path,stage:req.mailStage||"request_pipeline",status:denied?403:502,name:err?.name||"Error",message:err?.message||"Request failed",code:err?.code||null,errno:err?.errno||null,syscall:err?.syscall||null,command:err?.command||null,response:err?.response||null,responseText:err?.responseText||null,serverResponseCode:err?.responseCode||null};\n console.error("[dmc-mail-api:error] "+JSON.stringify(details));\n res.status(denied?403:502).json({error:denied?"Origin not allowed":"تعذر تنفيذ عملية البريد. راجع سجل الخادم باستخدام رقم التشخيص.",code:err?.code||"MAIL_OPERATION_FAILED",referenceId:req.requestId||null,stage:req.mailStage||"request_pipeline"});\n});
+app.use((err,req,res,_next)=>{
+ const denied=err?.message==="Origin not allowed";
+ const details={timestamp:new Date().toISOString(),requestId:req.requestId||null,method:req.method,path:req.path,stage:req.mailStage||"request_pipeline",status:denied?403:502,name:err?.name||"Error",message:err?.message||"Request failed",code:err?.code||null,errno:err?.errno||null,syscall:err?.syscall||null,command:err?.command||null,response:err?.response||null,responseText:err?.responseText||null,serverResponseCode:err?.responseCode||null};
+ console.error("[dmc-mail-api:error] "+JSON.stringify(details));
+ res.status(denied?403:502).json({error:denied?"Origin not allowed":"تعذر تنفيذ عملية البريد. راجع سجل الخادم باستخدام رقم التشخيص.",code:err?.code||"MAIL_OPERATION_FAILED",referenceId:req.requestId||null,stage:req.mailStage||"request_pipeline"});
+});
 const port=Number(process.env.PORT||3000);app.listen(port,"0.0.0.0",()=>console.log("DMC mail API listening on "+port));
