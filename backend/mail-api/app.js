@@ -1,4 +1,5 @@
 import express from "express";
+import { randomUUID } from "node:crypto";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
@@ -21,6 +22,7 @@ app.use(cors({ origin(origin, cb) {
   return cb(new Error("Origin not allowed"));
 }, methods:["GET","POST","PATCH","DELETE","OPTIONS"], allowedHeaders:["Authorization","Content-Type"] }));
 app.use(express.json({limit:"256kb"}));
+app.use((req,res,next)=>{req.requestId=randomUUID();res.setHeader("X-Request-Id",req.requestId);next();});
 app.use(rateLimit({windowMs:60000,limit:90,standardHeaders:"draft-8",legacyHeaders:false}));
 
 function authenticate(req,res,next) {
@@ -39,8 +41,8 @@ async function mailbox(fn) {
 const formatAddress = a => a?.value?.map(x=>x.name?x.name+" <"+x.address+">":x.address).join(", ")||"";
 const summary = m => ({uid:m.uid,subject:m.envelope?.subject||"(بدون موضوع)",from:m.envelope?.from?.map(x=>x.name?x.name+" <"+x.address+">":x.address).join(", ")||"",to:m.envelope?.to?.map(x=>x.address).join(", ")||"",date:m.envelope?.date||m.internalDate||null,seen:m.flags?.has("\\Seen")||false});
 
-app.get("/api/folders",async(_req,res,next)=>{try{const folders=await mailbox(async c=>(await c.list()).map(f=>({path:f.path,name:f.name,specialUse:f.specialUse||null})));res.json({folders});}catch(e){next(e);}});
-app.get("/api/messages",async(req,res,next)=>{try{
+app.get("/api/diagnostics",async(req,res,next)=>{\n req.mailStage="imap_connect_and_list";\n try{const folders=await mailbox(async c=>(await c.list()).map(f=>({path:f.path,specialUse:f.specialUse||null})));\n req.mailStage="smtp_verify";const smtpResult=await smtp.verify();\n res.json({ok:true,imap:{ok:true,folderCount:folders.length},smtp:{ok:Boolean(smtpResult)}});\n }catch(e){next(e);}\n});\napp.get("/api/folders",async(req,res,next)=>{try{req.mailStage="imap_connect_and_list";const folders=await mailbox(async c=>(await c.list()).map(f=>({path:f.path,name:f.name,specialUse:f.specialUse||null})));res.json({folders});}catch(e){next(e);}});
+app.get("/api/messages",async(req,res,next)=>{try{req.mailStage="imap_list_messages";
  const folder=String(req.query.folder||"INBOX").slice(0,200),q=String(req.query.q||"").trim().slice(0,160);
  const messages=await mailbox(async c=>{const lock=await c.getMailboxLock(folder);try{
   if(!c.mailbox.exists)return[];let uids;
@@ -51,7 +53,7 @@ app.get("/api/messages",async(req,res,next)=>{try{
  }finally{lock.release();}});
  res.json({messages});
 }catch(e){next(e);}});
-app.get("/api/messages/:uid",async(req,res,next)=>{try{
+app.get("/api/messages/:uid",async(req,res,next)=>{try{req.mailStage="imap_fetch_message";
  const uid=Number(req.params.uid);if(!Number.isSafeInteger(uid)||uid<1)return res.status(400).json({error:"Invalid message id"});
  const folder=String(req.query.folder||"INBOX").slice(0,200);
  const message=await mailbox(async c=>{const lock=await c.getMailboxLock(folder);try{
@@ -61,23 +63,23 @@ app.get("/api/messages/:uid",async(req,res,next)=>{try{
  }finally{lock.release();}});
  if(!message)return res.status(404).json({error:"Message not found"});res.json({message});
 }catch(e){next(e);}});
-app.patch("/api/messages/:uid/read",async(req,res,next)=>{try{
+app.patch("/api/messages/:uid/read",async(req,res,next)=>{try{req.mailStage="imap_update_read_state";
  const uid=Number(req.params.uid);if(!Number.isSafeInteger(uid)||uid<1)return res.status(400).json({error:"Invalid message id"});
  await mailbox(async c=>{const lock=await c.getMailboxLock(String(req.body.folder||"INBOX").slice(0,200));try{
   if(req.body.seen===false)await c.messageFlagsRemove(uid,["\\Seen"],{uid:true});else await c.messageFlagsAdd(uid,["\\Seen"],{uid:true});
  }finally{lock.release();}});res.json({ok:true});
 }catch(e){next(e);}});
-app.delete("/api/messages/:uid",async(req,res,next)=>{try{
+app.delete("/api/messages/:uid",async(req,res,next)=>{try{req.mailStage="imap_delete_message";
  const uid=Number(req.params.uid);if(!Number.isSafeInteger(uid)||uid<1)return res.status(400).json({error:"Invalid message id"});
  await mailbox(async c=>{const lock=await c.getMailboxLock(String(req.body?.folder||"INBOX").slice(0,200));try{await c.messageDelete(uid,{uid:true});}finally{lock.release();}});
  res.json({ok:true});
 }catch(e){next(e);}});
 const smtp=nodemailer.createTransport({host:process.env.SMTP_HOST,port:Number(process.env.SMTP_PORT||465),secure:true,auth:{user:process.env.MAIL_USER,pass:process.env.MAIL_PASSWORD},tls:{minVersion:"TLSv1.2"}});
-app.post("/api/send",async(req,res,next)=>{try{
+app.post("/api/send",async(req,res,next)=>{try{req.mailStage="smtp_send_message";
  const {to,cc,subject,text}=req.body||{};
  if(typeof to!=="string"||!to.trim()||to.length>2000||typeof subject!=="string"||subject.length>998||typeof text!=="string"||!text.trim()||text.length>100000)return res.status(400).json({error:"تحقق من المستلم والموضوع ومحتوى الرسالة."});
  const info=await smtp.sendMail({from:{name:process.env.MAIL_FROM_NAME||"DMC GROUP",address:process.env.MAIL_USER},to,cc:typeof cc==="string"?cc.slice(0,2000):undefined,subject:subject.trim(),text});
  res.json({ok:true,messageId:info.messageId});
 }catch(e){next(e);}});
-app.use((err,_req,res,_next)=>{console.error("[mail-api]",err?.message||"Request failed");const denied=err?.message==="Origin not allowed";res.status(denied?403:502).json({error:denied?"Origin not allowed":"تعذر تنفيذ عملية البريد. تحقق من اتصال الخادم وإعدادات صندوق البريد."});});
+app.use((err,req,res,_next)=>{\n const denied=err?.message==="Origin not allowed";\n const details={timestamp:new Date().toISOString(),requestId:req.requestId||null,method:req.method,path:req.path,stage:req.mailStage||"request_pipeline",status:denied?403:502,name:err?.name||"Error",message:err?.message||"Request failed",code:err?.code||null,errno:err?.errno||null,syscall:err?.syscall||null,command:err?.command||null,response:err?.response||null,responseText:err?.responseText||null,serverResponseCode:err?.responseCode||null};\n console.error("[dmc-mail-api:error] "+JSON.stringify(details));\n res.status(denied?403:502).json({error:denied?"Origin not allowed":"تعذر تنفيذ عملية البريد. راجع سجل الخادم باستخدام رقم التشخيص.",code:err?.code||"MAIL_OPERATION_FAILED",referenceId:req.requestId||null,stage:req.mailStage||"request_pipeline"});\n});
 const port=Number(process.env.PORT||3000);app.listen(port,"0.0.0.0",()=>console.log("DMC mail API listening on "+port));
