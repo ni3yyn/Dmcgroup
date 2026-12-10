@@ -419,12 +419,6 @@ html[dir="rtl"] .dmc-brand-atmosphere {
 .public-update-copy {
   position: relative;
   overflow: hidden;
-  padding-inline-end: 68px;
-}
-.public-update-copy .dmc-brand-atmosphere { width: 58px; }
-.public-update-copy > :not(.dmc-brand-atmosphere) {
-  position: relative;
-  z-index: 1;
 }
 .public-project-copy {
   position: relative;
@@ -467,7 +461,6 @@ html[dir="rtl"] .dmc-brand-atmosphere {
   .service-card { padding-inline-end: 50px; }
   .service-card .dmc-brand-atmosphere { width: 46px; }
   .service-card h3 { padding-top: 8px; }
-  .public-update-copy,
   .public-project-copy { padding-inline-end: 64px; }
   .sector-item,
   .page-main .sector-grid-large .sector-item { padding-inline-end: 68px; }
