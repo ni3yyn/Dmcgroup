@@ -22,7 +22,17 @@
   min-height: 320px;
   overflow: hidden;
   container-type: size;
-  /* One shared fade boundary clips both the navy wash and the final logo row. */
+  -webkit-mask-image: linear-gradient(to left, #000 68%, rgba(0,0,0,.65) 81%, rgba(0,0,0,.22) 92%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 68%, rgba(0,0,0,.65) 81%, rgba(0,0,0,.22) 92%, transparent 100%);
+}
+.dmc-banner-art > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #d9b47f;
   --end: calc(140cqw + 140cqh);
   --wash-angle: 225deg;
   --fade: linear-gradient(
@@ -38,15 +48,6 @@
     rgba(0,0,0,.025) calc(var(--end) * .70),
     transparent calc(var(--end) * .78)
   );
-}
-.dmc-banner-art > svg {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  color: #d9b47f;
   -webkit-mask-image: var(--fade);
   mask-image: var(--fade);
 }
@@ -56,16 +57,33 @@
 .dmc-banner-wash {
   position: absolute;
   inset: 0;
-  /* Keep the long diagonal reach and atmospheric glazes; the shared mask on
-     the art container also clips the logo lattice to this exact contour. */
+  /* Restore the long 140% diagonal reach, while bringing the visible
+     transition forward so the navy remains an edge treatment rather than
+     pooling across the middle. The paired warm/cool glazes echo the original
+     banner reference; a very light displacement gives the contour a natural,
+     hand-shaped variation instead of a mechanically straight cutoff. */
+  --end: calc(140cqw + 140cqh);
+  --wash-angle: 225deg;
   background:
     radial-gradient(ellipse 85% 52% at -5% 108%, rgba(222,178,118,.58), transparent 92%),
     radial-gradient(ellipse 120% 56% at -8% -10%, rgba(74,112,150,.38), transparent 92%),
     linear-gradient(var(--wash-angle), #20374f 0%, #1b3047 54%, #0f2033 100%);
+  --fade: linear-gradient(
+    var(--wash-angle),
+    #000 0,
+    #000 calc(var(--end) * .10),
+    rgba(0,0,0,.96) calc(var(--end) * .17),
+    rgba(0,0,0,.86) calc(var(--end) * .25),
+    rgba(0,0,0,.68) calc(var(--end) * .34),
+    rgba(0,0,0,.46) calc(var(--end) * .43),
+    rgba(0,0,0,.26) calc(var(--end) * .52),
+    rgba(0,0,0,.11) calc(var(--end) * .62),
+    rgba(0,0,0,.025) calc(var(--end) * .70),
+    transparent calc(var(--end) * .78)
+  );
   -webkit-mask-image: var(--fade);
   mask-image: var(--fade);
   pointer-events: none;
-
 }
 
 html[dir="rtl"] .dmc-page-banner,
@@ -76,7 +94,10 @@ html[dir="rtl"] .page-main .public-article-hero:not(.public-article-hero--immers
   -webkit-mask-image: linear-gradient(to right, #000 68%, rgba(0,0,0,.65) 81%, rgba(0,0,0,.22) 92%, transparent 100%);
   mask-image: linear-gradient(to right, #000 68%, rgba(0,0,0,.65) 81%, rgba(0,0,0,.22) 92%, transparent 100%);
 }
-.dmc-banner-art--rtl {
+.dmc-banner-art--rtl .dmc-banner-wash {
+  --wash-angle: 135deg;
+}
+.dmc-banner-art--rtl > svg {
   --wash-angle: 135deg;
 }
 
@@ -192,7 +213,10 @@ html[dir="rtl"] .page-main .public-article-hero:not(.public-article-hero--immers
     -webkit-mask-image: none;
     mask-image: none;
   }
-  .dmc-banner-art {
+  .dmc-banner-wash {
+    --fade: linear-gradient(to bottom, #000 0%, #000 30%, rgba(0,0,0,.7) 55%, rgba(0,0,0,.25) 80%, transparent 100%);
+  }
+  .dmc-banner-art > svg {
     --fade: linear-gradient(to bottom, #000 0%, #000 30%, rgba(0,0,0,.7) 55%, rgba(0,0,0,.25) 80%, transparent 100%);
   }
   .dmc-page-banner .page-intro-inner,
