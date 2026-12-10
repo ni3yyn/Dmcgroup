@@ -40,9 +40,11 @@
 .dmc-banner-wash {
   position: absolute;
   inset: 0;
-  /* Cover the complete 45° diagonal so the navy field reaches the final
-     emblem row before dissolving naturally into the warm banner surface. */
-  --end: calc(70.7cqw + 70.7cqh);
+  /* Extend beyond the far diagonal corner: the final emblem rows must
+     remain over navy before the wash dissolves into the warm banner surface.
+     140% of each container axis gives the gradient room to finish after the
+     outermost marks instead of turning transparent at the last row. */
+  --end: calc(140cqw + 140cqh);
   --wash-angle: 225deg;
   --wash-edge: 100%;
   background:
