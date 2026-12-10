@@ -122,15 +122,15 @@ export default function ServiceCard({ service, ctaLabel, seed }: ServiceCardProp
           {marks.map((mark) => (
             <image
               key={mark.key}
-              href={import.meta.env.BASE_URL + "assets/dmc-logo-mark-white.svg"}
+              href={import.meta.env.BASE_URL + (mark.lit ? "assets/dmc-logo-mark-atmosphere-lit.svg" : "assets/dmc-logo-mark-atmosphere-gold.svg")}
               x="0"
               y="0"
               width="100"
-              height="90"
+              height="85"
               preserveAspectRatio="xMidYMid meet"
               className={mark.lit ? "lit" : undefined}
               opacity={mark.opacity.toFixed(3)}
-              transform={mark.transform.replace("translate(-50 -42.5)", "translate(-50 -45)")}
+              transform={mark.transform}
             />
           ))}
         </svg>

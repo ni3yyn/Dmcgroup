@@ -35,11 +35,7 @@
   color: #d9b47f;
 }
 .dmc-banner-art use { fill-opacity: .64; }
-/* Restore the original varied palette across the full-bleed emblem field. */
-.dmc-banner-art use.tone-gold { filter: sepia(1) saturate(1.55) hue-rotate(350deg) brightness(1.08); }
-.dmc-banner-art use.tone-ivory { filter: sepia(.22) brightness(1.13) saturate(.82); }
-.dmc-banner-art use.tone-white { filter: none; }
-.dmc-banner-art use.tone-lit { filter: brightness(1.22) drop-shadow(0 0 3px rgba(255,240,212,.28)); fill-opacity: 1; }
+.dmc-banner-art image { overflow: visible; }
 
 .dmc-banner-wash {
   position: absolute;

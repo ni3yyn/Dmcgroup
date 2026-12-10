@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 const STEP_U = 46;
 const STEP_V = 40;
@@ -9,7 +9,7 @@ type BannerMark = {
   key: string;
   opacity: string;
   transform: string;
-  tone: "white" | "gold" | "ivory" | "lit";
+  lit: boolean;
 };
 
 function smooth(start: number, end: number, value: number) {
@@ -23,7 +23,6 @@ function smooth(start: number, end: number, value: number) {
  */
 export function BannerAtmosphere({ variant = "banner", direction = "ltr" }: { variant?: "banner" | "home-hero"; direction?: "rtl" | "ltr" }) {
   const artRef = useRef<HTMLDivElement>(null);
-  const markId = "dmc-banner-mark-" + useId().replace(/:/g, "");
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
@@ -81,18 +80,16 @@ export function BannerAtmosphere({ variant = "banner", direction = "ltr" }: { va
         if (opacity < 0.025) continue;
 
         const scale = (MARK_WIDTH / 100) * (1 - (1 - MIN_SIZE) * smooth(0.12, 1, t));
-        const seed = Math.abs(Math.sin(row * 127.1 + column * 311.7) * 43758.5453) % 1;
-        const tone = seed < 0.13 ? "lit" : seed < 0.39 ? "gold" : seed < 0.68 ? "ivory" : "white";
-        const sizeVariation = 0.78 + (Math.abs(Math.sin(row * 41.7 + column * 19.3) * 9631.17) % 1) * 0.42;
+        const lit = Math.abs(Math.sin(row * 127.1 + column * 311.7) * 43758.5453) % 1 < 0.13;
 
         result.push({
           key: row + "-" + column,
           opacity: opacity.toFixed(3),
-          tone,
-          // No rotate() here: this is the upright variant from the supplied file.
+          lit,
+          // Match the original banner mark sizing and upright placement.
           transform:
             "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ") " +
-            "scale(" + (scale * sizeVariation).toFixed(4) + ") translate(-50 -45)",
+            "scale(" + scale.toFixed(4) + ") translate(-50 -42.5)",
         });
       }
     }
@@ -103,15 +100,16 @@ export function BannerAtmosphere({ variant = "banner", direction = "ltr" }: { va
   return (
     <div className={"dmc-banner-art dmc-banner-art--" + direction + (variant === "home-hero" ? " dmc-banner-art--home-hero" : "")} ref={artRef} aria-hidden="true">
       <div className="dmc-banner-wash" />
-      <svg viewBox={"0 0 " + Math.max(1, size.width) + " " + Math.max(1, size.height)} fill="currentColor" focusable="false">
-        <defs>
-          <image id={markId} href={import.meta.env.BASE_URL + "assets/dmc-logo-mark-white.svg"} x="0" y="0" width="100" height="90" preserveAspectRatio="xMidYMid meet" />
-        </defs>
+      <svg viewBox={"0 0 " + Math.max(1, size.width) + " " + Math.max(1, size.height)} focusable="false">
         {marks.map((mark) => (
-          <use
+          <image
             key={mark.key}
-            href={"#" + markId}
-            className={"tone-" + mark.tone}
+            href={import.meta.env.BASE_URL + (mark.lit ? "assets/dmc-logo-mark-atmosphere-lit.svg" : "assets/dmc-logo-mark-atmosphere-gold.svg")}
+            x="0"
+            y="0"
+            width="100"
+            height="85"
+            preserveAspectRatio="xMidYMid meet"
             opacity={mark.opacity}
             transform={mark.transform}
           />

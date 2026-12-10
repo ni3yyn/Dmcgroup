@@ -1,0 +1,10 @@
+<svg class="" viewBox="-6 -6 220.0 198" role="img" aria-label="DMC GROUP symbol" xmlns="http://www.w3.org/2000/svg"><g transform="translate(-22.00,-44.00) scale(1.0000)"><defs>
+<linearGradient id="golds3" gradientUnits="userSpaceOnUse" x1="60" y1="230" x2="200" y2="40"><stop offset="0" stop-color="#fff0d4"/><stop offset=".35" stop-color="#fff0d4"/><stop offset=".6" stop-color="#fff0d4"/><stop offset="1" stop-color="#fff0d4"/></linearGradient>
+<mask id="ms3" maskUnits="userSpaceOnUse" x="-50" y="-50" width="400" height="400"><rect x="-50" y="-50" width="400" height="400" fill="#000"/>
+<path d="M80 192 V163.2 A36 36 0 0 1 98.0 132 A36 36 0 0 1 116 163.2 V192 Z" fill="#fff"/><path d="M124 186 V125.2 A36 36 0 0 1 142.0 94 A36 36 0 0 1 160 125.2 V186 Z" fill="#fff"/><path d="M168 166 V85.2 A36 36 0 0 1 186.0 54 A36 36 0 0 1 204 85.2 V166 Z" fill="#fff"/>
+<path d="M30 206 L30 128 A12 12 0 0 1 54 128 L54 152 C54 166 72 180 102 180 C142 180 180 156 208 128 A12 12 0 0 1 224 144 C202 188 152 222 102 222 L46 222 Z" fill="#000" stroke="#000" stroke-width="15" stroke-linejoin="round"/>
+<path d="M30 206 L30 128 A12 12 0 0 1 54 128 L54 152 C54 166 72 180 102 180 C142 180 180 156 208 128 A12 12 0 0 1 224 144 C202 188 152 222 102 222 L46 222 Z" fill="#fff"/></mask>
+<clipPath id="us3"><polygon points="-76.2,541.8 347.8,-136.6 8.5,-348.6 -415.4,329.9"/></clipPath>
+<clipPath id="ls3"><polygon points="-71.8,544.6 352.2,-133.8 691.4,78.1 267.5,756.6"/></clipPath>
+<clipPath id="bs3"><polygon points="-76.2,541.8 347.8,-136.6 352.2,-133.8 -71.8,544.6"/></clipPath>
+</defs><g mask="url(#ms3)"><g clip-path="url(#us3)"><rect x="-50" y="-50" width="400" height="400" fill="#fff0d4"/></g><g clip-path="url(#ls3)"><rect x="-50" y="-50" width="400" height="400" fill="#fff0d4"/></g><g clip-path="url(#bs3)"><rect x="-50" y="-50" width="400" height="400" fill="url(#golds3)"/></g></g></g></svg>
