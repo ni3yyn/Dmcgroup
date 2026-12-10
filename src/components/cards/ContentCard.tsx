@@ -18,7 +18,7 @@ export default function ContentCard({ item, lang }: Props) {
       {item.coverImageUrl && item.showCoverImage && <div className="public-update-image"><img src={item.coverImageUrl} alt={coverAlt || title} loading="lazy" decoding="async"/></div>}
       <div className="public-update-copy">
         <div className="public-update-meta"><span className="public-update-type">{labels[lang]}</span>
-          {item.publishedAt && <time dateTime={item.publishedAt}>{publishedDate(item.publishedAt, lang)}</time>}
+          {item.publishedAt ? <time dateTime={item.publishedAt}>{publishedDate(item.publishedAt, lang)}</time> : <span className="public-update-date-placeholder" aria-hidden="true"/>}
         </div>
         <h3 className="public-update-title-marquee" dir={lang === "ar" ? "rtl" : "ltr"} aria-label={title}>
           <span className="public-update-title-track" aria-hidden="true"><span>{title}</span><span>{title}</span></span>

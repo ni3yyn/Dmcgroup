@@ -261,3 +261,5 @@
     animation: none; background: #eae7df;
   }
 }
+
+.public-update-date-placeholder { display:block; flex:0 0 88px; width:88px; height:9px; visibility:hidden; }

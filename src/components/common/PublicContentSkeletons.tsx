@@ -21,10 +21,10 @@ export function PublicGallerySkeleton({ lang }: { lang: Language }) {
   </div>;
 }
 
-export function PublicUpdatesSkeleton({ lang }: { lang: Language }) {
+export function PublicUpdatesSkeleton({ lang, count = 6 }: { lang: Language; count?: number }) {
   return <div className="public-update-grid public-update-grid--listing public-updates-skeleton-grid" role="status"
     aria-label={lang === "ar" ? "جارٍ تحميل المستجدات" : "Chargement des actualités"} aria-busy="true">
-    {Array.from({ length: 6 }, (_, index) => <article className="public-update-card public-update-skeleton-card" key={index} aria-hidden="true">
+    {Array.from({ length: count }, (_, index) => <article className="public-update-card public-update-skeleton-card" key={index} aria-hidden="true">
       <div className="public-update-image public-update-skeleton-image">
         <SkeletonLine className="public-skeleton--fill"/>
       </div>
@@ -34,9 +34,10 @@ export function PublicUpdatesSkeleton({ lang }: { lang: Language }) {
           <SkeletonLine className="public-skeleton--line public-skeleton--date"/>
         </div>
         <SkeletonLine className="public-skeleton--line public-skeleton--title"/>
-        <SkeletonLine className="public-skeleton--line public-skeleton--wide"/>
-        <SkeletonLine className="public-skeleton--line public-skeleton--wide-alt"/>
-        <SkeletonLine className="public-skeleton--line public-skeleton--summary"/>
+        <div className="public-update-skeleton-summary">
+          <SkeletonLine className="public-skeleton--line public-skeleton--wide"/>
+          <SkeletonLine className="public-skeleton--line public-skeleton--wide-alt"/>
+        </div>
         <div className="public-update-tags">
           <SkeletonLine className="public-skeleton--tag"/>
           <SkeletonLine className="public-skeleton--tag"/>
