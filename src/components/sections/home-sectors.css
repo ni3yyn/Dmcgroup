@@ -1,15 +1,25 @@
-/* One unified sector panel: photography is separated by fine DMC-gold rules. */
+/* One unified sector panel with softened perimeter and editorial gold dividers. */
 .section-sectors { background:#eeece5; }
 .home-sector-grid {
+  position:relative;
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:1px;
-  padding:1px;
+  gap:0;
   overflow:hidden;
-  background:rgba(182,142,97,.82);
-  border:1px solid rgba(182,142,97,.72);
+  background:#263b50;
+  border:1px solid rgba(182,142,97,.42);
   border-radius:3px;
   box-shadow:0 18px 42px rgba(16,31,53,.10);
+}
+.home-sector-grid::before {
+  position:absolute;
+  z-index:4;
+  inset:0;
+  content:"";
+  pointer-events:none;
+  background:
+    linear-gradient(90deg,#eeece5 0%,rgba(238,236,229,.72) 2.5%,transparent 11%,transparent 89%,rgba(238,236,229,.72) 97.5%,#eeece5 100%),
+    linear-gradient(180deg,#eeece5 0%,rgba(238,236,229,.68) 3%,transparent 13%,transparent 87%,rgba(238,236,229,.68) 97%,#eeece5 100%);
 }
 .home-sector-card {
   position:relative;
@@ -33,14 +43,6 @@
   content:"";
   background:linear-gradient(180deg,rgba(9,22,38,.02) 8%,rgba(9,22,38,.18) 44%,rgba(9,22,38,.88) 100%);
   transition:opacity .35s ease;
-}
-.home-sector-card::after {
-  position:absolute;
-  z-index:-1;
-  inset:0;
-  content:"";
-  border:1px solid rgba(255,255,255,.08);
-  pointer-events:none;
 }
 .home-sector-card:hover { background-size:108% auto; }
 .home-sector-card:hover::before { opacity:.88; }
@@ -82,11 +84,39 @@
   font-size:var(--dmc-content-copy-size,17.6px);
   line-height:1.8;
 }
+/* Short, softly tapered rules float between the photographs. */
+.home-sector-divider {
+  position:absolute;
+  z-index:3;
+  display:block;
+  pointer-events:none;
+}
+.home-sector-divider--vertical {
+  top:14%;
+  bottom:14%;
+  left:50%;
+  width:1px;
+  background:linear-gradient(180deg,transparent,rgba(182,142,97,.9) 16%,rgba(182,142,97,.9) 84%,transparent);
+}
+.home-sector-divider--horizontal {
+  top:50%;
+  left:14%;
+  right:14%;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(182,142,97,.9) 16%,rgba(182,142,97,.9) 84%,transparent);
+}
 @media (max-width:900px) {
   .home-sector-card { min-height:310px; }
 }
 @media (max-width:620px) {
   .home-sector-grid { grid-template-columns:minmax(0,1fr); }
+  .home-sector-divider--vertical { display:none; }
+  .home-sector-divider--horizontal {
+    top:auto;
+    bottom:0;
+    left:14%;
+    right:14%;
+  }
   .home-sector-card { min-height:260px; padding:24px 21px; }
   .home-sector-copy h3 { font-size:24px; }
   .home-sector-copy p { font-size:16px; line-height:1.75; }

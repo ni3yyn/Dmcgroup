@@ -30,6 +30,8 @@ export default function HomeSectors() {
             <p>{sector.text}</p>
           </div>
         </article>)}
+        <span className="home-sector-divider home-sector-divider--vertical" aria-hidden="true" />
+        <span className="home-sector-divider home-sector-divider--horizontal" aria-hidden="true" />
       </div>
     </div>
   </section>;
