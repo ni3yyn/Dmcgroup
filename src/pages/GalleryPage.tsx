@@ -35,7 +35,7 @@ export default function GalleryPage() {
           <img src={item.downloadURL} alt={lang === "ar" ? item.altAr : item.altFr} loading="lazy"/>
           {(lang === "ar" ? item.captionAr : item.captionFr) && <figcaption><PublicMarqueeText text={lang === "ar" ? item.captionAr : item.captionFr} lang={lang} /></figcaption>}
         </figure>)}</PublicUpdatesGrid> :
-        <PublicUpdatesGrid gridClassName="gallery-grid">{gallerySlots[lang].map((slot, index) => <PhotoSlot key={slot.title} title={slot.title} category={slot.category} index={index} />)}</PublicUpdatesGrid>}
+        <PublicUpdatesGrid gridClassName="gallery-grid">{gallerySlots[lang].map((slot, index) => <PhotoSlot key={slot.title} title={slot.title} category={slot.category} index={index} lang={lang} />)}</PublicUpdatesGrid>}
     </div></section>
   </>;
 }
