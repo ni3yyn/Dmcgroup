@@ -101,7 +101,11 @@ export function BannerAtmosphere({ variant = "banner", direction = "ltr" }: { va
   return (
     <div className={"dmc-banner-art dmc-banner-art--" + direction + (variant === "home-hero" ? " dmc-banner-art--home-hero" : "")} ref={artRef} aria-hidden="true">
       <div className="dmc-banner-wash" style={{ filter: "url(#" + edgeFilterId + ")" }} />
-      <svg viewBox={"0 0 " + Math.max(1, size.width) + " " + Math.max(1, size.height)} focusable="false">
+      <svg
+        viewBox={"0 0 " + Math.max(1, size.width) + " " + Math.max(1, size.height)}
+        focusable="false"
+        style={{ filter: "url(#" + edgeFilterId + ")" }}
+      >
         <defs>
           <filter id={edgeFilterId} x="-8%" y="-8%" width="116%" height="116%" colorInterpolationFilters="sRGB">
             <feTurbulence type="fractalNoise" baseFrequency="0.009 0.016" numOctaves="2" seed="19" result="contourNoise" />

@@ -22,35 +22,9 @@
   min-height: 320px;
   overflow: hidden;
   container-type: size;
-  -webkit-mask-image: linear-gradient(to left, #000 68%, rgba(0,0,0,.65) 81%, rgba(0,0,0,.22) 92%, transparent 100%);
-  mask-image: linear-gradient(to left, #000 68%, rgba(0,0,0,.65) 81%, rgba(0,0,0,.22) 92%, transparent 100%);
-}
-.dmc-banner-art > svg {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  color: #d9b47f;
-}
-.dmc-banner-art use { fill-opacity: .64; }
-.dmc-banner-art image { overflow: visible; }
-
-.dmc-banner-wash {
-  position: absolute;
-  inset: 0;
-  /* Restore the long 140% diagonal reach, while bringing the visible
-     transition forward so the navy remains an edge treatment rather than
-     pooling across the middle. The paired warm/cool glazes echo the original
-     banner reference; a very light displacement gives the contour a natural,
-     hand-shaped variation instead of a mechanically straight cutoff. */
+  /* One shared fade boundary clips both the navy wash and the final logo row. */
   --end: calc(140cqw + 140cqh);
   --wash-angle: 225deg;
-  background:
-    radial-gradient(ellipse 85% 52% at -5% 108%, rgba(222,178,118,.58), transparent 92%),
-    radial-gradient(ellipse 120% 56% at -8% -10%, rgba(74,112,150,.38), transparent 92%),
-    linear-gradient(var(--wash-angle), #20374f 0%, #1b3047 54%, #0f2033 100%);
   --fade: linear-gradient(
     var(--wash-angle),
     #000 0,
@@ -64,9 +38,34 @@
     rgba(0,0,0,.025) calc(var(--end) * .70),
     transparent calc(var(--end) * .78)
   );
+}
+.dmc-banner-art > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #d9b47f;
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
+.dmc-banner-art use { fill-opacity: .64; }
+.dmc-banner-art image { overflow: visible; }
+
+.dmc-banner-wash {
+  position: absolute;
+  inset: 0;
+  /* Keep the long diagonal reach and atmospheric glazes; the shared mask on
+     the art container also clips the logo lattice to this exact contour. */
+  background:
+    radial-gradient(ellipse 85% 52% at -5% 108%, rgba(222,178,118,.58), transparent 92%),
+    radial-gradient(ellipse 120% 56% at -8% -10%, rgba(74,112,150,.38), transparent 92%),
+    linear-gradient(var(--wash-angle), #20374f 0%, #1b3047 54%, #0f2033 100%);
   -webkit-mask-image: var(--fade);
   mask-image: var(--fade);
   pointer-events: none;
+
 }
 
 html[dir="rtl"] .dmc-page-banner,
@@ -77,7 +76,7 @@ html[dir="rtl"] .page-main .public-article-hero:not(.public-article-hero--immers
   -webkit-mask-image: linear-gradient(to right, #000 68%, rgba(0,0,0,.65) 81%, rgba(0,0,0,.22) 92%, transparent 100%);
   mask-image: linear-gradient(to right, #000 68%, rgba(0,0,0,.65) 81%, rgba(0,0,0,.22) 92%, transparent 100%);
 }
-.dmc-banner-art--rtl .dmc-banner-wash {
+.dmc-banner-art--rtl {
   --wash-angle: 135deg;
 }
 
@@ -193,7 +192,7 @@ html[dir="rtl"] .page-main .public-article-hero:not(.public-article-hero--immers
     -webkit-mask-image: none;
     mask-image: none;
   }
-  .dmc-banner-wash {
+  .dmc-banner-art {
     --fade: linear-gradient(to bottom, #000 0%, #000 30%, rgba(0,0,0,.7) 55%, rgba(0,0,0,.25) 80%, transparent 100%);
   }
   .dmc-page-banner .page-intro-inner,
