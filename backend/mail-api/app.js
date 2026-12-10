@@ -7,6 +7,8 @@ import { initializeApp, cert, getApps } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { ImapFlow } from "imapflow";
 import nodemailer from "nodemailer";
+import MailComposer from "nodemailer/lib/mail-composer/index.js";
+import addressParser from "nodemailer/lib/addressparser/index.js";
 import { simpleParser } from "mailparser";
 
 const required = ["APP_ORIGIN","FIREBASE_SERVICE_ACCOUNT_JSON","MAIL_HOST","MAIL_USER","MAIL_PASSWORD","SMTP_HOST"];
@@ -91,8 +93,24 @@ const smtp=nodemailer.createTransport({host:process.env.SMTP_HOST,port:Number(pr
 app.post("/api/send",async(req,res,next)=>{try{req.mailStage="smtp_send_message";
  const {to,cc,subject,text}=req.body||{};
  if(typeof to!=="string"||!to.trim()||to.length>2000||typeof subject!=="string"||subject.length>998||typeof text!=="string"||!text.trim()||text.length>100000)return res.status(400).json({error:"تحقق من المستلم والموضوع ومحتوى الرسالة."});
- const info=await smtp.sendMail({from:{name:process.env.MAIL_FROM_NAME||"DMC GROUP",address:process.env.MAIL_USER},to,cc:typeof cc==="string"?cc.slice(0,2000):undefined,subject:subject.trim(),text});
- res.json({ok:true,messageId:info.messageId});
+ const mailOptions={from:{name:process.env.MAIL_FROM_NAME||"DMC GROUP",address:process.env.MAIL_USER},to,cc:typeof cc==="string"?cc.slice(0,2000):undefined,subject:subject.trim(),text};
+ const raw=await new MailComposer(mailOptions).compile().build();
+ const recipients=[...addressParser(to),...(typeof cc==="string"?addressParser(cc):[])].map(x=>x.address).filter(Boolean);
+ const info=await smtp.sendMail({raw,envelope:{from:process.env.MAIL_USER,to:recipients}});
+ let savedToSent=false;
+ try{
+  req.mailStage="imap_save_sent_message";
+  await mailbox(async c=>{
+   const folders=await c.list();
+   const sent=folders.find(f=>f.specialUse==="\\Sent")||folders.find(f=>/^(sent|sent items|sent messages|inbox\.sent)$/i.test(f.path));
+   if(!sent)throw new Error("Could not locate the IMAP Sent folder");
+   await c.append(sent.path,raw,["\\Seen"]);
+  });
+  savedToSent=true;
+ }catch(saveError){
+  console.error("[dmc-mail-api:sent-copy] "+JSON.stringify({messageId:info.messageId,message:saveError?.message||"Sent copy could not be saved"}));
+ }
+ res.json({ok:true,messageId:info.messageId,savedToSent});
 }catch(e){next(e);}});
 app.use((err,req,res,_next)=>{
  const denied=err?.message==="Origin not allowed";
