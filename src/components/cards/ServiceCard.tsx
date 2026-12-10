@@ -14,7 +14,6 @@ const iconByService: Record<ServiceId, IconKind> = {
   "real-estate": "building",
 };
 
-const MARK_PATH = "M0 52.25L23 35V85H0Z M29 18L53 0V85H29Z M59 17L79 32V85H59Z M85 49L100 60.25V85H85Z";
 const MARK_STEP = 17;
 const MARK_WIDTH = 17;
 
@@ -120,17 +119,19 @@ export default function ServiceCard({ service, ctaLabel, seed }: ServiceCardProp
     <article className="card">
       <div className="flood" aria-hidden="true" />
       <div className="corner" ref={cornerRef} aria-hidden="true">
-        <svg fill="currentColor" focusable="false">
-          <defs>
-            <path id={markId} d={MARK_PATH} />
-          </defs>
+        <svg focusable="false">
           {marks.map((mark) => (
-            <use
+            <image
               key={mark.key}
-              href={"#" + markId}
+              href={import.meta.env.BASE_URL + "assets/dmc-logo-mark-white.svg"}
+              x="0"
+              y="0"
+              width="100"
+              height="90"
+              preserveAspectRatio="xMidYMid meet"
               className={mark.lit ? "lit" : undefined}
               opacity={mark.opacity.toFixed(3)}
-              transform={mark.transform}
+              transform={mark.transform.replace("translate(-50 -42.5)", "translate(-50 -45)")}
             />
           ))}
         </svg>
