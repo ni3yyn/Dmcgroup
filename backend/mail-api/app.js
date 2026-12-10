@@ -52,11 +52,17 @@ app.get("/api/folders",async(req,res,next)=>{try{req.mailStage="imap_connect_and
 app.get("/api/messages",async(req,res,next)=>{try{req.mailStage="imap_list_messages";
  const folder=String(req.query.folder||"INBOX").slice(0,200),q=String(req.query.q||"").trim().slice(0,160);
  const messages=await mailbox(async c=>{const lock=await c.getMailboxLock(folder);try{
-  if(!c.mailbox.exists)return[];let uids;
-  if(q)uids=await c.search({or:[{subject:q},{from:q},{to:q},{body:q}]},{uid:true});
-  else uids=await c.search({all:true},{uid:true});
-  const rows=[];for await(const m of c.fetch((uids||[]).slice(-60),{uid:true,envelope:true,flags:true,internalDate:true},{uid:true}))rows.push(summary(m));
-  return rows.reverse();
+  if(c.mailbox.exists===0)return[];
+  const uids=q
+   ? await c.search({or:[{subject:q},{from:q},{to:q},{body:q}]},{uid:true})
+   : await c.search({all:true},{uid:true});
+  // ImapFlow returns false when the server rejects SEARCH. Never disguise that as an empty inbox.
+  if(uids===false)throw Object.assign(new Error("IMAP server rejected message search"),{code:"IMAP_SEARCH_FAILED"});
+  if(!Array.isArray(uids))throw Object.assign(new Error("IMAP search returned no usable result"),{code:"IMAP_SEARCH_EMPTY_RESULT"});
+  const recentUids=uids.slice(-60);
+  if(!recentUids.length)return[];
+  const fetched=await c.fetchAll(recentUids,{envelope:true,flags:true,internalDate:true},{uid:true});
+  return fetched.map(summary).sort((a,b)=>b.uid-a.uid);
  }finally{lock.release();}});
  res.json({messages});
 }catch(e){next(e);}});
