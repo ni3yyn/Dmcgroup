@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 
 type AdminShellProps = { email: string; onSignOut: () => void };
@@ -24,15 +25,40 @@ function NavIcon({ name }: { name: string }) {
 }
 export default function AdminShell({ email, onSignOut }: AdminShellProps) {
   const location = useLocation();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const touchStart = useRef<{x:number;y:number;fromDrawer:boolean}|null>(null);
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setDrawerOpen(false); };
+    document.addEventListener("keydown", onKeyDown);
+    return () => { document.body.style.overflow = previous; document.removeEventListener("keydown", onKeyDown); };
+  }, [drawerOpen]);
+  useEffect(() => { setDrawerOpen(false); }, [location.pathname]);
+  function handleTouchStart(event: React.TouchEvent<HTMLDivElement>) {
+    const touch = event.touches[0];
+    touchStart.current = { x: touch.clientX, y: touch.clientY, fromDrawer: Boolean((event.target as HTMLElement).closest(".admin-sidebar")) };
+  }
+  function handleTouchEnd(event: React.TouchEvent<HTMLDivElement>) {
+    const start = touchStart.current; touchStart.current = null;
+    if (!start || window.innerWidth > 680) return;
+    const touch = event.changedTouches[0], dx = touch.clientX - start.x, dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+    if (drawerOpen && start.fromDrawer && dx > 0) setDrawerOpen(false);
+    else if (!drawerOpen && start.x > window.innerWidth - 24 && dx < -65) setDrawerOpen(true);
+  }
   const title = titles[location.pathname.replace(/\/$/, "")] || "لوحة الإدارة";
   const initial = (email.trim().charAt(0) || "D").toLocaleUpperCase();
-  return <div className="admin-app" dir="rtl" lang="ar">
+  return <div className="admin-app" dir="rtl" lang="ar" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
     <a className="admin-skip-link" href="#admin-main">تخطي إلى المحتوى الرئيسي</a>
-    <aside className="admin-sidebar" aria-label="لوحة الإدارة">
+    {drawerOpen && <button type="button" className="admin-drawer-backdrop" aria-label="إغلاق القائمة" onClick={() => setDrawerOpen(false)}/>}
+    <aside id="admin-mobile-drawer" className={"admin-sidebar" + (drawerOpen ? " is-open" : "")} aria-label="لوحة الإدارة" aria-hidden={window.innerWidth <= 680 ? !drawerOpen : undefined}>
       <NavLink to="/admin" className="admin-side-brand" aria-label="DMC Group — الصفحة الرئيسية للوحة الإدارة">
         <img className="admin-brand-symbol" src={import.meta.env.BASE_URL + "assets/dmc-logo-mark-white.svg"} alt="" width="43" height="43" />
         <span><strong>DMC GROUP</strong><small>لوحة الإدارة</small></span>
       </NavLink>
+      <button type="button" className="admin-drawer-close" onClick={() => setDrawerOpen(false)} aria-label="إغلاق القائمة">×</button>
       <div className="admin-side-label">إدارة الموقع</div>
       <nav className="admin-side-nav" aria-label="القائمة الرئيسية">
         {navigation.map((item) => <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => isActive ? "is-active" : ""}>
@@ -43,7 +69,7 @@ export default function AdminShell({ email, onSignOut }: AdminShellProps) {
     </aside>
     <div className="admin-main-column">
       <header className="admin-topbar" aria-label="الشريط العلوي">
-        <div className="admin-breadcrumb"><strong>{title}</strong></div>
+        <div className="admin-topbar-start"><button type="button" className="admin-menu-trigger" aria-label="فتح قائمة الإدارة" aria-controls="admin-mobile-drawer" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}><span/><span/><span/></button><div className="admin-breadcrumb"><strong>{title}</strong></div></div>
         <div className="admin-account">
           <span className="admin-avatar" aria-hidden="true" title={email}>{initial}</span>
           <span className="admin-account-email" dir="ltr" title={email}>{email}</span>
