@@ -291,3 +291,67 @@
   }
   .public-update-grid--reveal.is-visible > .public-update-card { animation: none; }
 }
+
+
+/* Shared reveal timing for news and gallery tiles. */
+.public-content-grid--reveal:not(.is-visible) > * {
+  opacity: 0;
+  transform: translate3d(0, 42px, 0) scale(.975);
+}
+.public-content-grid--reveal.is-visible > * {
+  animation: dmc-content-card-reveal .78s cubic-bezier(.2,.72,.22,1) both;
+}
+.public-content-grid--reveal.is-visible > :nth-child(1) { animation-delay: 0ms; }
+.public-content-grid--reveal.is-visible > :nth-child(2) { animation-delay: 150ms; }
+.public-content-grid--reveal.is-visible > :nth-child(3) { animation-delay: 300ms; }
+.public-content-grid--reveal.is-visible > :nth-child(4) { animation-delay: 450ms; }
+.public-content-grid--reveal.is-visible > :nth-child(5) { animation-delay: 600ms; }
+.public-content-grid--reveal.is-visible > :nth-child(6) { animation-delay: 750ms; }
+.public-content-grid--reveal.is-visible > :nth-child(n+7) { animation-delay: 900ms; }
+@keyframes dmc-content-card-reveal {
+  from { opacity: 0; transform: translate3d(0, 42px, 0) scale(.975); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* Only overflowing gallery labels move; short captions stay still. */
+.public-marquee {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.public-marquee-track {
+  display: inline-flex;
+  width: max-content;
+  max-width: none;
+  white-space: nowrap;
+}
+.public-marquee-track > span {
+  display: block;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.public-marquee.is-overflowing .public-marquee-track {
+  animation: dmc-public-marquee-ltr 18s linear infinite;
+}
+.public-marquee[dir="rtl"].is-overflowing .public-marquee-track {
+  animation-name: dmc-public-marquee-rtl;
+}
+.public-marquee.is-overflowing:hover .public-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes dmc-public-marquee-ltr {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes dmc-public-marquee-rtl {
+  from { transform: translateX(0); }
+  to { transform: translateX(50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-content-grid--reveal:not(.is-visible) > * { opacity: 1; transform: none; }
+  .public-content-grid--reveal.is-visible > * { animation: none; }
+  .public-marquee.is-overflowing .public-marquee-track { animation: none; }
+  .public-marquee.is-overflowing { text-overflow: ellipsis; }
+}

@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 
-type Props = { children: React.ReactNode; className?: string };
+type Props = { children: React.ReactNode; className?: string; gridClassName?: string };
 
-export function PublicUpdatesGrid({ children, className = "" }: Props) {
+export function PublicUpdatesGrid({ children, className = "", gridClassName = "public-update-grid" }: Props) {
   const gridRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export function PublicUpdatesGrid({ children, className = "" }: Props) {
     return () => observer.disconnect();
   }, []);
 
-  return <div ref={gridRef} className={`public-update-grid public-update-grid--reveal ${className}`.trim()}>
+  return <div ref={gridRef} className={`${gridClassName} public-content-grid--reveal ${className}`.trim()}>
     {children}
   </div>;
 }
