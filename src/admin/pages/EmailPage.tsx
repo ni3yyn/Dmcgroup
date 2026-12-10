@@ -11,7 +11,7 @@ async function request<T>(path:string,init:RequestInit={}):Promise<T>{
  const token=await user.getIdToken();
  const response=await fetch(API+path,{...init,headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,...(init.headers||{})}});
  const data=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(data.error||"تعذر الاتصال بخدمة البريد.");
+ if(!response.ok){const detail=[data.error||"تعذر الاتصال بخدمة البريد.",data.referenceId?"رقم التشخيص: "+data.referenceId:null,data.stage?"المرحلة: "+data.stage:null].filter(Boolean).join(" · ");throw new Error(detail);}
  return data as T;
 }
 function dateText(value:string|null){if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?"":new Intl.DateTimeFormat("ar-DZ",{dateStyle:"medium",timeStyle:"short"}).format(d);}
