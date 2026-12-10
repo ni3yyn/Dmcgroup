@@ -420,16 +420,7 @@ html[dir="rtl"] .dmc-brand-atmosphere {
   padding-top: 16px;
 }
 
-.public-update-copy {
-  position: relative;
-  overflow: hidden;
-  padding-inline-end: 68px;
-}
-.public-update-copy .dmc-brand-atmosphere { width: 58px; }
-.public-update-copy > :not(.dmc-brand-atmosphere) {
-  position: relative;
-  z-index: 1;
-}
+/* News cards no longer contain a brand-atmosphere rail; their copy uses its natural full width. */
 .public-project-copy {
   position: relative;
   overflow: hidden;
