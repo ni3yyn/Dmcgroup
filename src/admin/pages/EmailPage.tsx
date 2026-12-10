@@ -40,7 +40,13 @@ export default function EmailPage(){
  }
  async function sendMessage(e:FormEvent){
   e.preventDefault();setBusy(true);setError("");
-  try{await request("/api/send",{method:"POST",body:JSON.stringify({to,subject,text:body})});setCompose(false);setTo("");setSubject("");setBody("");setError("تم إرسال الرسالة بنجاح.");}
+  try{
+   const result=await request<{ok:boolean;savedToSent:boolean}>("/api/send",{method:"POST",body:JSON.stringify({to,subject,text:body})});
+   setCompose(false);setTo("");setSubject("");setBody("");
+   const sentFolder=folders.find(f=>f.specialUse==="\\Sent")?.path;
+   if(sentFolder){setFolder(sentFolder);await load(sentFolder,"");}
+   setError(result.savedToSent?"تم إرسال الرسالة وحفظ نسخة منها في المرسلة.":"تم إرسال الرسالة، لكن تعذر حفظ نسخة في مجلد المرسلة. تحقق من سجل خدمة البريد.");
+  }
   catch(e){setError(e instanceof Error?e.message:"تعذر إرسال الرسالة.");}finally{setBusy(false);}
  }
  function reply(){
