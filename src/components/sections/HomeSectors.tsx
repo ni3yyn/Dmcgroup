@@ -22,7 +22,7 @@ export default function HomeSectors() {
         {t.sectors.map((sector, index) => <article
           className={`home-sector-card home-sector-card--${index + 1}`}
           key={sector.title}
-          style={{ backgroundImage: `linear-gradient(180deg, rgba(9, 22, 38, .04) 12%, rgba(9, 22, 38, .88) 100%), url("${sectorImages[index]}")` }}
+          style={{ backgroundImage: `url("${sectorImages[index]}")` }}
         >
           <div className="home-sector-copy">
             <span className="home-sector-index">0{index + 1}</span>
