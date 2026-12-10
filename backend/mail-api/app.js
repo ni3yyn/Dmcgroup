@@ -45,7 +45,7 @@ app.get("/api/messages",async(req,res,next)=>{try{
  const messages=await mailbox(async c=>{const lock=await c.getMailboxLock(folder);try{
   if(!c.mailbox.exists)return[];let uids;
   if(q)uids=await c.search({or:[{subject:q},{from:q},{to:q},{body:q}]},{uid:true});
-  else uids=await c.search({uid:Math.max(1,c.mailbox.exists-59)+":*"},{uid:true});
+  else uids=await c.search({all:true},{uid:true});
   const rows=[];for await(const m of c.fetch((uids||[]).slice(-60),{uid:true,envelope:true,flags:true,internalDate:true},{uid:true}))rows.push(summary(m));
   return rows.reverse();
  }finally{lock.release();}});
