@@ -40,7 +40,9 @@
 .dmc-banner-wash {
   position: absolute;
   inset: 0;
-  --end: calc(70.7cqw + 39cqh);
+  /* Cover the complete 45° diagonal so the navy field reaches the final
+     emblem row before dissolving naturally into the warm banner surface. */
+  --end: calc(70.7cqw + 70.7cqh);
   --wash-angle: 225deg;
   --wash-edge: 100%;
   background:
