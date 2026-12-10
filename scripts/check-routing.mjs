@@ -5,6 +5,12 @@ const root = process.cwd();
 const dist = join(root, "dist");
 const firebase = JSON.parse(readFileSync(join(root, "firebase.json"), "utf8"));
 const rewrites = firebase.hosting?.rewrites || [];
+const redirects = firebase.hosting?.redirects || [];
+const rootRedirect = redirects.find((redirect) => redirect.source === "/");
+if (!rootRedirect || rootRedirect.destination !== "/ar" || rootRedirect.type !== 301) {
+  throw new Error("The canonical homepage must use a Firebase Hosting HTTP 301 redirect from / to /ar.");
+}
+
 const findRewrite = (source) => rewrites.find((rewrite) => rewrite.source === source);
 
 for (const source of ["/ar/**", "/fr/**"]) {
@@ -24,6 +30,12 @@ const appShellPath = join(dist, "app-shell.html");
 const adminPath = join(dist, "admin", "index.html");
 if (!existsSync(appShellPath)) throw new Error("Missing generated app-shell.html route fallback.");
 if (!existsSync(adminPath)) throw new Error("Missing dedicated admin entry document.");
+const rootHtmlPath = join(dist, "index.html");
+if (!existsSync(rootHtmlPath)) throw new Error("Missing generated root document.");
+const rootHtml = readFileSync(rootHtmlPath, "utf8");
+if (rootHtml.includes("location.replace(")) {
+  throw new Error("The root document must not implement the homepage redirect in client-side JavaScript.");
+}
 const appShell = readFileSync(appShellPath, "utf8");
 if (!appShell.includes('id="root" data-render-mode="client"')) {
   throw new Error("The route fallback must use a normal React mount, not hydrate empty markup.");

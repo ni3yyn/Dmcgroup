@@ -281,7 +281,7 @@ try {
   }
 
   // Unknown/new locale routes never fall through to the root document (which
-  // intentionally redirects to /ar). This shell mounts React normally and lets
+  // which is handled by Firebase Hosting's HTTP redirect). This shell mounts React normally and lets
   // the existing route table resolve the original browser URL.
   const appShell = template
     .replace(/<title>[\s\S]*?<\/title>/i, "<title>DMC Group</title>")
@@ -299,7 +299,7 @@ try {
   }, null, 2));
 
   // Give the private admin app a dedicated HTML entry point. The public root
-  // intentionally redirects to /ar, so it must never be used as the admin fallback.
+  // is redirected by Firebase Hosting, so it must never be used as the admin fallback.
   const adminHtml = template
     .replace(/<html[^>]*>/i, '<html lang="ar" dir="rtl">')
     .replace(/<title>[\s\S]*?<\/title>/i, '<title>DMC Group | Admin</title>')
@@ -311,8 +311,9 @@ try {
   await writeFile(adminOutput, adminHtml);
   console.log("Generated dedicated /admin application entry point");
 
-  const redirectTarget = `${basePath}/ar`;
-  const rootHtml = template.replace(/<link rel="preload" as="image"[^>]*>/gi, "").replace('<div id="root"></div>', `<div id="root"></div><script>location.replace("${redirectTarget}" + location.search + location.hash)</script>`);
+  // Firebase Hosting performs the canonical root redirect as an HTTP 301.
+  // Keep the generated root document free of client-side redirect scripts.
+  const rootHtml = template.replace(/<link rel="preload" as="image"[^>]*>/gi, "");
   await writeFile(join(root, "dist/index.html"), rootHtml);
 
   const sitemapRoutes = [...new Set([...routes, ...articleRoutes])];

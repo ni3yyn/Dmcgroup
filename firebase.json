@@ -90,6 +90,13 @@
           }
         ]
       }
+    ],
+    "redirects": [
+      {
+        "source": "/",
+        "destination": "/ar",
+        "type": 301
+      }
     ]
   }
 }
