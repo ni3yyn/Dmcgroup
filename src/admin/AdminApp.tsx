@@ -8,6 +8,7 @@ import OverviewPage from "./pages/OverviewPage";
 import EnquiriesPage from "./pages/EnquiriesPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import MediaPage from "./pages/MediaPage";
+import EmailPage from "./pages/EmailPage";
 import "./admin.css";
 
 type SessionState = "loading" | "signed-out" | "admin" | "unconfigured" | "error";
@@ -70,6 +71,7 @@ export default function AdminApp() {
       <Route path="enquiries" element={<EnquiriesPage/>}/>
       <Route path="projects" element={<ProjectsPage/>}/>
       <Route path="media" element={<MediaPage/>}/>
+      <Route path="email" element={<EmailPage/>}/>
       <Route path="*" element={<Navigate to="/admin" replace/>}/>
     </Route>
   </Routes>;
