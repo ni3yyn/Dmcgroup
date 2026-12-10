@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 const STEP_U = 46;
 const STEP_V = 40;
@@ -23,6 +23,7 @@ function smooth(start: number, end: number, value: number) {
  */
 export function BannerAtmosphere({ variant = "banner", direction = "ltr" }: { variant?: "banner" | "home-hero"; direction?: "rtl" | "ltr" }) {
   const artRef = useRef<HTMLDivElement>(null);
+  const edgeFilterId = "dmc-banner-edge-" + useId().replace(/:/g, "");
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
@@ -99,8 +100,14 @@ export function BannerAtmosphere({ variant = "banner", direction = "ltr" }: { va
 
   return (
     <div className={"dmc-banner-art dmc-banner-art--" + direction + (variant === "home-hero" ? " dmc-banner-art--home-hero" : "")} ref={artRef} aria-hidden="true">
-      <div className="dmc-banner-wash" />
+      <div className="dmc-banner-wash" style={{ filter: "url(#" + edgeFilterId + ")" }} />
       <svg viewBox={"0 0 " + Math.max(1, size.width) + " " + Math.max(1, size.height)} focusable="false">
+        <defs>
+          <filter id={edgeFilterId} x="-8%" y="-8%" width="116%" height="116%" colorInterpolationFilters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.009 0.016" numOctaves="2" seed="19" result="contourNoise" />
+            <feDisplacementMap in="SourceGraphic" in2="contourNoise" scale="12" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
         {marks.map((mark) => (
           <image
             key={mark.key}

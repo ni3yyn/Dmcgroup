@@ -40,29 +40,29 @@
 .dmc-banner-wash {
   position: absolute;
   inset: 0;
-  /* Match the fade to the actual 45-degree diagonal of the art area.
-     The previous 140% reach held the navy too far into the center; radial
-     overlays also introduced isolated rounded patches. Keep the color field
-     continuous and let one measured diagonal mask do the transition. */
-  --end: calc(70.7cqw + 70.7cqh);
+  /* Restore the long 140% diagonal reach, while bringing the visible
+     transition forward so the navy remains an edge treatment rather than
+     pooling across the middle. The paired warm/cool glazes echo the original
+     banner reference; a very light displacement gives the contour a natural,
+     hand-shaped variation instead of a mechanically straight cutoff. */
+  --end: calc(140cqw + 140cqh);
   --wash-angle: 225deg;
-  background: linear-gradient(
-    var(--wash-angle),
-    #263f58 0%,
-    #1b3047 46%,
-    #0f2033 100%
-  );
+  background:
+    radial-gradient(ellipse 85% 52% at -5% 108%, rgba(222,178,118,.58), transparent 92%),
+    radial-gradient(ellipse 120% 56% at -8% -10%, rgba(74,112,150,.38), transparent 92%),
+    linear-gradient(var(--wash-angle), #20374f 0%, #1b3047 54%, #0f2033 100%);
   --fade: linear-gradient(
     var(--wash-angle),
     #000 0,
-    #000 calc(var(--end) * .24),
-    rgba(0,0,0,.96) calc(var(--end) * .37),
-    rgba(0,0,0,.84) calc(var(--end) * .50),
-    rgba(0,0,0,.64) calc(var(--end) * .63),
-    rgba(0,0,0,.40) calc(var(--end) * .76),
-    rgba(0,0,0,.19) calc(var(--end) * .88),
-    rgba(0,0,0,.06) calc(var(--end) * .96),
-    transparent var(--end)
+    #000 calc(var(--end) * .10),
+    rgba(0,0,0,.96) calc(var(--end) * .17),
+    rgba(0,0,0,.86) calc(var(--end) * .25),
+    rgba(0,0,0,.68) calc(var(--end) * .34),
+    rgba(0,0,0,.46) calc(var(--end) * .43),
+    rgba(0,0,0,.26) calc(var(--end) * .52),
+    rgba(0,0,0,.11) calc(var(--end) * .62),
+    rgba(0,0,0,.025) calc(var(--end) * .70),
+    transparent calc(var(--end) * .78)
   );
   -webkit-mask-image: var(--fade);
   mask-image: var(--fade);
