@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 
 type AdminShellProps = { email: string; onSignOut: () => void };
@@ -36,7 +36,7 @@ export default function AdminShell({ email, onSignOut }: AdminShellProps) {
     return () => { document.body.style.overflow = previous; document.removeEventListener("keydown", onKeyDown); };
   }, [drawerOpen]);
   useEffect(() => { setDrawerOpen(false); }, [location.pathname]);
-  function handleTouchStart(event: React.TouchEvent<HTMLDivElement>) {
+  function handleTouchStart(event: TouchEvent<HTMLDivElement>) {
     const touch = event.touches[0];
     touchStart.current = { x: touch.clientX, y: touch.clientY, fromDrawer: Boolean((event.target as HTMLElement).closest(".admin-sidebar")) };
   }
