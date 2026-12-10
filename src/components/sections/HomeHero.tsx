@@ -15,7 +15,7 @@ export default function HomeHero() {
         <h1 className={lang === "fr" ? "hero-title-fr" : undefined}><span className={lang === "ar" ? "hero-title-line hero-title-line-ar" : "hero-title-line"}>{t.home.titleA}</span><br /><em>{t.home.titleB}</em></h1>
         <p className="hero-description">{t.home.description}</p>
         <div className="hero-actions">
-          <Link className="button button-gold" to={localizedPath(lang, "/contact")}>{t.common.quote}<span>↗</span></Link>
+          <Link className="button button-gold" to={localizedPath(lang, "/contact")}>{t.common.quote}</Link>
           <Link className="text-link text-link-light" to={localizedPath(lang, "/services")}>{t.common.discover}<span>↗</span></Link>
         </div>
         <p className="hero-note"><span className="note-line" />{t.home.trust}</p>

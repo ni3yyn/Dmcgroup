@@ -19,7 +19,7 @@ export function ClosingStrip({ title, text }: ClosingStripProps = {}) {
         <p>{text ?? t.home.closingText}</p>
       </div>
       <Link className="button button-gold" to={localizedPath(lang, "/contact")}>
-        {t.common.quote}<span>↗</span>
+        {t.common.quote}
       </Link>
     </div>
   </section>;

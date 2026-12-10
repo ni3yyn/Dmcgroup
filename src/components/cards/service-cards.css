@@ -38,7 +38,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 24px;
   height: 58px;
   margin-top: auto;
   flex: none;
@@ -49,11 +48,6 @@
   font-weight: 600;
   text-decoration: none;
   transition: background-color .3s, color .3s;
-}
-.service-cards .btn svg {
-  flex: 0 0 12px;
-  color: #e8cf9a;
-  transition: color .3s;
 }
 .service-cards .btn:focus-visible {
   outline: 2px solid #caaa6f;
@@ -163,7 +157,6 @@
   background: #d9b47f;
   color: #101f35;
 }
-.service-cards .card:focus-within .btn svg { color: #101f35; }
 .service-cards .card:focus-within .icon {
   color: #e8cf9a;
   opacity: .28;
@@ -177,8 +170,7 @@
     background: #d9b47f;
     color: #101f35;
   }
-  .service-cards .card:hover .btn svg { color: #101f35; }
-  .service-cards .card:hover .icon {
+    .service-cards .card:hover .icon {
     color: #e8cf9a;
     opacity: .28;
   }

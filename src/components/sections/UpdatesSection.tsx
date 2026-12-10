@@ -34,7 +34,7 @@ export function UpdatesSection() {
         : <PublicUpdatesGrid>{items.map((item) =>
           <ContentCard key={item.source + ":" + item.id} item={item} lang={lang}/>)}</PublicUpdatesGrid>}
       <div className="section-link-row">
-        <Link className="text-link" to={localizedPath(lang, "/updates")}>{t.allUpdates}<span>↗</span></Link>
+        <Link className="text-link" to={localizedPath(lang, "/updates")}>{t.allUpdates}</Link>
       </div>
     </div>
   </section>;

@@ -12,7 +12,7 @@ export default function HomeAbout() {
       <div className="about-copy">
         <h2>{t.home.aboutTitle}</h2>
         <p>{t.home.aboutText}</p>
-        <Link className="text-link" to={localizedPath(lang, "/about")}>{t.home.aboutLink}<span>↗</span></Link>
+        <Link className="text-link" to={localizedPath(lang, "/about")}>{t.home.aboutLink}</Link>
       </div>
     </div>
   </section>;

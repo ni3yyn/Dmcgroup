@@ -18,7 +18,7 @@ export default function HomeServices() {
     </div>
     <div className="container">
       <div className="section-link-row">
-        <Link className="text-link" to={localizedPath(lang, "/services")}>{t.common.allServices}<span>↗</span></Link>
+        <Link className="text-link" to={localizedPath(lang, "/services")}>{t.common.allServices}</Link>
       </div>
     </div>
   </section>;

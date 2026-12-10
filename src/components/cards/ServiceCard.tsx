@@ -149,9 +149,6 @@ export default function ServiceCard({ service, ctaLabel, seed }: ServiceCardProp
           aria-label={ctaLabel + ": " + service.title}
         >
           <span>{ctaLabel}</span>
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-            <path d="M1.5 10.5L10.5 1.5M3.5 1.5h7v7" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
         </Link>
       </div>
     </article>
