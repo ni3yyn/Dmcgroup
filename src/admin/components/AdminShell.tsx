@@ -49,7 +49,7 @@ export default function AdminShell({ email, onSignOut }: AdminShellProps) {
     const dx=event.clientX-start.x, dy=event.clientY-start.y;
     if (Math.abs(dx)<48 || Math.abs(dx)<Math.abs(dy)*1.2) return;
     if (drawerOpen && start.fromDrawer && dx>0) setDrawerOpen(false);
-    else if (!drawerOpen && start.x>window.innerWidth-80 && dx< -48) setDrawerOpen(true);
+    else if (!drawerOpen && start.x<80 && dx>48) setDrawerOpen(true);
   }
   const title = titles[location.pathname.replace(/\/$/, "")] || "لوحة الإدارة";
   const initial = (email.trim().charAt(0) || "D").toLocaleUpperCase();
