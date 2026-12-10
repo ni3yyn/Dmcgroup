@@ -1,3 +1,7 @@
+.public-update-copy {
+  position: relative;
+  overflow: hidden;
+}
 /* DMC public-page layout system
    A quiet, inclined ribbon repeat derived from the new DMC mark.
    The pattern is intentionally low-contrast and remains behind real content. */
@@ -419,6 +423,12 @@ html[dir="rtl"] .dmc-brand-atmosphere {
 .public-update-copy {
   position: relative;
   overflow: hidden;
+  padding-inline-end: 68px;
+}
+.public-update-copy .dmc-brand-atmosphere { width: 58px; }
+.public-update-copy > :not(.dmc-brand-atmosphere) {
+  position: relative;
+  z-index: 1;
 }
 .public-project-copy {
   position: relative;

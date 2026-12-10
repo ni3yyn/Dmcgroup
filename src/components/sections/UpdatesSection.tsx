@@ -5,6 +5,7 @@ import { localizedPath, useSiteLanguage } from "../../contexts/LanguageContext";
 import { getPublishedContent, type PublicContent } from "../../lib/publicContent";
 import { SectionHeading } from "../common/SectionHeading";
 import ContentCard from "../cards/ContentCard";
+import { PublicUpdatesGrid } from "../common/PublicUpdatesGrid";
 import { PublicUpdatesSkeleton } from "../common/PublicContentSkeletons";
 import "./updates-section.css";
 
@@ -30,8 +31,8 @@ export function UpdatesSection() {
       <SectionHeading eyebrow={t.updatesEyebrow} title={t.updatesTitle} text={t.updatesText} />
       {loading
         ? <PublicUpdatesSkeleton lang={lang} count={3}/>
-        : <div className="public-update-grid">{items.map((item) =>
-          <ContentCard key={item.source + ":" + item.id} item={item} lang={lang}/>)}</div>}
+        : <PublicUpdatesGrid>{items.map((item) =>
+          <ContentCard key={item.source + ":" + item.id} item={item} lang={lang}/>)}</PublicUpdatesGrid>}
       <div className="section-link-row">
         <Link className="text-link" to={localizedPath(lang, "/updates")}>{t.allUpdates}<span>↗</span></Link>
       </div>
