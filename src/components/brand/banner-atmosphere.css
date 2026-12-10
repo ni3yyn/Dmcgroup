@@ -40,27 +40,28 @@
 .dmc-banner-wash {
   position: absolute;
   inset: 0;
-  /* Extend beyond the far diagonal corner: the final emblem rows must
-     remain over navy before the wash dissolves into the warm banner surface.
-     140% of each container axis gives the gradient room to finish after the
-     outermost marks instead of turning transparent at the last row. */
-  --end: calc(140cqw + 140cqh);
+  /* Match the fade to the actual 45-degree diagonal of the art area.
+     The previous 140% reach held the navy too far into the center; radial
+     overlays also introduced isolated rounded patches. Keep the color field
+     continuous and let one measured diagonal mask do the transition. */
+  --end: calc(70.7cqw + 70.7cqh);
   --wash-angle: 225deg;
-  --wash-edge: 100%;
-  background:
-    radial-gradient(55% 60% at var(--wash-edge) 108%, rgba(222,178,118,.75), transparent 100%),
-    radial-gradient(80% 80% at var(--wash-edge) -10%, rgba(74,112,150,.6), transparent 100%),
-    linear-gradient(var(--wash-angle), #20374f, #0f2033);
+  background: linear-gradient(
+    var(--wash-angle),
+    #263f58 0%,
+    #1b3047 46%,
+    #0f2033 100%
+  );
   --fade: linear-gradient(
     var(--wash-angle),
     #000 0,
-    #000 calc(var(--end) * .3),
-    rgba(0,0,0,.93) calc(var(--end) * .41),
-    rgba(0,0,0,.77) calc(var(--end) * .52),
-    rgba(0,0,0,.54) calc(var(--end) * .63),
-    rgba(0,0,0,.31) calc(var(--end) * .75),
-    rgba(0,0,0,.13) calc(var(--end) * .86),
-    rgba(0,0,0,.03) calc(var(--end) * .95),
+    #000 calc(var(--end) * .24),
+    rgba(0,0,0,.96) calc(var(--end) * .37),
+    rgba(0,0,0,.84) calc(var(--end) * .50),
+    rgba(0,0,0,.64) calc(var(--end) * .63),
+    rgba(0,0,0,.40) calc(var(--end) * .76),
+    rgba(0,0,0,.19) calc(var(--end) * .88),
+    rgba(0,0,0,.06) calc(var(--end) * .96),
     transparent var(--end)
   );
   -webkit-mask-image: var(--fade);
@@ -78,7 +79,6 @@ html[dir="rtl"] .page-main .public-article-hero:not(.public-article-hero--immers
 }
 .dmc-banner-art--rtl .dmc-banner-wash {
   --wash-angle: 135deg;
-  --wash-edge: 0%;
 }
 
 .dmc-page-banner .page-intro-inner,
