@@ -1956,3 +1956,8 @@
 @media(prefers-reduced-motion:reduce){
   .admin-sidebar,.admin-menu-trigger span,.admin-drawer-backdrop{transition:none;animation:none}
 }
+
+@media(max-width:680px){
+  .admin-app{touch-action:pan-y}
+  .admin-sidebar{touch-action:pan-y}
+}
