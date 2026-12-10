@@ -38,6 +38,7 @@ export default function AdminShell({ email, onSignOut }: AdminShellProps) {
   useEffect(() => { setDrawerOpen(false); }, [location.pathname]);
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== "touch" || window.innerWidth > 680) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
     touchStart.current = { x:event.clientX, y:event.clientY, fromDrawer:Boolean((event.target as HTMLElement).closest(".admin-sidebar")), pointerId:event.pointerId };
   }
   function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
