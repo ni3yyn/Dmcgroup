@@ -376,7 +376,6 @@ export default function ContactPage() {
                 : attachments.some((item) => item.uploadState === "preparing" || item.uploadState === "uploading")
                   ? (lang === "ar" ? "جارٍ رفع الصور..." : "Téléversement des images...")
                   : t.common.send}
-              <span aria-hidden="true">↗</span>
             </button>
           </div>
           {status === "sent" && (
@@ -390,7 +389,7 @@ export default function ContactPage() {
               <h2>{t.common.sentTitle}</h2>
               <p>{t.common.sent}</p>
               <button className="form-success-restart" type="button" onClick={() => setStatus("idle")}>
-                {t.common.sendAnother}<span aria-hidden="true">↗</span>
+                {t.common.sendAnother}
               </button>
             </div>
           )}

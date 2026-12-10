@@ -188,7 +188,7 @@ export default function Header() {
               className="button button-small button-gold desktop-quote"
               to={localizedPath(lang, "/contact")}
             >
-              {t.common.quote}<span>↗</span>
+              {t.common.quote}
             </Link>
           </div>
         </div>

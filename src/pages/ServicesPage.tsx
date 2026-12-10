@@ -16,7 +16,7 @@ export default function ServicesPage() {
         <div className="service-detail-aside"><span>{service.number}</span><ServiceIllustration kind={service.id as ServiceArtKind} className="service-detail-illustration" /><i /></div>
         <div className="service-detail-body"><h2>{service.title}</h2><p className="service-detail-summary">{service.summary}</p>
           <ul>{service.items.map((item) => <li key={item}><DetailBullet />{item}</li>)}</ul>
-          <Link className="text-link service-detail-link" to={localizedPath(lang, "/services/" + service.id)}>{t.common.viewDetails}<span>↗</span></Link>
+          <Link className="text-link service-detail-link" to={localizedPath(lang, "/services/" + service.id)}>{t.common.viewDetails}</Link>
         </div>
       </article>)}
       <p className="scope-note">{lang === "ar" ? "تُحدد تفاصيل كل خدمة ونطاق تنفيذها وفق طبيعة الموقع والاتفاق والاختصاصات والمعدات المتوفرة." : "Les détails et le périmètre de chaque prestation sont définis selon le site, l'accord conclu, les compétences et les équipements disponibles."}</p>

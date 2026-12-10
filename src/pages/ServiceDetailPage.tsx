@@ -32,7 +32,7 @@ export default function ServiceDetailPage() {
     <section className="section service-photo-section"><div className="container">
       <div className="section-heading"><div><h2>{lang === "ar" ? "صور من طبيعة الأعمال" : "Aperçu des interventions"}</h2></div><p>{lang === "ar" ? "هذه مواضع مخصصة للصور وليست صوراً لمشاريع منفذة. ستُضاف الصور الفعلية بعد توثيقها واعتماد نشرها." : "Ces emplacements sont réservés aux photos et ne représentent pas des réalisations. Les images réelles seront ajoutées après documentation et autorisation."}</p></div>
       <div className="service-photo-grid">{detail.photos.map((photo, index) => <PhotoSlot key={photo} title={photo} category={service.title} index={index} />)}</div>
-      <Link className="text-link service-back-link" to={localizedPath(lang, "/services")}>{lang === "ar" ? "استعراض الخدمات الأخرى" : "Voir les autres services"} <span>↗</span></Link>
+      <Link className="text-link service-back-link" to={localizedPath(lang, "/services")}>{lang === "ar" ? "استعراض الخدمات الأخرى" : "Voir les autres services"}</Link>
     </div></section>
     <ContactStrip />
   </>;

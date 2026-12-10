@@ -22,7 +22,7 @@ export default function Footer() {
         {contactInfo.phone && <a href={"tel:" + contactInfo.phone}>{contactInfo.phone}</a>}
         {contactInfo.email && <a href={"mailto:" + contactInfo.email}>{contactInfo.email}</a>}
         {contactInfo.address && <span>{contactInfo.address}</span>}
-        <Link to={localizedPath(lang, "/contact")}>{t.common.quote} ↗</Link>
+        <Link to={localizedPath(lang, "/contact")}>{t.common.quote}</Link>
       </div>
     </div>
     <div className="container footer-bottom">

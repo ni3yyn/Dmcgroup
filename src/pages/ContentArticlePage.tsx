@@ -67,7 +67,7 @@ export default function ContentArticlePage() {
   if (!item) return <section className="section"><div className="container empty-projects">
     <h1>{lang === "ar" ? "هذا المحتوى غير متاح" : "Ce contenu n'est pas disponible"}</h1>
     <p>{lang === "ar" ? "قد يكون المحتوى مسودة أو أُزيل من النشر." : "Ce contenu est peut-être en brouillon ou n'est plus publié."}</p>
-    <Link className="text-link" to={localizedPath(lang, "/updates")}>{lang === "ar" ? "العودة إلى المستجدات" : "Retour aux actualités"} ↗</Link>
+    <Link className="text-link" to={localizedPath(lang, "/updates")}>{lang === "ar" ? "العودة إلى المستجدات" : "Retour aux actualités"}</Link>
   </div></section>;
   const title = lang === "ar" ? item.titleAr || item.titleFr : item.titleFr || item.titleAr;
   const subtitle = lang === "ar" ? item.subtitleAr || item.subtitleFr : item.subtitleFr || item.subtitleAr;
@@ -99,8 +99,8 @@ export default function ContentArticlePage() {
       {item.blocks.map((block) => <ArticleBlock key={block.id} block={block} lang={lang}/>)}
       {item.tags.length > 0 && <div className="public-article-tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}
       <div className="public-article-end">
-        <Link className="text-link" to={localizedPath(lang, "/updates")}>{lang === "ar" ? "كل المستجدات" : "Toutes les actualités"} <span>↗</span></Link>
-        <Link className="button button-gold" to={localizedPath(lang, "/contact")}>{labels.common.quote}<span>↗</span></Link>
+        <Link className="text-link" to={localizedPath(lang, "/updates")}>{lang === "ar" ? "كل المستجدات" : "Toutes les actualités"}</Link>
+        <Link className="button button-gold" to={localizedPath(lang, "/contact")}>{labels.common.quote}</Link>
       </div>
     </div>
   </article>;

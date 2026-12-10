@@ -25,7 +25,7 @@ export default function ContentCard({ item, lang }: Props) {
         </h3>
         {summary && <p>{summary}</p>}
         {item.tags.length > 0 && <div className="public-update-tags">{item.tags.slice(0, 3).map((tag) => <span key={tag}>{tag}</span>)}</div>}
-        <span className="public-update-read">{lang === "ar" ? "اقرأ التفاصيل" : "Lire la suite"} <i aria-hidden="true">↗</i></span>
+        <span className="public-update-read">{lang === "ar" ? "اقرأ التفاصيل" : "Lire la suite"}</span>
       </div>
     </Link>
   </article>;
