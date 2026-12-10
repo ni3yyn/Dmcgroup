@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type TouchEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 
 type AdminShellProps = { email: string; onSignOut: () => void };
@@ -26,7 +26,7 @@ function NavIcon({ name }: { name: string }) {
 export default function AdminShell({ email, onSignOut }: AdminShellProps) {
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const touchStart = useRef<{x:number;y:number;fromDrawer:boolean}|null>(null);
+  const touchStart = useRef<{x:number;y:number;fromDrawer:boolean;pointerId:number}|null>(null);
   useEffect(() => {
     if (!drawerOpen) return;
     const previous = document.body.style.overflow;
@@ -36,21 +36,23 @@ export default function AdminShell({ email, onSignOut }: AdminShellProps) {
     return () => { document.body.style.overflow = previous; document.removeEventListener("keydown", onKeyDown); };
   }, [drawerOpen]);
   useEffect(() => { setDrawerOpen(false); }, [location.pathname]);
-  function handleTouchStart(event: TouchEvent<HTMLDivElement>) {
-    const touch = event.touches[0];
-    touchStart.current = { x: touch.clientX, y: touch.clientY, fromDrawer: Boolean((event.target as HTMLElement).closest(".admin-sidebar")) };
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "touch" || window.innerWidth > 680) return;
+    touchStart.current = { x:event.clientX, y:event.clientY, fromDrawer:Boolean((event.target as HTMLElement).closest(".admin-sidebar")), pointerId:event.pointerId };
   }
-  function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
-    const start = touchStart.current; touchStart.current = null;
-    if (!start || window.innerWidth > 680) return;
-    const touch = event.changedTouches[0], dx = touch.clientX - start.x, dy = touch.clientY - start.y;
-    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
-    if (drawerOpen && start.fromDrawer && dx > 0) setDrawerOpen(false);
-    else if (!drawerOpen && start.x > window.innerWidth - 24 && dx < -65) setDrawerOpen(true);
+  function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
+    const start=touchStart.current;
+    if (!start || event.pointerId!==start.pointerId) return;
+    touchStart.current=null;
+    if (window.innerWidth>680) return;
+    const dx=event.clientX-start.x, dy=event.clientY-start.y;
+    if (Math.abs(dx)<48 || Math.abs(dx)<Math.abs(dy)*1.2) return;
+    if (drawerOpen && start.fromDrawer && dx>0) setDrawerOpen(false);
+    else if (!drawerOpen && start.x>window.innerWidth-80 && dx< -48) setDrawerOpen(true);
   }
   const title = titles[location.pathname.replace(/\/$/, "")] || "لوحة الإدارة";
   const initial = (email.trim().charAt(0) || "D").toLocaleUpperCase();
-  return <div className="admin-app" dir="rtl" lang="ar" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+  return <div className="admin-app" dir="rtl" lang="ar" onPointerDown={handlePointerDown} onPointerUp={handlePointerUp} onPointerCancel={() => { touchStart.current=null; }}>
     <a className="admin-skip-link" href="#admin-main">تخطي إلى المحتوى الرئيسي</a>
     {drawerOpen && <button type="button" className="admin-drawer-backdrop" aria-label="إغلاق القائمة" onClick={() => setDrawerOpen(false)}/>}
     <aside id="admin-mobile-drawer" className={"admin-sidebar" + (drawerOpen ? " is-open" : "")} aria-label="لوحة الإدارة" aria-hidden={window.innerWidth <= 680 ? !drawerOpen : undefined}>
