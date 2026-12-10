@@ -93,7 +93,6 @@ export function BannerAtmosphere({ variant = "banner", direction = "ltr" }: { va
           transform:
             "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ") " +
             "scale(" + (scale * sizeVariation).toFixed(4) + ") translate(-50 -45)",
-          lit,
         });
       }
     }
