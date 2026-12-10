@@ -9,7 +9,7 @@ type BannerMark = {
   key: string;
   opacity: string;
   transform: string;
-  lit: boolean;
+  tone: "white" | "gold" | "ivory" | "lit";
 };
 
 function smooth(start: number, end: number, value: number) {
@@ -81,16 +81,18 @@ export function BannerAtmosphere({ variant = "banner", direction = "ltr" }: { va
         if (opacity < 0.025) continue;
 
         const scale = (MARK_WIDTH / 100) * (1 - (1 - MIN_SIZE) * smooth(0.12, 1, t));
-        const lit =
-          Math.abs(Math.sin(row * 127.1 + column * 311.7) * 43758.5453) % 1 < 0.13;
+        const seed = Math.abs(Math.sin(row * 127.1 + column * 311.7) * 43758.5453) % 1;
+        const tone = seed < 0.13 ? "lit" : seed < 0.39 ? "gold" : seed < 0.68 ? "ivory" : "white";
+        const sizeVariation = 0.78 + (Math.abs(Math.sin(row * 41.7 + column * 19.3) * 9631.17) % 1) * 0.42;
 
         result.push({
           key: row + "-" + column,
           opacity: opacity.toFixed(3),
+          tone,
           // No rotate() here: this is the upright variant from the supplied file.
           transform:
             "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ") " +
-            "scale(" + scale.toFixed(4) + ") translate(-50 -45)",
+            "scale(" + (scale * sizeVariation).toFixed(4) + ") translate(-50 -45)",
           lit,
         });
       }
@@ -110,7 +112,7 @@ export function BannerAtmosphere({ variant = "banner", direction = "ltr" }: { va
           <use
             key={mark.key}
             href={"#" + markId}
-            className={mark.lit ? "lit" : undefined}
+            className={"tone-" + mark.tone}
             opacity={mark.opacity}
             transform={mark.transform}
           />
