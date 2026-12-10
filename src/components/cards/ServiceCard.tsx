@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { localizedPath, useSiteLanguage } from "../../contexts/LanguageContext";
 
@@ -71,7 +71,6 @@ export default function ServiceCard({ service, ctaLabel, seed }: ServiceCardProp
   const { lang } = useSiteLanguage();
   const cornerRef = useRef<HTMLDivElement>(null);
   const [cornerSize, setCornerSize] = useState(140);
-  const markId = "service-mark-" + useId().replace(/:/g, "");
 
   useEffect(() => {
     const corner = cornerRef.current;
