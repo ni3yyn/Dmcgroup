@@ -263,18 +263,3 @@
 }
 
 .public-update-date-placeholder { display:block; flex:0 0 88px; width:88px; height:9px; visibility:hidden; }
-
-/* Keep the news copy panel flush with the full card width below its cover. */
-.public-update-card-link,
-.public-update-copy,
-.public-update-skeleton-copy {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-}
-.public-update-card-link {
-  align-items: stretch;
-}
-.public-update-copy {
-  align-self: stretch;
-}
