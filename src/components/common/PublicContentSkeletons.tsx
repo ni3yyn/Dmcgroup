@@ -54,7 +54,7 @@ export function PublicArticleSkeleton({ lang }: { lang: Language }) {
   return <article className="public-article public-article--editorial public-article-skeleton" role="status"
     aria-label={lang === "ar" ? "جارٍ تحميل المقال" : "Chargement de l’article"} aria-busy="true">
     <header className="public-article-hero dmc-article-banner">
-      <BannerAtmosphere direction={lang === "ar" ? "rtl" : "ltr"}/>
+      <BannerAtmosphere/>
       <div className="container public-article-hero-inner public-article-skeleton-heading">
         <SkeletonLine className="public-skeleton--line public-skeleton--article-title"/>
         <SkeletonLine className="public-skeleton--line public-skeleton--article-title-short"/>
