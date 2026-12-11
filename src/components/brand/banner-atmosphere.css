@@ -10,8 +10,14 @@
   overflow: hidden;
   padding: 0;
   background: linear-gradient(90deg, #f1efe9 0%, #efede6 50%, #eeece5 66%, #e8e4db 100%);
-  border-bottom: 1px solid #e1e2e2;
+  border-bottom: 0;
   isolation: isolate;
+}
+
+/* The gold rule below is the single separator for both banner types. */
+.page-intro.dmc-page-banner,
+.public-article-hero.dmc-article-banner {
+  border-bottom: 0;
 }
 
 .dmc-banner-art {
