@@ -5,8 +5,10 @@
   direction: inherit;
   display: grid;
   grid-template-columns: minmax(0, 63%) minmax(0, 37%);
-  grid-template-rows: minmax(320px, auto) auto;
-  min-height: 321px;
+  /* Keep one fixed coordinate canvas across every standard page banner.
+     Copy length must not resize the art area and shift its wash geometry. */
+  grid-template-rows: clamp(400px, 23vw, 440px) auto;
+  min-height: calc(clamp(400px, 23vw, 440px) + 1px);
   overflow: hidden;
   padding: 0;
   background: linear-gradient(90deg, #f1efe9 0%, #efede6 50%, #eeece5 66%, #e8e4db 100%);
