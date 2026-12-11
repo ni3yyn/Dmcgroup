@@ -1,6 +1,6 @@
 
 :root {
-  font-family: "IBM Plex Sans Arabic", "DM Sans", sans-serif;
+  font-family: "Cairo", "DM Sans", sans-serif;
   color: #18283d;
   background: #f7f6f2;
   font-synthesis: none;
@@ -17,7 +17,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; background: var(--paper); }
-body, button, input, select, textarea { font-family: "IBM Plex Sans Arabic", "DM Sans", sans-serif; }
+body, button, input, select, textarea { font-family: "Cairo", "DM Sans", sans-serif; }
 button, input, select, textarea { font: inherit; }
 a { color: inherit; text-decoration: none; }
 button { cursor: pointer; }
@@ -112,7 +112,7 @@ html[dir="ltr"] .service-card::before { transform-origin: left center; }
 .contact-details { display: grid; gap: 16px; margin-top: 43px; }
 .contact-details a, .contact-details div { display: flex; flex-direction: column; gap: 5px; border-bottom: 1px solid var(--line); padding-bottom: 13px; }
 .contact-details span { color: #a18761; font-size: 10px; }
-.contact-details strong { color: var(--navy); font: 500 13px "DM Sans","IBM Plex Sans Arabic",sans-serif; overflow-wrap: anywhere; }
+.contact-details strong { color: var(--navy); font: 500 13px "DM Sans","Cairo",sans-serif; overflow-wrap: anywhere; }
 .quote-form { display: grid; gap: 20px; padding: 34px; background: #fff; border: 1px solid #eeeae2; }
 .form-row { display: grid; grid-template-columns: repeat(2,1fr); gap: 18px; }
 .quote-form label { display: grid; gap: 9px; color: var(--navy); font-size: 12px; font-weight: 600; }
@@ -134,9 +134,9 @@ html[dir="ltr"] .service-card::before { transform-origin: left center; }
 .footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; }
 .footer-links h3 { margin: 0 0 7px; color: var(--gold-light); font-size: 12px; font-weight: 600; }
 .footer-links a, .footer-links span { color: rgba(255,255,255,.58); font-size: 11px; line-height: 1.8; overflow-wrap: anywhere; }
-.footer-bottom { display: flex; justify-content: space-between; gap: 20px; padding-block: 18px; border-top: 1px solid rgba(255,255,255,.1); color: rgba(255,255,255,.35); font: 10px "DM Sans","IBM Plex Sans Arabic",sans-serif; }
+.footer-bottom { display: flex; justify-content: space-between; gap: 20px; padding-block: 18px; border-top: 1px solid rgba(255,255,255,.1); color: rgba(255,255,255,.35); font: 10px "DM Sans","Cairo",sans-serif; }
 :focus-visible { outline: 2px solid #c9aa73; outline-offset: 3px; }
-html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="ltr"] select, html[dir="ltr"] textarea { font-family: "DM Sans","IBM Plex Sans Arabic",sans-serif; }
+html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="ltr"] select, html[dir="ltr"] textarea { font-family: "DM Sans","Cairo",sans-serif; }
 
 @media (max-width: 1000px) {
   .service-card { padding-inline: 16px; }
@@ -645,7 +645,7 @@ html[dir="ltr"] body, html[dir="ltr"] button, html[dir="ltr"] input, html[dir="l
 }
 .form-success-kicker {
   color: #a18457;
-  font: 600 10px/1.6 "DM Sans","IBM Plex Sans Arabic",sans-serif;
+  font: 600 10px/1.6 "DM Sans","Cairo",sans-serif;
   letter-spacing: .14em;
   text-transform: uppercase;
 }
@@ -845,7 +845,7 @@ html {
   border: 1px solid #e8e1d3;
   background: #fff;
   color: #8e754d;
-  font: 600 12px/1.5 "DM Sans","IBM Plex Sans Arabic",sans-serif;
+  font: 600 12px/1.5 "DM Sans","Cairo",sans-serif;
   text-align: center;
   direction: ltr;
 }
@@ -1032,7 +1032,7 @@ html {
   border: 1px solid #e3c9c5;
   background: #fff8f7;
   color: #934941;
-  font: 600 11px/1.5 "IBM Plex Sans Arabic",sans-serif;
+  font: 600 11px/1.5 "Cairo",sans-serif;
   cursor: pointer;
 }
 .contact-attachment-error button:hover { border-color: #bd8179; background: #fff1ef; }

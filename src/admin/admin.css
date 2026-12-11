@@ -12,7 +12,7 @@
   background: var(--admin-paper);
   color: var(--admin-ink);
   direction: rtl;
-  font-family: "IBM Plex Sans Arabic","DM Sans",sans-serif;
+  font-family: "Cairo","DM Sans",sans-serif;
   font-size: 13px;
 }
 .admin-app *, .admin-login-page *, .admin-system-state * { box-sizing: border-box; }
@@ -81,7 +81,7 @@
 .admin-stat-card--gold { border-top-color: var(--admin-gold); }
 .admin-stat-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #65717c; font-size: 11px; }
 .admin-stat-top i { width: 28px; height: 28px; display: grid; place-items: center; background: #f1f0eb; color: var(--admin-gold); font: 10px "DM Sans",sans-serif; font-style: normal; }
-.admin-stat-card > strong { display: block; margin-top: 12px; color: var(--admin-navy); font: 500 31px/1.1 "DM Sans","IBM Plex Sans Arabic",sans-serif; }
+.admin-stat-card > strong { display: block; margin-top: 12px; color: var(--admin-navy); font: 500 31px/1.1 "DM Sans","Cairo",sans-serif; }
 .admin-stat-card > small { display: block; margin-top: 8px; color: #9a9fa3; font-size: 10px; }
 .admin-overview-grid { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(280px,.8fr); gap: 15px; align-items: stretch; }
 .admin-panel { min-width: 0; background: #fff; border: 1px solid var(--admin-line); }
@@ -229,11 +229,11 @@
 .admin-media-footnote { margin: -5px 0 0; color: #949a9f; font-size: 9px; line-height: 1.9; }
 .admin-media-editor { width: min(690px,100%); }
 .admin-media-editor-preview { display: block; width: calc(100% - 46px); max-height: 220px; margin: 19px 23px 0; object-fit: contain; background: #eeece5; }
-.admin-system-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 30px; background: #f4f3ef; text-align: center; direction: rtl; color: var(--admin-ink); font-family: "IBM Plex Sans Arabic",sans-serif; }
+.admin-system-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 30px; background: #f4f3ef; text-align: center; direction: rtl; color: var(--admin-ink); font-family: "Cairo",sans-serif; }
 .admin-system-state h1 { margin: 0; color: var(--admin-navy); font-size: 22px; font-weight: 600; }
 .admin-system-state p { max-width: 520px; margin: 0 0 8px; color: #78828b; font-size: 12px; line-height: 2; }
 
-.admin-login-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 35px 20px; background: #101f35; color: #fff; direction: rtl; font-family: "IBM Plex Sans Arabic",sans-serif; }
+.admin-login-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 35px 20px; background: #101f35; color: #fff; direction: rtl; font-family: "Cairo",sans-serif; }
 .admin-login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
 .admin-login-brand > span:last-child { display: grid; gap: 4px; }
 .admin-login-brand strong { font: 700 15px "DM Sans",sans-serif; letter-spacing: .12em; }
@@ -339,7 +339,7 @@
 /* Readability pass: comfortable type sizes, clearer hierarchy, fewer micro-labels. */
 .admin-app { font-size: 16px; }
 .admin-side-brand strong { font-size: 15px; }
-.admin-side-brand small { font: 600 12px/1.4 "IBM Plex Sans Arabic",sans-serif; letter-spacing: 0; }
+.admin-side-brand small { font: 600 12px/1.4 "Cairo",sans-serif; letter-spacing: 0; }
 .admin-side-label { font-size: 13px; }
 .admin-side-nav a { font-size: 15px; min-height: 52px; }
 .admin-side-bottom { font-size: 13px; }
@@ -348,7 +348,7 @@
 .admin-account-email, .admin-account button { font-size: 13px; }
 .admin-avatar { font-size: 14px; }
 .admin-content { padding: 40px; }
-.admin-footer { padding: 18px 40px; font: 12px/1.6 "IBM Plex Sans Arabic",sans-serif; letter-spacing: 0; }
+.admin-footer { padding: 18px 40px; font: 12px/1.6 "Cairo",sans-serif; letter-spacing: 0; }
 .admin-page { gap: 27px; }
 .admin-page-heading h1 { margin: 0 0 6px; font-size: clamp(30px,2.8vw,38px); line-height: 1.35; }
 .admin-page-heading p { font-size: 16px; line-height: 1.85; }
@@ -419,11 +419,11 @@
 .admin-note-form { gap: 11px; }
 .admin-note-form textarea { min-height: 75px; padding: 12px; font-size: 14px; }
 .admin-project-grid { gap: 18px; }
-.admin-project-image { height: 185px; font: 14px/1.5 "IBM Plex Sans Arabic",sans-serif; }
+.admin-project-image { height: 185px; font: 14px/1.5 "Cairo",sans-serif; }
 .admin-project-card-body { padding: 17px 18px 15px; }
 .admin-project-meta, .admin-media-card-top { font-size: 13px; }
 .admin-project-card h2 { margin-top: 12px; font-size: 18px; line-height: 1.5; }
-.admin-project-card p { font: 14px/1.7 "IBM Plex Sans Arabic",sans-serif; }
+.admin-project-card p { font: 14px/1.7 "Cairo",sans-serif; }
 .admin-project-card-footer small, .admin-media-card-footer time { font-size: 12px; }
 .admin-project-card-footer button, .admin-media-card-footer button { padding: 7px 9px; font-size: 13px; }
 .admin-empty-state h2 { font-size: 22px; }
@@ -452,7 +452,7 @@
 .admin-system-state h1 { font-size: 27px; }
 .admin-system-state p { font-size: 15px; line-height: 2; }
 .admin-login-brand strong { font-size: 17px; }
-.admin-login-brand small { font: 600 12px/1.5 "IBM Plex Sans Arabic",sans-serif; letter-spacing: 0; }
+.admin-login-brand small { font: 600 12px/1.5 "Cairo",sans-serif; letter-spacing: 0; }
 .admin-login-panel { width: min(460px,100%); padding: 40px 40px 32px; }
 .admin-login-panel h1 { margin: 0 0 8px; font-size: 31px; }
 .admin-login-panel > p { margin-bottom: 26px; font-size: 15px; line-height: 1.8; }
@@ -463,7 +463,7 @@
 .admin-form-message { font-size: 14px; line-height: 1.9; }
 .admin-text-button { margin-top: 19px; font-size: 14px; }
 .admin-login-footnote { margin-top: 28px; padding-top: 17px; font-size: 13px; line-height: 1.9; }
-.admin-login-copyright { margin-top: 27px; font: 12px/1.5 "IBM Plex Sans Arabic",sans-serif; letter-spacing: 0; }
+.admin-login-copyright { margin-top: 27px; font: 12px/1.5 "Cairo",sans-serif; letter-spacing: 0; }
 
 @media (max-width: 900px) {
   .admin-content { padding: 30px 24px; }
@@ -974,7 +974,7 @@
   border: 1px solid #e4dfd4;
   background: #f7f5ef;
   color: #65573f;
-  font: 700 12px/1.4 "IBM Plex Sans Arabic",sans-serif;
+  font: 700 12px/1.4 "Cairo",sans-serif;
   white-space: nowrap;
   cursor: pointer;
   transition: background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
@@ -1054,7 +1054,7 @@
 .admin-enquiry-stats button:hover,.admin-enquiry-stats button.is-active{border-color:#c4b18c;background:#fbf9f4}
 .admin-enquiry-stats button:focus-visible{outline:2px solid #b39462;outline-offset:3px}
 .admin-enquiry-stats button span{color:#6f7c87;font-size:13px;line-height:1.5}
-.admin-enquiry-stats button strong{color:var(--admin-navy);font:700 28px/1.2 "DM Sans","IBM Plex Sans Arabic",sans-serif;font-variant-numeric:tabular-nums}
+.admin-enquiry-stats button strong{color:var(--admin-navy);font:700 28px/1.2 "DM Sans","Cairo",sans-serif;font-variant-numeric:tabular-nums}
 .admin-enquiry-stats button small{color:#9aa1a5;font-size:11px}
 .admin-enquiry-tools{display:grid;grid-template-columns:minmax(260px,1.7fr) repeat(4,minmax(125px,.8fr));align-items:center;gap:9px}
 .admin-enquiry-search-line{position:relative;min-width:0}
@@ -1063,7 +1063,7 @@
 .admin-enquiry-shortcut{position:absolute;inset-inline-end:12px;top:50%;width:25px;height:25px;display:grid;place-items:center;transform:translateY(-50%);border:1px solid #e7e2d8;background:#faf9f6;color:#8a9298;font:13px/1 "DM Sans",sans-serif;pointer-events:none}
 .admin-enquiry-filter{width:100%;min-width:0}
 .admin-enquiry-result-tools{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:27px}
-.admin-enquiry-clear-filters{padding:4px 0;border:0;background:transparent;color:#93784d;font:600 12px/1.5 "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.admin-enquiry-clear-filters{padding:4px 0;border:0;background:transparent;color:#93784d;font:600 12px/1.5 "Cairo",sans-serif;cursor:pointer}
 .admin-enquiry-clear-filters:hover{color:#5f4928;text-decoration:underline}
 .admin-enquiry-status-filters{margin-top:-5px}
 .admin-enquiry-list{position:sticky;top:16px;max-height:calc(100dvh - 32px);scrollbar-gutter:stable}
@@ -1092,19 +1092,19 @@
 .admin-detail-name-line .admin-status-pill{flex:0 0 auto}
 .admin-detail-heading p i{margin:0 5px;color:#b39462;font-style:normal}
 .admin-detail-heading-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
-.admin-enquiry-copy-all,.admin-enquiry-mobile-back{min-height:39px;padding:0 11px;border:1px solid #e4dfd4;background:#fff;color:#786342;font:600 12px/1.4 "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.admin-enquiry-copy-all,.admin-enquiry-mobile-back{min-height:39px;padding:0 11px;border:1px solid #e4dfd4;background:#fff;color:#786342;font:600 12px/1.4 "Cairo",sans-serif;cursor:pointer}
 .admin-enquiry-copy-all:hover,.admin-enquiry-mobile-back:hover{border-color:#c8b58f;background:#f8f5ee}
 .admin-enquiry-mobile-back{display:none}
 .admin-enquiry-outside-filter{margin:14px 0 0;padding:10px 12px;border-inline-start:3px solid #b39462;background:#faf7ef;color:#72664f;font-size:12px;line-height:1.7}
-.admin-enquiry-outside-filter button{margin-inline-start:5px;padding:0;border:0;background:none;color:#80643a;font:700 12px/1.7 "IBM Plex Sans Arabic",sans-serif;text-decoration:underline;cursor:pointer}
+.admin-enquiry-outside-filter button{margin-inline-start:5px;padding:0;border:0;background:none;color:#80643a;font:700 12px/1.7 "Cairo",sans-serif;text-decoration:underline;cursor:pointer}
 .admin-enquiry-record-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:9px 0;border-bottom:1px solid #efede8}
 .admin-enquiry-record-nav>span{color:#87929a;font-size:12px;font-variant-numeric:tabular-nums}
 .admin-enquiry-record-nav>div{display:flex;gap:6px}
-.admin-enquiry-record-nav button{min-height:32px;padding:0 10px;border:1px solid #e7e2d8;background:#fff;color:#6c7882;font:600 12px/1.4 "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.admin-enquiry-record-nav button{min-height:32px;padding:0 10px;border:1px solid #e7e2d8;background:#fff;color:#6c7882;font:600 12px/1.4 "Cairo",sans-serif;cursor:pointer}
 .admin-enquiry-record-nav button:disabled{opacity:.38;cursor:not-allowed}
 .admin-enquiry-quick-status{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:13px 0 3px}
 .admin-enquiry-quick-status>span{margin-inline-end:4px;color:#7d8991;font-size:12px;font-weight:700}
-.admin-enquiry-quick-status button{min-height:34px;padding:0 10px;border:1px solid #e5e1d8;background:#fff;color:#677581;font:600 11px/1.4 "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.admin-enquiry-quick-status button{min-height:34px;padding:0 10px;border:1px solid #e5e1d8;background:#fff;color:#677581;font:600 11px/1.4 "Cairo",sans-serif;cursor:pointer}
 .admin-enquiry-quick-status button:hover{border-color:#c8b58f;background:#faf8f2}
 .admin-enquiry-quick-status button:disabled{opacity:.5;cursor:not-allowed}
 .admin-enquiry-quick-status .is-follow-up{color:#8a6c39}
@@ -1127,11 +1127,11 @@
 .admin-notes-list article small i{margin:0 4px;color:#b39462;font-style:normal}
 .admin-note-templates{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:9px}
 .admin-note-templates>span{color:#87919a;font-size:12px;font-weight:700}
-.admin-note-templates button{min-height:30px;padding:0 9px;border:1px solid #e8e3d9;background:#fff;color:#786342;font:600 11px/1.4 "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.admin-note-templates button{min-height:30px;padding:0 9px;border:1px solid #e8e3d9;background:#fff;color:#786342;font:600 11px/1.4 "Cairo",sans-serif;cursor:pointer}
 .admin-note-templates button:hover{border-color:#c9b792;background:#faf7f0}
 .admin-note-templates button:disabled{opacity:.5;cursor:not-allowed}
 .admin-note-input-wrap{min-width:0;display:grid;gap:6px}
-.admin-note-input-wrap textarea{width:100%;min-width:0;border-radius:0;font:400 14px/1.9 "IBM Plex Sans Arabic",sans-serif}
+.admin-note-input-wrap textarea{width:100%;min-width:0;border-radius:0;font:400 14px/1.9 "Cairo",sans-serif}
 .admin-note-input-meta{display:flex;justify-content:space-between;gap:10px;color:#9aa1a6;font-size:11px}
 .admin-note-input-meta small:last-child{flex:0 0 auto;font-variant-numeric:tabular-nums}
 .admin-contact-value button:disabled{opacity:.35;cursor:not-allowed}
@@ -1592,7 +1592,7 @@
 .admin-enquiry-page-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
 .admin-enquiry-page-buttons button {
   min-width: 38px; min-height: 38px; padding: 0 10px; border: 1px solid #e8e3d9;
-  background: #fff; color: #435466; font: 600 13px/1.4 "IBM Plex Sans Arabic", sans-serif; cursor: pointer;
+  background: #fff; color: #435466; font: 600 13px/1.4 "Cairo", sans-serif; cursor: pointer;
 }
 .admin-enquiry-page-buttons button:hover:not(:disabled) { border-color: #cbb891; background: #faf8f3; }
 .admin-enquiry-page-buttons button[aria-current="page"] { border-color: #1b3047; background: #1b3047; color: #fff; }
@@ -1723,7 +1723,7 @@
   align-self: center;
   margin: 0;
   color: var(--admin-navy);
-  font: 700 25px/1 "DM Sans", "IBM Plex Sans Arabic", sans-serif;
+  font: 700 25px/1 "DM Sans", "Cairo", sans-serif;
   font-variant-numeric: tabular-nums;
 }
 .admin-stat-card.admin-stat-card > small {

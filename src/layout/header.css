@@ -128,7 +128,7 @@
   border-radius: 50%;
   background: transparent;
   color: var(--navy);
-  font: 600 14px/1 "DM Sans","IBM Plex Sans Arabic",sans-serif;
+  font: 600 14px/1 "DM Sans","Cairo",sans-serif;
   direction: ltr;
   transition: color .2s ease, background-color .2s ease, border-color .2s ease, transform .2s ease;
 }

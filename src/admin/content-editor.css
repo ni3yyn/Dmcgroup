@@ -22,14 +22,14 @@
 .admin-content-section-heading>div{min-width:0;flex:1}
 .admin-content-section-heading h3{margin:0 0 3px;color:var(--admin-navy);font-size:19px;line-height:1.5;font-weight:700}
 .admin-content-section-heading p{margin:0;color:#74808a;font-size:14px;line-height:1.75}
-.admin-content-section-heading>.admin-content-block-count{width:auto;height:auto;flex:0 0 auto;display:inline-flex;padding:8px 11px;border:1px solid #e8e1d3;background:#faf8f3;color:#856d48;font:600 12px/1.2 "IBM Plex Sans Arabic",sans-serif}
+.admin-content-section-heading>.admin-content-block-count{width:auto;height:auto;flex:0 0 auto;display:inline-flex;padding:8px 11px;border:1px solid #e8e1d3;background:#faf8f3;color:#856d48;font:600 12px/1.2 "Cairo",sans-serif}
 .admin-content-editor-modal .admin-form-grid{gap:17px 20px}
 .admin-content-editor-modal .admin-content-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .admin-content-editor-modal .admin-form-field{min-width:0;gap:8px;color:#5d6872;font-size:15px;line-height:1.6}
 .admin-content-editor-modal .admin-form-field-label{color:#3d4c5a;font-size:14px;line-height:1.6;font-weight:700}
 .admin-content-editor-modal .admin-form-field-label i{color:#b04f45}
 .admin-content-editor-modal .admin-form-field-hint{color:#7f8991;font-size:12.5px;line-height:1.65}
-.admin-content-editor-modal .admin-editor-form input:not([type=checkbox]):not([type=file]),.admin-content-editor-modal .admin-editor-form textarea{width:100%;min-width:0;min-height:49px;padding:12px 14px;border:1px solid #dddcd5;border-radius:0;outline:none;background:#fff;color:#1c2b3e;font:400 15px/1.75 "IBM Plex Sans Arabic","DM Sans",sans-serif;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.admin-content-editor-modal .admin-editor-form input:not([type=checkbox]):not([type=file]),.admin-content-editor-modal .admin-editor-form textarea{width:100%;min-width:0;min-height:49px;padding:12px 14px;border:1px solid #dddcd5;border-radius:0;outline:none;background:#fff;color:#1c2b3e;font:400 15px/1.75 "Cairo","DM Sans",sans-serif;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
 .admin-content-editor-modal .admin-editor-form textarea{min-height:112px;resize:vertical;line-height:1.9}
 .admin-content-editor-modal .admin-editor-form input:focus,.admin-content-editor-modal .admin-editor-form textarea:focus{border-color:#b39462;box-shadow:0 0 0 3px rgba(179,148,98,.13)}
 .admin-content-editor-modal .admin-editor-form input::placeholder,.admin-content-editor-modal .admin-editor-form textarea::placeholder{color:#a5abb0;opacity:1}
@@ -42,7 +42,7 @@
 .admin-content-slug-preview{min-width:0;display:grid;gap:7px;padding:12px 14px;border:1px dashed #d8d1c3;background:#faf9f6}
 .admin-content-slug-preview>span{color:#77818a;font-size:12px}
 .admin-content-slug-preview code{overflow-wrap:anywhere;color:var(--admin-navy);font:13px/1.6 "DM Sans",monospace;text-align:left}
-.admin-content-slug-preview button{justify-self:start;padding:0;border:0;background:transparent;color:#8b7147;font:600 12px/1.5 "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.admin-content-slug-preview button{justify-self:start;padding:0;border:0;background:transparent;color:#8b7147;font:600 12px/1.5 "Cairo",sans-serif;cursor:pointer}
 .admin-content-primary-fields{display:grid;gap:17px}
 .admin-content-optional-translation{border:1px solid #e8e3d9;background:#faf9f6}
 .admin-content-optional-translation>summary,.admin-content-inline-translation>summary{min-height:61px;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:11px 16px;color:var(--admin-navy);cursor:pointer;list-style:none}
@@ -75,7 +75,7 @@
 .admin-content-block-toolbar{display:grid;grid-template-columns:minmax(220px,1fr) auto;align-items:end;gap:14px}
 .admin-content-block-shortcuts{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:13px 14px;background:#f7f5f0;border:1px solid #ebe6dc}
 .admin-content-block-shortcuts>span{margin-inline-end:5px;color:#707b84;font-size:13px;font-weight:700}
-.admin-content-block-shortcuts button{min-height:35px;display:inline-flex;align-items:center;gap:7px;padding:0 10px;border:1px solid #e1dbcf;background:#fff;color:#53616e;font:600 12px/1.4 "IBM Plex Sans Arabic",sans-serif;cursor:pointer;transition:border-color .18s ease,background .18s ease,color .18s ease}
+.admin-content-block-shortcuts button{min-height:35px;display:inline-flex;align-items:center;gap:7px;padding:0 10px;border:1px solid #e1dbcf;background:#fff;color:#53616e;font:600 12px/1.4 "Cairo",sans-serif;cursor:pointer;transition:border-color .18s ease,background .18s ease,color .18s ease}
 .admin-content-block-shortcuts button:hover{border-color:#b99d6e;background:#fbf8f1;color:#705a37}
 .admin-content-block-shortcuts button i{color:#a78d5f;font-size:16px;font-style:normal}
 .admin-block-empty{display:grid;gap:5px;padding:28px 18px;border:1px dashed #d9d2c5;background:#fcfbf8;color:#75808a;text-align:center;font-size:14px}
@@ -302,7 +302,7 @@
   border:1px solid #d9d0bf;
   background:#fff;
   color:#745d38;
-  font:700 12px/1.4 "IBM Plex Sans Arabic",sans-serif;
+  font:700 12px/1.4 "Cairo",sans-serif;
   cursor:pointer;
   transition:background .18s ease,border-color .18s ease,color .18s ease;
 }
@@ -525,7 +525,7 @@
   border:1px solid #ded8cb;
   background:#fff;
   color:#675638;
-  font:700 13px/1.4 "IBM Plex Sans Arabic",sans-serif;
+  font:700 13px/1.4 "Cairo",sans-serif;
   cursor:pointer;
   transition:background .18s ease,border-color .18s ease;
 }
