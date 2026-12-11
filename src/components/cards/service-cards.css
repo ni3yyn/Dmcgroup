@@ -12,7 +12,9 @@
   border: 1px solid #e3ded5;
   transition: border-color .3s;
 }
-.service-cards .body {
+ .service-cards .body {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   flex: 1;

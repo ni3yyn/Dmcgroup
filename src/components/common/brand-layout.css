@@ -349,3 +349,11 @@
 @media (max-width: 760px) {
   .site-footer .footer-lockup { width: 174px; }
 }
+
+
+/* Card copy remains above the shared BannerAtmosphere canvas. */
+.public-project-copy > :not(.dmc-banner-art),
+.sector-item > :not(.dmc-banner-art) {
+  position: relative;
+  z-index: 1;
+}
