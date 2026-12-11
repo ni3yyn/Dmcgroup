@@ -7,8 +7,8 @@ const firebase = JSON.parse(readFileSync(join(root, "firebase.json"), "utf8"));
 const rewrites = firebase.hosting?.rewrites || [];
 const redirects = firebase.hosting?.redirects || [];
 const rootRedirect = redirects.find((redirect) => redirect.source === "/");
-if (!rootRedirect || rootRedirect.destination !== "/ar" || rootRedirect.type !== 301) {
-  throw new Error("The canonical homepage must use a Firebase Hosting HTTP 301 redirect from / to /ar.");
+if (!rootRedirect || rootRedirect.destination !== "/fr" || rootRedirect.type !== 301) {
+  throw new Error("The canonical homepage must use a Firebase Hosting HTTP 301 redirect from / to /fr.");
 }
 
 const findRewrite = (source) => rewrites.find((rewrite) => rewrite.source === source);
