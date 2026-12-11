@@ -9,7 +9,7 @@ export default function HomeHero() {
   const { lang } = useSiteLanguage();
   const t = content[lang];
   return <section className="hero">
-    <BannerAtmosphere variant="home-hero" direction={lang === "ar" ? "rtl" : "ltr"} />
+    <BannerAtmosphere variant="home-hero" />
     <div className="container hero-inner">
       <div className="hero-copy">
         <h1 className={lang === "fr" ? "hero-title-fr" : undefined}><span className={lang === "ar" ? "hero-title-line hero-title-line-ar" : "hero-title-line"}>{t.home.titleA}</span><br /><em>{t.home.titleB}</em></h1>

@@ -77,7 +77,7 @@ export default function ContentArticlePage() {
   const immersive = item.heroLayout === "immersive" && Boolean(showImage);
   return <article className={"public-article public-article--" + item.heroLayout}>
     <header className={"public-article-hero" + (immersive ? " public-article-hero--immersive" : " dmc-article-banner")}>
-      <BannerAtmosphere direction={lang === "ar" ? "rtl" : "ltr"} />
+      <BannerAtmosphere />
       <div className="container public-article-hero-inner">
         <h1>{title}</h1>
         {subtitle && <p className="public-article-subtitle">{subtitle}</p>}

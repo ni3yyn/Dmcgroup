@@ -60,8 +60,7 @@
   /* Restore the long 140% diagonal reach, while bringing the visible
      transition forward so the navy remains an edge treatment rather than
      pooling across the middle. The paired warm/cool glazes echo the original
-     banner reference; a very light displacement gives the contour a natural,
-     hand-shaped variation instead of a mechanically straight cutoff. */
+     banner reference. The artwork remains crisp and geometrically undistorted. */
   --end: calc(140cqw + 140cqh);
   --wash-angle: 225deg;
   background:
