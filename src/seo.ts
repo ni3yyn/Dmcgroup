@@ -92,7 +92,7 @@ export function getPageSEO({ lang, path, services }: SEOInput) {
     lang, dir: lang === "ar" ? "rtl" : "ltr", title, description, url, socialImage,
     socialImageAlt: lang === "ar" ? "DMC Group — خدمات المباني والتنظيف والصيانة" : "DMC Group — services aux bâtiments, nettoyage et maintenance",
     alternateLocale: lang === "ar" ? "fr_DZ" : "ar_DZ",
-    alternates: [{ lang: "ar-DZ", url: localized("ar") }, { lang: "fr-DZ", url: localized("fr") }, { lang: "x-default", url: localized("ar") }],
+    alternates: [{ lang: "ar-DZ", url: localized("ar") }, { lang: "fr-DZ", url: localized("fr") }, { lang: "x-default", url: localized("fr") }],
     structuredData: { "@context": "https://schema.org", "@graph": graph }
   };
 }
@@ -173,7 +173,7 @@ export function getContentSEO(item: SiteContent, lang: Language) {
     alternates: [
       { lang: "ar-DZ", url: siteUrl + "/ar" + path },
       { lang: "fr-DZ", url: siteUrl + "/fr" + path },
-      { lang: "x-default", url: siteUrl + "/ar" + path },
+      { lang: "x-default", url: siteUrl + "/fr" + path },
     ],
     structuredData,
   };

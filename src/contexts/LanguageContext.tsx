@@ -17,7 +17,7 @@ export function localizedPath(language: Language, path = "/") {
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const location = useLocation();
   const firstSegment = location.pathname.split("/").filter(Boolean)[0];
-  const lang: Language = firstSegment === "fr" ? "fr" : "ar";
+  const lang: Language = firstSegment === "ar" ? "ar" : "fr";
 
   useEffect(() => {
     document.documentElement.lang = lang;

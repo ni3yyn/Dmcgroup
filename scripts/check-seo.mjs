@@ -4,6 +4,15 @@ import { join } from "node:path";
 const root = process.cwd();
 const rootHtml = readFileSync(join(root, "dist/index.html"), "utf8");
 
+const firebaseConfig = JSON.parse(readFileSync(join(root, "firebase.json"), "utf8"));
+const rootRedirect = firebaseConfig.hosting?.redirects?.find((item) => item.source === "/");
+if (!rootRedirect || rootRedirect.destination !== "/fr" || rootRedirect.type !== 301) {
+  throw new Error("The canonical root URL must permanently redirect to /fr.");
+}
+if (!rootHtml.includes('<html lang="fr" dir="ltr">')) {
+  throw new Error("The root HTML fallback must use French language and left-to-right direction.");
+}
+
 // Read the Vite entry script without a regular expression so this check is
 // independent of escaping differences between generated source and JS regexes.
 const scriptTagStart = rootHtml.indexOf("<script");
@@ -118,6 +127,10 @@ for (const route of routes) {
   }
   if (!html.includes('hreflang="ar-DZ"') || !html.includes('hreflang="fr-DZ"') || !html.includes('hreflang="x-default"')) {
     throw new Error("Missing language alternates: " + route);
+  }
+  const frenchDefaultRoute = route.replace(/^\/(?:ar|fr)(?=\/|$)/, "/fr");
+  if (!html.includes('hreflang="x-default" href="' + siteUrl + frenchDefaultRoute + '"')) {
+    throw new Error("x-default must point to the French equivalent: " + route);
   }
   if (!html.includes('property="og:title"') || !html.includes('name="twitter:card"')) {
     throw new Error("Missing social metadata: " + route);
