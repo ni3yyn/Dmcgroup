@@ -2,7 +2,7 @@ import { content } from "../content";
 import { useSiteLanguage } from "../contexts/LanguageContext";
 import { PageIntro } from "../components/common/PageIntro";
 import { ContactStrip } from "../components/sections/ContactStrip";
-import { BrandAtmosphere } from "../components/brand/BrandAtmosphere";
+import { BannerAtmosphere } from "../components/brand/BannerAtmosphere";
 import "../components/sections/home-sectors.css";
 
 export default function SectorsPage() {
@@ -13,7 +13,7 @@ export default function SectorsPage() {
     <PageIntro eyebrow={page.eyebrow} title={page.title} text={page.intro} />
     <section className="section"><div className="container sector-grid sector-grid-large">
       {t.sectors.map((sector, i) => <article className="sector-item" key={sector.title}>
-        <BrandAtmosphere tone="light" />
+        <BannerAtmosphere variant="card" />
         <span className="sector-index">0{i + 1}</span><div className="sector-copy"><h2>{sector.title}</h2><p>{sector.text}</p></div>
       </article>)}
     </div></section>

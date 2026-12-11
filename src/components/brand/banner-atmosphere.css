@@ -308,3 +308,52 @@ html[dir="rtl"] .page-main .public-article-hero:not(.public-article-hero--immers
     mask-image: linear-gradient(to right, #000 35%, rgba(0,0,0,.78) 62%, rgba(0,0,0,.24) 84%, transparent 100%);
   }
 }
+
+
+/* Compact placement of the same BannerAtmosphere lattice and curved wash
+   inside cards. The logical outer edge mirrors correctly in Arabic and French. */
+.dmc-banner-art--card {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  grid-column: auto;
+  grid-row: auto;
+  width: clamp(88px, 28%, 140px);
+  height: clamp(88px, 28%, 140px);
+  min-height: 0;
+  z-index: 0;
+  container-type: size;
+  -webkit-mask-image: linear-gradient(135deg, #000 0%, rgba(0,0,0,.94) 34%, rgba(0,0,0,.58) 58%, transparent 100%);
+  mask-image: linear-gradient(135deg, #000 0%, rgba(0,0,0,.94) 34%, rgba(0,0,0,.58) 58%, transparent 100%);
+}
+.dmc-banner-art--card .dmc-banner-wash {
+  opacity: .92;
+}
+.dmc-banner-art--card > svg {
+  --end: calc(140cqw + 140cqh);
+}
+.service-cards .dmc-banner-art--card {
+  width: clamp(88px, calc(100cqw - 204px), 140px);
+  height: clamp(88px, calc(100cqw - 204px), 140px);
+}
+.public-project-copy > .dmc-banner-art--card,
+.sector-item > .dmc-banner-art--card {
+  width: 116px;
+  height: 116px;
+}
+@media (max-width: 760px) {
+  .dmc-banner-art--card {
+    width: 104px;
+    height: 104px;
+  }
+  .service-cards .dmc-banner-art--card {
+    width: 88px;
+    height: 88px;
+  }
+  .public-project-copy > .dmc-banner-art--card,
+  .sector-item > .dmc-banner-art--card {
+    width: 96px;
+    height: 96px;
+  }
+}

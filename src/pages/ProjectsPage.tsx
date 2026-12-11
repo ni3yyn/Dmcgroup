@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { content } from "../content";
 import { useSiteLanguage } from "../contexts/LanguageContext";
 import { PageIntro } from "../components/common/PageIntro";
-import { BrandAtmosphere } from "../components/brand/BrandAtmosphere";
+import { BannerAtmosphere } from "../components/brand/BannerAtmosphere";
 import { getPublishedProjects, type PublicProject } from "../lib/publicContent";
 
 export default function ProjectsPage() {
@@ -30,7 +30,7 @@ export default function ProjectsPage() {
         <div className="public-project-grid">{projects.map((project) => <article className="public-project-card" key={project.id}>
           {project.coverImageUrl && <div className="public-project-image"><img src={project.coverImageUrl} alt={lang === "ar" ? project.titleAr || project.titleFr : project.titleFr || project.titleAr} loading="lazy"/></div>}
           <div className="public-project-copy">
-            <BrandAtmosphere tone="light" />
+            <BannerAtmosphere variant="card" />
             <div className="public-project-meta"><span>{categoryName(project.category, lang)}</span>{project.completedAt && <time>{project.completedAt}</time>}</div>
             <h2>{lang === "ar" ? project.titleAr || project.titleFr : project.titleFr || project.titleAr}</h2>
             {(lang === "ar" ? project.summaryAr || project.summaryFr : project.summaryFr || project.summaryAr) && <p>{lang === "ar" ? project.summaryAr || project.summaryFr : project.summaryFr || project.summaryAr}</p>}
