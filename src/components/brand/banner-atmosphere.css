@@ -14,13 +14,6 @@
   isolation: isolate;
 }
 
-/* Standard PageIntro banners share one responsive art canvas. Their artwork
-   must not resize when an individual page's copy wraps to extra lines. */
-.dmc-page-banner {
-  grid-template-rows: clamp(400px, 23vw, 440px) auto;
-  min-height: calc(clamp(400px, 23vw, 440px) + 1px);
-}
-
 /* The gold rule below is the single separator for both banner types. */
 .page-intro.dmc-page-banner,
 .public-article-hero.dmc-article-banner {
