@@ -39,7 +39,7 @@ async function pushApiRequest(token: string, method: "POST" | "DELETE", body: Re
   return result;
 }
 
-export async function enableBrowserPushNotifications(token: string) {
+export async function enableBrowserPushNotifications(getAuthToken: () => Promise<string>) {
   if (!supportsBrowserPush()) {
     throw new Error("هذا المتصفح لا يدعم إشعارات الويب في الخلفية.");
   }
@@ -64,6 +64,7 @@ export async function enableBrowserPushNotifications(token: string) {
     });
   }
 
+  const token = await getAuthToken();
   try {
     await pushApiRequest(token, "POST", { subscription: subscription.toJSON() });
   } catch (error) {
