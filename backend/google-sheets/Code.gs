@@ -106,8 +106,10 @@ function doPost(event) {
         enquiryId
       ];
 
-      sheet.appendRow(row);
-      const rowNumber = sheet.getLastRow();
+      // Put every newly received enquiry directly below the headers.
+      sheet.insertRowBefore(2);
+      const rowNumber = 2;
+      sheet.getRange(rowNumber, 1, 1, DMC_SYNC_KEY_COLUMN).setValues([row]);
       sheet.getRange(rowNumber, 1, 1, DMC_HEADERS.length)
         .setFontFamily("Cairo")
         .setFontSize(12)
@@ -124,6 +126,7 @@ function doPost(event) {
       }
       // Keep incoming records visually compact, regardless of long URLs or details.
       sheet.setRowHeight(rowNumber, 44);
+      sortEnquiriesNewestFirst(sheet);
 
       return jsonResponse({ ok: true, duplicate: false, rowNumber: rowNumber });
     } finally {
@@ -248,7 +251,16 @@ function upsertEnquiryBatch(sheet, enquiries) {
       rowById.set(enquiryId, rowNumber);
     }
   });
+  sortEnquiriesNewestFirst(sheet);
   return { processed: enquiries.length, inserted, updated, unchanged };
+}
+
+function sortEnquiriesNewestFirst(sheet) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 2) return;
+  // Sort the visible enquiry fields and hidden deduplication key together.
+  sheet.getRange(2, 1, lastRow - 1, DMC_SYNC_KEY_COLUMN)
+    .sort({ column: 1, ascending: false });
 }
 
 function normalizeAttachmentUrls(value) {
