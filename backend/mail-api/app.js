@@ -5,6 +5,7 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import { initializeApp, cert, getApps } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
+import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { ImapFlow } from "imapflow";
 import nodemailer from "nodemailer";
 import MailComposer from "nodemailer/lib/mail-composer/index.js";
@@ -14,6 +15,7 @@ import { simpleParser } from "mailparser";
 const required = ["APP_ORIGIN","FIREBASE_SERVICE_ACCOUNT_JSON","MAIL_HOST","MAIL_USER","MAIL_PASSWORD","SMTP_HOST"];
 for (const key of required) if (!process.env[key]) throw new Error("Missing environment variable: " + key);
 if (!getApps().length) initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON)) });
+const adminDb = getFirestore();
 
 const app = express();
 app.disable("x-powered-by");
@@ -112,6 +114,140 @@ app.post("/api/send",async(req,res,next)=>{try{req.mailStage="smtp_send_message"
  }
  res.json({ok:true,messageId:info.messageId,savedToSent});
 }catch(e){next(e);}});
+
+function escapeHtml(value) {
+ return String(value).replace(/[&<>"']/g, character => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[character]);
+}
+function enquiryConfirmationContent(name, locale) {
+ const isArabic = locale === "ar";
+ const safeName = escapeHtml(name);
+ const direction = isArabic ? "rtl" : "ltr";
+ const subject = isArabic
+  ? "تم استلام طلبك | DMC GROUP"
+  : "Nous avons bien reçu votre demande | DMC GROUP";
+ const text = isArabic
+  ? "مرحبًا " + name + "،\n\nنؤكد لك استلام طلبك بنجاح. سيقوم فريق DMC GROUP بمراجعته والتواصل معك قريبًا لمناقشة التفاصيل والخطوات المناسبة.\n\nلا حاجة إلى إرسال الطلب مرة أخرى.\n\nمع خالص التحية،\nفريق DMC GROUP\ncontact@dmcgroupe.com"
+  : "Bonjour " + name + ",\n\nNous vous confirmons la bonne réception de votre demande. L’équipe DMC GROUP va l’examiner et vous contactera prochainement afin d’échanger sur les détails et les prochaines étapes.\n\nVous n’avez pas besoin de soumettre une nouvelle demande.\n\nBien cordialement,\nL’équipe DMC GROUP\ncontact@dmcgroupe.com";
+ const heading = isArabic ? "تم استلام طلبك بنجاح" : "Votre demande a bien été reçue";
+ const greeting = isArabic ? "مرحبًا " + safeName + "،" : "Bonjour " + safeName + ",";
+ const paragraph = isArabic
+  ? "وصل طلبك إلى فريق DMC GROUP. سنراجعه ونتواصل معك قريبًا لمناقشة التفاصيل والخطوات المناسبة."
+  : "Votre demande a bien été transmise à l’équipe DMC GROUP. Nous l’examinerons et vous contacterons prochainement pour échanger sur les détails et les prochaines étapes.";
+ const note = isArabic ? "لا حاجة إلى إرسال الطلب مرة أخرى." : "Vous n’avez pas besoin de soumettre une nouvelle demande.";
+ const signoff = isArabic ? "مع خالص التحية،<br>فريق DMC GROUP" : "Bien cordialement,<br>L’équipe DMC GROUP";
+ const align = isArabic ? "right" : "left";
+ const html = '<!doctype html><html lang="' + locale + '" dir="' + direction + '"><body style="margin:0;padding:32px 12px;background:#f3f4f5;font-family:Arial,Tahoma,sans-serif;color:#263446;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;margin:0 auto;background:#ffffff;border-collapse:collapse;"><tr><td style="padding:28px 32px;background:#1b3047;color:#ffffff;font-size:20px;font-weight:700;letter-spacing:1px;text-align:' + align + ';">DMC GROUP</td></tr><tr><td style="height:4px;background:#b68e61;font-size:0;line-height:0;">&nbsp;</td></tr><tr><td style="padding:36px 32px 12px;text-align:' + align + ';direction:' + direction + ';"><h1 style="margin:0 0 22px;color:#1b3047;font-size:24px;line-height:1.45;font-weight:700;">' + heading + '</h1><p style="margin:0 0 16px;font-size:16px;line-height:1.9;">' + greeting + '</p><p style="margin:0 0 16px;font-size:16px;line-height:1.9;">' + paragraph + '</p><p style="margin:0 0 28px;color:#596779;font-size:14px;line-height:1.8;">' + note + '</p><p style="margin:0 0 28px;font-size:15px;line-height:1.9;">' + signoff + '</p></td></tr><tr><td style="padding:18px 32px;border-top:1px solid #e7e9ec;color:#77808c;font-size:12px;line-height:1.7;text-align:' + align + ';">DMC GROUP · contact@dmcgroupe.com</td></tr></table></body></html>';
+ return { subject, text, html };
+}
+
+const enquiryConfirmationLimiter = rateLimit({
+ windowMs: 15 * 60 * 1000,
+ limit: 5,
+ standardHeaders: "draft-8",
+ legacyHeaders: false,
+ message: { error: "تم تجاوز عدد المحاولات. يرجى المحاولة لاحقًا." }
+});
+
+app.post("/public/enquiry-confirmation", enquiryConfirmationLimiter, async (req,res,next) => {
+ let enquiryRef = null;
+ try {
+  req.mailStage = "enquiry_confirmation_lookup";
+  const enquiryId = req.body?.enquiryId;
+  if (typeof enquiryId !== "string" || !/^[A-Za-z0-9]{20}$/.test(enquiryId)) {
+   return res.status(400).json({ error: "Invalid enquiry reference." });
+  }
+
+  enquiryRef = adminDb.collection("enquiries").doc(enquiryId);
+  const claim = await adminDb.runTransaction(async transaction => {
+   const snapshot = await transaction.get(enquiryRef);
+   if (!snapshot.exists) return { state: "missing" };
+   const data = snapshot.data() || {};
+   if (data.source !== "website") return { state: "invalid" };
+   if (data.confirmationEmailSentAt || data.confirmationEmailStatus === "sent") return { state: "sent" };
+
+   const lastAttempt = data.confirmationEmailAttemptedAt?.toMillis?.() || 0;
+   if (data.confirmationEmailStatus === "sending" && Date.now() - lastAttempt < 5 * 60 * 1000) {
+    return { state: "sending" };
+   }
+
+   const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
+   const name = typeof data.name === "string" ? data.name.trim().slice(0, 100) : "";
+   const locale = data.locale === "ar" || data.locale === "fr" ? data.locale : null;
+   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160 || !name || !locale) {
+    return { state: "invalid" };
+   }
+
+   transaction.update(enquiryRef, {
+    confirmationEmailStatus: "sending",
+    confirmationEmailAttemptedAt: FieldValue.serverTimestamp(),
+    confirmationEmailAttempts: FieldValue.increment(1)
+   });
+   return { state: "claimed", email, name, locale };
+  });
+
+  if (claim.state === "missing") return res.status(404).json({ error: "Enquiry not found." });
+  if (claim.state === "invalid") return res.status(422).json({ error: "Enquiry is not eligible for confirmation." });
+  if (claim.state === "sent") return res.json({ ok: true, alreadySent: true });
+  if (claim.state === "sending") return res.status(202).json({ ok: true, processing: true });
+
+  try {
+   req.mailStage = "smtp_send_enquiry_confirmation";
+   const content = enquiryConfirmationContent(claim.name, claim.locale);
+   const mailOptions = {
+    from: { name: process.env.MAIL_FROM_NAME || "DMC GROUP", address: process.env.MAIL_USER },
+    to: claim.email,
+    replyTo: process.env.MAIL_USER,
+    subject: content.subject,
+    text: content.text,
+    html: content.html
+   };
+   const raw = await new MailComposer(mailOptions).compile().build();
+   const info = await smtp.sendMail({ raw, envelope: { from: process.env.MAIL_USER, to: [claim.email] } });
+   if (!info.accepted?.some(address => String(address).toLowerCase() === claim.email)) {
+    throw Object.assign(new Error("SMTP did not accept the confirmation recipient"), { code: "SMTP_RECIPIENT_NOT_ACCEPTED" });
+   }
+
+   try {
+    req.mailStage = "imap_save_confirmation_copy";
+    await mailbox(async client => {
+     const folders = await client.list();
+     const sent = folders.find(folder => folder.specialUse === "\\Sent")
+      || folders.find(folder => /^(sent|sent items|sent messages|inbox\.sent)$/i.test(folder.path));
+     if (!sent) throw new Error("Could not locate the IMAP Sent folder");
+     await client.append(sent.path, raw, ["\\Seen"]);
+    });
+   } catch (saveError) {
+    console.error("[dmc-mail-api:confirmation-sent-copy] " + JSON.stringify({
+     messageId: info.messageId,
+     message: saveError?.message || "Sent copy could not be saved"
+    }));
+   }
+
+   req.mailStage = "firestore_mark_confirmation_sent";
+   await enquiryRef.set({
+    confirmationEmailStatus: "sent",
+    confirmationEmailSentAt: FieldValue.serverTimestamp(),
+    confirmationEmailMessageId: info.messageId || null
+   }, { merge: true });
+
+   return res.json({ ok: true, messageId: info.messageId || null });
+  } catch (sendError) {
+   await enquiryRef.set({
+    confirmationEmailStatus: "failed",
+    confirmationEmailFailedAt: FieldValue.serverTimestamp(),
+    confirmationEmailFailureCode: String(sendError?.code || "MAIL_SEND_FAILED").slice(0, 80)
+   }, { merge: true }).catch(markError => {
+    console.error("[dmc-mail-api:confirmation-status] " + JSON.stringify({ message: markError?.message || "Could not update enquiry status" }));
+   });
+   throw sendError;
+  }
+ } catch (error) {
+  next(error);
+ }
+});
+
 app.use((err,req,res,_next)=>{
  const denied=err?.message==="Origin not allowed";
  const details={timestamp:new Date().toISOString(),requestId:req.requestId||null,method:req.method,path:req.path,stage:req.mailStage||"request_pipeline",status:denied?403:502,name:err?.name||"Error",message:err?.message||"Request failed",code:err?.code||null,errno:err?.errno||null,syscall:err?.syscall||null,command:err?.command||null,response:err?.response||null,responseText:err?.responseText||null,serverResponseCode:err?.responseCode||null};
