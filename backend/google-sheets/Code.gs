@@ -202,7 +202,7 @@ function upsertEnquiryBatch(sheet, enquiries) {
   const languageNames = { ar: "العربية", fr: "Français" };
   const safeText = value => {
     const text = value == null ? "" : String(value).trim();
-    return /^[\\s]*[=+\\-@]/.test(text) ? "'" + text : text;
+    return /^[\s]*[=+\-@]/.test(text) ? "'" + text : text;
   };
   const lastRow = sheet.getLastRow();
   const existingIds = lastRow >= 2
