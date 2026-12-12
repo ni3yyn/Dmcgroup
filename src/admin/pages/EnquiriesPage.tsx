@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEven
 import { useSearchParams } from "react-router-dom";
 import { arrayUnion, collection, doc, limit, onSnapshot, orderBy, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { auth, db } from "../../lib/firebase";
+import { hasActiveBrowserPushSubscription, enableBrowserPushNotifications, disableBrowserPushNotifications } from "../../lib/pushNotifications";
 import { logAdminActivity, formatAdminDate } from "../data";
 import { toDate } from "../types";
 import type { Enquiry, EnquiryStatus } from "../types";
@@ -66,7 +67,19 @@ export default function EnquiriesPage() {
   const [demoBusy, setDemoBusy] = useState(false);
   const [sheetsSyncBusy, setSheetsSyncBusy] = useState(false);
   const [sheetsSyncDone, setSheetsSyncDone] = useState(false);
+  const [pushEnabled, setPushEnabled] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
   const [demoSeeded, setDemoSeeded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void hasActiveBrowserPushSubscription().then((enabled) => {
+      if (active) setPushEnabled(enabled);
+    }).catch(() => {
+      if (active) setPushEnabled(false);
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!db) { setMessage("قاعدة البيانات غير متاحة حالياً."); setMessageTone("error"); setLoading(false); return; }
@@ -291,6 +304,27 @@ export default function EnquiriesPage() {
     }
   }
 
+  async function toggleBrowserPushNotifications() {
+    if (!auth?.currentUser || pushBusy) return;
+    setPushBusy(true);
+    setMessage("");
+    try {
+      const token = await auth.currentUser.getIdToken();
+      if (pushEnabled) {
+        await disableBrowserPushNotifications(token);
+        setPushEnabled(false);
+      } else {
+        await enableBrowserPushNotifications(token);
+        setPushEnabled(true);
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "تعذر تحديث إعدادات إشعارات الطلبات.");
+      setMessageTone("error");
+    } finally {
+      setPushBusy(false);
+    }
+  }
+
   async function syncAllEnquiriesToSheet() {
     if (!auth?.currentUser || sheetsSyncBusy) return;
     setSheetsSyncBusy(true);
@@ -393,6 +427,11 @@ export default function EnquiriesPage() {
       <AdminButton variant={demoSeeded ? "quiet" : "outline"} onClick={demoSeeded ? removeDemoEnquiries : addDemoEnquiries}
         loading={demoBusy} loadingText={demoSeeded ? "جارٍ الحذف..." : "جارٍ تجهيز البيانات..."} icon={demoSeeded ? "×" : "+"}>
         {demoSeeded ? "حذف الاستفسارات التجريبية" : "إضافة 15 استفسارًا تجريبيًا"}
+      </AdminButton>
+      <AdminButton variant={pushEnabled ? "primary" : "outline"} onClick={toggleBrowserPushNotifications}
+        loading={pushBusy} loadingText={pushEnabled ? "جارٍ الإيقاف..." : "جارٍ التفعيل..."}
+        disabled={loading || !auth?.currentUser} icon={pushEnabled ? "✓" : "♧"}>
+        {pushEnabled ? "إيقاف الإشعارات" : "تفعيل الإشعارات"}
       </AdminButton>
       <AdminButton variant={sheetsSyncDone ? "primary" : "outline"} onClick={syncAllEnquiriesToSheet}
         loading={sheetsSyncBusy} loadingText="جارٍ المزامنة..." disabled={loading || !auth?.currentUser}
