@@ -76,7 +76,7 @@ function doPost(event) {
       const receivedAt = isNaN(createdAt.getTime()) ? new Date() : createdAt;
       const safeText = value => {
         const text = value == null ? "" : String(value).trim();
-        return /^[\\s]*[=+\\-@]/.test(text) ? "'" + text : text;
+        return /^[\s]*[=+\-@]/.test(text) ? "'" + text : text;
       };
       const attachments = normalizeAttachmentUrls(body.attachments);
 
@@ -152,9 +152,9 @@ function formatExistingAttachmentLinks() {
     values.forEach((row, index) => {
       const rawValue = typeof row[0] === "string" ? row[0] : "";
       const urls = rawValue
-        .split(/\\s*[\\r\\n]+\\s*/)
+        .split(/\s*[\r\n]+\s*/)
         .map(value => value.trim())
-        .filter(value => /^https?:\\/\\/\\S+$/i.test(value))
+        .filter(value => /^https?:\/\/\S+$/i.test(value))
         .slice(0, 3);
 
       if (!urls.length) return;
@@ -178,7 +178,7 @@ function normalizeAttachmentUrls(value) {
   return value
     .filter(item => typeof item === "string")
     .map(item => item.trim())
-    .filter(item => /^https?:\\/\\/\\S+$/i.test(item))
+    .filter(item => /^https?:\/\/\S+$/i.test(item))
     .slice(0, 3);
 }
 
