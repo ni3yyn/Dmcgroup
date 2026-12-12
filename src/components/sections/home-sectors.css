@@ -42,26 +42,8 @@
   transition: transform 900ms cubic-bezier(.22, .61, .36, 1);
 }
 
-.home-sector-card::before {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  content: "";
-  background: linear-gradient(
-    180deg,
-    rgba(9, 22, 38, .04) 4%,
-    rgba(9, 22, 38, .22) 42%,
-    rgba(9, 22, 38, .9) 100%
-  );
-  transition: opacity .4s ease;
-}
-
 .home-sector-card:hover .home-sector-image {
   transform: scale(1.075);
-}
-
-.home-sector-card:hover::before {
-  opacity: .88;
 }
 
 .home-sector-copy {
@@ -157,8 +139,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-sector-image,
-  .home-sector-card::before {
+  .home-sector-image {
     transition: none;
   }
 
