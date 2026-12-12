@@ -128,10 +128,10 @@ function enquiryConfirmationContent(name, locale) {
   ? "تم استلام طلبك | DMC GROUP"
   : "Nous avons bien reçu votre demande | DMC GROUP";
  const text = isArabic
-  ? "مرحبًا " + name + "،\n\nنؤكد لك استلام طلبك بنجاح. سيقوم فريق DMC GROUP بمراجعته والتواصل معك قريبًا لمناقشة التفاصيل والخطوات المناسبة.\n\nلا حاجة إلى إرسال الطلب مرة أخرى.\n\nمع خالص التحية،\nفريق DMC GROUP\ncontact@dmcgroupe.com"
-  : "Bonjour " + name + ",\n\nNous vous confirmons la bonne réception de votre demande. L’équipe DMC GROUP va l’examiner et vous contactera prochainement afin d’échanger sur les détails et les prochaines étapes.\n\nVous n’avez pas besoin de soumettre une nouvelle demande.\n\nBien cordialement,\nL’équipe DMC GROUP\ncontact@dmcgroupe.com";
+  ? "السلام عليكم " + name + "،\n\nنؤكد لك استلام طلبك بنجاح. سيقوم فريق DMC GROUP بمراجعته والتواصل معك قريبًا لمناقشة التفاصيل والخطوات المناسبة.\n\nلا حاجة إلى إرسال الطلب مرة أخرى.\n\nمع خالص التحية،\nفريق DMC GROUP\ncontact@dmcgroupe.com"
+  : "Assalamu alaykum " + name + ",\n\nNous vous confirmons la bonne réception de votre demande. L’équipe DMC GROUP va l’examiner et vous contactera prochainement afin d’échanger sur les détails et les prochaines étapes.\n\nVous n’avez pas besoin de soumettre une nouvelle demande.\n\nBien cordialement,\nL’équipe DMC GROUP\ncontact@dmcgroupe.com";
  const heading = isArabic ? "تم استلام طلبك بنجاح" : "Votre demande a bien été reçue";
- const greeting = isArabic ? "مرحبًا " + safeName + "،" : "Bonjour " + safeName + ",";
+ const greeting = isArabic ? "السلام عليكم " + safeName + "،" : "Assalamu alaykum " + safeName + ",";
  const paragraph = isArabic
   ? "وصل طلبك إلى فريق DMC GROUP. سنراجعه ونتواصل معك قريبًا لمناقشة التفاصيل والخطوات المناسبة."
   : "Votre demande a bien été transmise à l’équipe DMC GROUP. Nous l’examinerons et vous contacterons prochainement pour échanger sur les détails et les prochaines étapes.";
