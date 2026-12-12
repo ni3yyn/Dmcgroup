@@ -5,7 +5,7 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import { initializeApp, cert, getApps } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { getFirestore, FieldValue } from "firebase-admin/firestore";
+import { getFirestore, FieldValue, FieldPath } from "firebase-admin/firestore";
 import { ImapFlow } from "imapflow";
 import nodemailer from "nodemailer";
 import MailComposer from "nodemailer/lib/mail-composer/index.js";
@@ -283,6 +283,86 @@ async function syncEnquiryToGoogleSheet(enquiryRef, enquiryId) {
   throw error;
  }
 }
+
+
+app.post("/api/google-sheets/sync-all", async (req,res,next) => {
+ try {
+  const endpoint = String(process.env.GOOGLE_SHEETS_WEB_APP_URL || "").trim();
+  const secret = String(process.env.GOOGLE_SHEETS_SYNC_SECRET || "");
+  if (!endpoint || !secret) return res.status(503).json({ error: "Google Sheets sync is not configured." });
+  const parsedEndpoint = new URL(endpoint);
+  if (parsedEndpoint.protocol !== "https:" || parsedEndpoint.hostname !== "script.google.com") {
+   return res.status(503).json({ error: "Google Sheets sync URL is invalid." });
+  }
+
+  let cursor = null;
+  let total = 0;
+  let inserted = 0;
+  let updated = 0;
+  let unchanged = 0;
+  let batch = [];
+  const sendBatch = async () => {
+   if (!batch.length) return;
+   const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "syncBatch", secret, enquiries: batch }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(45000)
+   });
+   const responseText = await response.text();
+   let result;
+   try { result = JSON.parse(responseText); }
+   catch { throw new Error("Google Sheets returned a non-JSON response (HTTP " + response.status + ")."); }
+   if (!response.ok || result?.ok !== true) {
+    throw new Error(String(result?.error || "Google Sheets rejected the historical sync.").slice(0, 300));
+   }
+   inserted += Number(result.inserted || 0);
+   updated += Number(result.updated || 0);
+   unchanged += Number(result.unchanged || 0);
+   batch = [];
+  };
+
+  do {
+   let request = adminDb.collection("enquiries").orderBy(FieldPath.documentId()).limit(100);
+   if (cursor) request = request.startAfter(cursor);
+   const snapshot = await request.get();
+   if (snapshot.empty) break;
+   for (const document of snapshot.docs) {
+    cursor = document;
+    const data = document.data() || {};
+    if (data.source !== "website") continue;
+    const asText = (value, maxLength) => typeof value === "string" ? value.trim().slice(0, maxLength) : "";
+    batch.push({
+     enquiryId: document.id,
+     createdAt: data.createdAt?.toDate?.()?.toISOString?.() || "",
+     name: asText(data.name, 100),
+     company: asText(data.company, 120),
+     phone: asText(data.phone, 24),
+     email: asText(data.email, 160).toLowerCase(),
+     service: asText(data.service, 60),
+     location: asText(data.location, 180),
+     details: asText(data.details, 2000),
+     locale: data.locale === "ar" || data.locale === "fr" ? data.locale : "",
+     status: asText(data.status, 40),
+     attachments: Array.isArray(data.attachments)
+      ? data.attachments.filter(value => typeof value === "string").slice(0, 3)
+      : []
+    });
+    total += 1;
+    if (batch.length >= 40) await sendBatch();
+   }
+   if (snapshot.size < 100) break;
+  } while (true);
+  await sendBatch();
+
+  console.log("[dmc-mail-api:google-sheets-backfill] " + JSON.stringify({ userId: req.user.uid, total, inserted, updated, unchanged }));
+  res.json({ ok: true, total, inserted, updated, unchanged });
+ } catch (error) {
+  req.mailStage = "google_sheets_full_sync";
+  next(error);
+ }
+});
 
 app.post("/public/enquiry-confirmation", enquiryConfirmationLimiter, async (req,res,next) => {
  let enquiryRef = null;
