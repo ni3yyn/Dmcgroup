@@ -89,3 +89,34 @@ p { text-wrap: pretty; }
   .footer-main { column-gap: 16px; }
   .footer-links a, .footer-links span { font-size: 15px; }
 }
+
+
+/* Keep homepage section headings concise, single-line and balanced across locales. */
+.section-heading h2 {
+  max-width: none;
+  font-size: clamp(21px, 2.75vw, 36px);
+  line-height: 1.28;
+  white-space: nowrap;
+}
+
+.about-copy h2,
+.closing-inner h2 {
+  font-size: clamp(21px, 2.45vw, 32px);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .section-heading h2 {
+    font-size: clamp(19px, 5.7vw, 27px);
+    line-height: 1.3;
+  }
+
+  .about-copy h2 {
+    font-size: clamp(20px, 5.5vw, 27px);
+  }
+
+  .closing-inner h2 {
+    font-size: clamp(19px, 5.3vw, 25px);
+  }
+}
