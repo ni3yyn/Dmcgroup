@@ -76,10 +76,10 @@ function doPost(event) {
       const receivedAt = isNaN(createdAt.getTime()) ? new Date() : createdAt;
       const safeText = value => {
         const text = value == null ? "" : String(value).trim();
-        return /^[\\s]*[=+\\-@]/.test(text) ? "'" + text : text;
+        return /^[\s]*[=+\-@]/.test(text) ? "'" + text : text;
       };
       const attachments = Array.isArray(body.attachments)
-        ? body.attachments.filter(value => typeof value === "string").slice(0, 3).join("\\n")
+        ? body.attachments.filter(value => typeof value === "string").slice(0, 3).join("\n")
         : "";
 
       const row = [
