@@ -23,7 +23,7 @@ const DMC_HEADERS = [
   "تفاصيل الطلب",
   "اللغة",
   "الحالة",
-  "روابط المرفقات"
+  "الصور"
 ];
 
 function doPost(event) {
@@ -76,11 +76,9 @@ function doPost(event) {
       const receivedAt = isNaN(createdAt.getTime()) ? new Date() : createdAt;
       const safeText = value => {
         const text = value == null ? "" : String(value).trim();
-        return /^[\s]*[=+\-@]/.test(text) ? "'" + text : text;
+        return /^[\\s]*[=+\\-@]/.test(text) ? "'" + text : text;
       };
-      const attachments = Array.isArray(body.attachments)
-        ? body.attachments.filter(value => typeof value === "string").slice(0, 3).join("\n")
-        : "";
+      const attachments = normalizeAttachmentUrls(body.attachments);
 
       const row = [
         enquiryId,
@@ -94,17 +92,27 @@ function doPost(event) {
         safeText(body.details),
         languageNames[body.locale] || safeText(body.locale),
         safeText(body.status || "new"),
-        safeText(attachments)
+        ""
       ];
 
       sheet.appendRow(row);
       const rowNumber = sheet.getLastRow();
       sheet.getRange(rowNumber, 1, 1, DMC_HEADERS.length)
-        .setVerticalAlignment("top")
+        .setVerticalAlignment("middle")
         .setWrap(true);
       sheet.getRange(rowNumber, 2).setNumberFormat("yyyy-mm-dd hh:mm");
       sheet.getRange(rowNumber, 1).setNumberFormat("@");
       sheet.getRange(rowNumber, 5, 1, 2).setNumberFormat("@");
+
+      if (attachments.length) {
+        sheet.getRange(rowNumber, 12)
+          .setRichTextValue(buildAttachmentRichText(attachments))
+          .setWrap(false)
+          .setVerticalAlignment("middle");
+      }
+      // Keep incoming records visually compact, regardless of long URLs or details.
+      sheet.setRowHeight(rowNumber, 44);
+
       return jsonResponse({ ok: true, duplicate: false, rowNumber: rowNumber });
     } finally {
       lock.releaseLock();
@@ -113,6 +121,93 @@ function doPost(event) {
     console.error("DMC enquiry sync failed: " + (error && error.message || error));
     return jsonResponse({ ok: false, error: "The enquiry could not be appended." });
   }
+}
+
+/**
+ * Run this once from the Apps Script editor to convert attachment URLs
+ * already stored in the sheet into compact, individually clickable labels.
+ */
+function formatExistingAttachmentLinks() {
+  const properties = PropertiesService.getScriptProperties();
+  const spreadsheetId = properties.getProperty("DMC_SPREADSHEET_ID");
+  if (!spreadsheetId) throw new Error("DMC_SPREADSHEET_ID is not configured.");
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+    const sheet = spreadsheet.getSheetByName(DMC_SHEET_NAME);
+    if (!sheet) throw new Error('The "' + DMC_SHEET_NAME + '" tab was not found.');
+
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return;
+
+    sheet.getRange(1, 12).setValue("الصور");
+    sheet.setColumnWidth(12, 280);
+
+    const attachmentRange = sheet.getRange(2, 12, lastRow - 1, 1);
+    const values = attachmentRange.getValues();
+    let converted = 0;
+
+    values.forEach((row, index) => {
+      const rawValue = typeof row[0] === "string" ? row[0] : "";
+      const urls = rawValue
+        .split(/\\s*[\\r\\n]+\\s*/)
+        .map(value => value.trim())
+        .filter(value => /^https?:\\/\\/\\S+$/i.test(value))
+        .slice(0, 3);
+
+      if (!urls.length) return;
+
+      const cell = attachmentRange.getCell(index + 1, 1);
+      cell.setRichTextValue(buildAttachmentRichText(urls))
+        .setWrap(false)
+        .setVerticalAlignment("middle");
+      sheet.setRowHeight(index + 2, 44);
+      converted += 1;
+    });
+
+    console.log("Formatted image links in " + converted + " existing enquiry row(s).");
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function normalizeAttachmentUrls(value) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(item => typeof item === "string")
+    .map(item => item.trim())
+    .filter(item => /^https?:\\/\\/\\S+$/i.test(item))
+    .slice(0, 3);
+}
+
+function buildAttachmentRichText(urls) {
+  let text = "";
+  const links = [];
+
+  urls.forEach((url, index) => {
+    if (index > 0) text += "   •   ";
+    const label = "الصورة " + (index + 1);
+    const start = text.length;
+    text += label;
+    links.push({ start: start, end: text.length, url: url });
+  });
+
+  const builder = SpreadsheetApp.newRichTextValue().setText(text);
+  const linkStyle = SpreadsheetApp.newTextStyle()
+    .setForegroundColor("#1b3047")
+    .setUnderline(true)
+    .setFontSize(10)
+    .build();
+
+  links.forEach(link => {
+    builder
+      .setLinkUrl(link.start, link.end, link.url)
+      .setTextStyle(link.start, link.end, linkStyle);
+  });
+
+  return builder.build();
 }
 
 function prepareSheet(sheet) {
