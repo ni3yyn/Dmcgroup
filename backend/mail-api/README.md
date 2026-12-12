@@ -71,3 +71,9 @@ The latest `backend/google-sheets/Code.gs` removes the enquiry ID from the visib
 The enquiry ID remains only in a hidden `_sync_key` column at the far right. This is a technical deduplication key; it is hidden from the normal sheet view so the full-history sync can still update existing rows and restore deleted ones without duplicates. No cPanel change is required for this sheet-layout update.
 
 To apply it, replace the Apps Script editor contents with the latest `backend/google-sheets/Code.gs`, save, then open **Deploy → Manage deployments → Edit → New version → Deploy**. After deployment, use the admin full-history sync button once to migrate and refresh all rows.
+
+
+### Newest enquiries first
+The Apps Script now inserts every incoming enquiry immediately below the header row. The full-history batch sync also sorts the complete table by `تاريخ الاستلام` in descending order after each batch, keeping the newest records at the top while moving the hidden sync key and clickable image links with their rows. No cPanel change is needed.
+
+To apply this sheet behavior, replace the Apps Script editor contents with the latest `backend/google-sheets/Code.gs`, save, then **Deploy → Manage deployments → Edit → New version → Deploy**. The existing deployment URL and Script Properties remain unchanged.
