@@ -1,4 +1,4 @@
-/* Full-bleed sector photography: crisp edges, no masked perimeter or rounded panel. */
+/* Full-bleed sector photography: sharp panel edges with a smooth image zoom. */
 .section-sectors {
   padding-bottom: 0;
   background: #eeece5;
@@ -23,19 +23,28 @@
   isolation: isolate;
   padding: clamp(26px, 3.2vw, 46px);
   background-color: #263b50;
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  transition: background-size .65s cubic-bezier(.2,.7,.2,1);
 }
 
 .home-sector-card + .home-sector-card {
   border-inline-start: 1px solid rgba(226, 196, 151, .68);
 }
 
-.home-sector-card::before {
+/* Keep the photo on its own composited layer so the zoom animates smoothly. */
+.home-sector-image {
   position: absolute;
   z-index: -1;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transform: scale(1);
+  transform-origin: center;
+  transition: transform 900ms cubic-bezier(.22, .61, .36, 1);
+}
+
+.home-sector-card::before {
+  position: absolute;
+  z-index: 0;
   inset: 0;
   content: "";
   background: linear-gradient(
@@ -44,11 +53,11 @@
     rgba(9, 22, 38, .22) 42%,
     rgba(9, 22, 38, .9) 100%
   );
-  transition: opacity .35s ease;
+  transition: opacity .4s ease;
 }
 
-.home-sector-card:hover {
-  background-size: 108% auto;
+.home-sector-card:hover .home-sector-image {
+  transform: scale(1.075);
 }
 
 .home-sector-card:hover::before {
@@ -148,12 +157,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-sector-card,
+  .home-sector-image,
   .home-sector-card::before {
     transition: none;
   }
 
-  .home-sector-card:hover {
-    background-size: cover;
+  .home-sector-card:hover .home-sector-image {
+    transform: none;
   }
 }
