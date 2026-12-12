@@ -77,3 +77,35 @@ To apply it, replace the Apps Script editor contents with the latest `backend/go
 The Apps Script now inserts every incoming enquiry immediately below the header row. The full-history batch sync also sorts the complete table by `تاريخ الاستلام` in descending order after each batch, keeping the newest records at the top while moving the hidden sync key and clickable image links with their rows. No cPanel change is needed.
 
 To apply this sheet behavior, replace the Apps Script editor contents with the latest `backend/google-sheets/Code.gs`, save, then **Deploy → Manage deployments → Edit → New version → Deploy**. The existing deployment URL and Script Properties remain unchanged.
+
+
+## Browser notifications for new enquiries
+
+DMC uses standard Web Push with a service worker. After an admin enables notifications in **Admin → الطلبات والاستفسارات**, the browser stores a push subscription and the authenticated mail API saves it in Firestore. When a new website enquiry is saved, the existing public enquiry-confirmation request triggers a server-side push to every subscribed admin browser. Notifications can arrive while the site tab is closed and, in supported browsers/operating systems, while the browser itself is closed.
+
+### Generate the VAPID key pair
+
+After installing backend dependencies in the cPanel app root, run this in a private terminal:
+
+```bash
+node --input-type=module -e "import webpush from 'web-push'; console.log(webpush.generateVAPIDKeys())"
+```
+
+Keep the generated private key private. Configure these cPanel environment variables in Setup Node.js App:
+- `WEB_PUSH_PUBLIC_KEY`: generated VAPID public key.
+- `WEB_PUSH_PRIVATE_KEY`: generated VAPID private key.
+- `WEB_PUSH_SUBJECT`: `mailto:contact@dmcgroupe.com`.
+
+Add the same public key as a GitHub Actions repository variable named `VITE_WEB_PUSH_PUBLIC_KEY`. It is a public browser key; never add the private key to GitHub, Vite variables, or source control.
+
+### Deploy
+
+1. Upload the updated `backend/mail-api/app.js`, `backend/mail-api/push.js`, and `backend/mail-api/package.json` to the cPanel `mail-api` app root.
+2. In cPanel **Setup Node.js App**, click **NPM Install**, then **Save and Restart**.
+3. Ensure the latest DMC website build is deployed so `/dmc-push-sw.js` is served from the site root.
+4. Open the admin enquiries page over HTTPS and click **تفعيل الإشعارات**. Allow notifications when the browser prompts.
+5. Submit a test website enquiry. A push should appear without the admin page remaining open.
+
+The notification contains no customer personal data. Clicking it opens the admin enquiries page. Each browser/device must enable notifications separately. The admin can disable a browser subscription using **إيقاف الإشعارات**. Removing a subscription does not change the browser's site-level permission; that permission can also be revoked in browser settings.
+
+The push integration is independent of enquiry saving, customer confirmation email, and Google Sheets. Push delivery errors are logged and recorded on the enquiry; they do not undo or block the enquiry.
