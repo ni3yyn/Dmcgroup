@@ -11,6 +11,7 @@ import nodemailer from "nodemailer";
 import MailComposer from "nodemailer/lib/mail-composer/index.js";
 import addressParser from "nodemailer/lib/addressparser/index.js";
 import { simpleParser } from "mailparser";
+import { isWebPushConfigured, saveAdminPushSubscription, removeAdminPushSubscription, sendPushNotificationToAdmins } from "./push.js";
 
 const required = ["APP_ORIGIN","FIREBASE_SERVICE_ACCOUNT_JSON","MAIL_HOST","MAIL_USER","MAIL_PASSWORD","SMTP_HOST"];
 for (const key of required) if (!process.env[key]) throw new Error("Missing environment variable: " + key);
@@ -36,6 +37,29 @@ function authenticate(req,res,next) {
 }
 app.get("/health",(_req,res)=>res.json({ok:true,service:"dmc-mail-api"}));
 app.use("/api",authenticate);
+
+app.post("/api/push/subscriptions",async(req,res,next)=>{
+ try{
+  if(!isWebPushConfigured())return res.status(503).json({error:"Web Push VAPID keys are not configured on the server."});
+  const result=await saveAdminPushSubscription(adminDb,req.user.uid,req.body?.subscription,req.headers["user-agent"]);
+  res.setHeader("Cache-Control","no-store");
+  res.status(201).json(result);
+ }catch(error){
+  if(/push subscription|push endpoint|subscription keys/i.test(String(error?.message||"")))return res.status(400).json({error:error.message});
+  next(error);
+ }
+});
+app.delete("/api/push/subscriptions",async(req,res,next)=>{
+ try{
+  const result=await removeAdminPushSubscription(adminDb,req.user.uid,req.body?.endpoint);
+  res.setHeader("Cache-Control","no-store");
+  res.json(result);
+ }catch(error){
+  if(/push endpoint|belongs to another account/i.test(String(error?.message||"")))return res.status(400).json({error:error.message});
+  next(error);
+ }
+});
+
 
 const imapOptions = () => ({host:process.env.MAIL_HOST,port:Number(process.env.MAIL_PORT||993),secure:true,auth:{user:process.env.MAIL_USER,pass:process.env.MAIL_PASSWORD},logger:false,socketTimeout:20000});
 async function mailbox(fn) {
@@ -364,6 +388,58 @@ app.post("/api/google-sheets/sync-all", async (req,res,next) => {
  }
 });
 
+
+async function notifyAdminsOfNewEnquiry(enquiryRef,enquiryId) {
+ if(!isWebPushConfigured())return {state:"disabled"};
+ const claim=await adminDb.runTransaction(async transaction=>{
+  const snapshot=await transaction.get(enquiryRef);
+  if(!snapshot.exists)return {state:"missing"};
+  const data=snapshot.data()||{};
+  if(data.source!=="website")return {state:"invalid"};
+  if(data.adminPushNotificationStatus==="sent"||data.adminPushNotificationStatus==="no_subscribers"){
+   return {state:data.adminPushNotificationStatus};
+  }
+  const lastAttempt=data.adminPushNotificationAttemptedAt?.toMillis?.()||0;
+  if(data.adminPushNotificationStatus==="sending"&&Date.now()-lastAttempt<2*60*1000){
+   return {state:"sending"};
+  }
+  transaction.update(enquiryRef,{
+   adminPushNotificationStatus:"sending",
+   adminPushNotificationAttemptedAt:FieldValue.serverTimestamp(),
+   adminPushNotificationAttempts:FieldValue.increment(1)
+  });
+  return {state:"claimed"};
+ });
+ if(claim.state!=="claimed")return claim;
+
+ try{
+  const delivery=await sendPushNotificationToAdmins(adminDb,{
+   title:"طلب جديد | DMC GROUP",
+   body:"وصل طلب جديد عبر الموقع. اضغط لفتح لوحة الإدارة والاطلاع عليه.",
+   url:"/admin/enquiries",
+   tag:"dmc-enquiry-"+enquiryId
+  });
+  const state=delivery.sent>0?"sent":delivery.total===0?"no_subscribers":"failed";
+  await enquiryRef.set({
+   adminPushNotificationStatus:state,
+   adminPushNotificationSentAt:delivery.sent>0?FieldValue.serverTimestamp():FieldValue.delete(),
+   adminPushNotificationDelivery:delivery
+  },{merge:true});
+  return {state,...delivery};
+ }catch(error){
+  await enquiryRef.set({
+   adminPushNotificationStatus:"failed",
+   adminPushNotificationFailedAt:FieldValue.serverTimestamp(),
+   adminPushNotificationFailureCode:String(error?.code||"WEB_PUSH_FAILED").slice(0,80)
+  },{merge:true}).catch(()=>{});
+  console.error("[dmc-mail-api:web-push] "+JSON.stringify({
+   enquiryId,
+   message:String(error?.message||"Notification delivery failed").slice(0,240)
+  }));
+  return {state:"failed"};
+ }
+}
+
 app.post("/public/enquiry-confirmation", enquiryConfirmationLimiter, async (req,res,next) => {
  let enquiryRef = null;
  try {
@@ -374,6 +450,20 @@ app.post("/public/enquiry-confirmation", enquiryConfirmationLimiter, async (req,
   }
 
   enquiryRef = adminDb.collection("enquiries").doc(enquiryId);
+  try{
+   const pushResult=await notifyAdminsOfNewEnquiry(enquiryRef,enquiryId);
+   if(pushResult.state==="sent"){
+    console.log("[dmc-mail-api:web-push] "+JSON.stringify({enquiryId,state:"sent",delivered:pushResult.sent,total:pushResult.total}));
+   }
+  }catch(pushError){
+   // Push is a secondary channel; never block enquiry storage or customer confirmation email.
+   console.error("[dmc-mail-api:web-push] "+JSON.stringify({
+    enquiryId,
+    state:"failed",
+    message:pushError?.message||"Notification delivery failed"
+   }));
+  }
+
   try {
    const syncResult = await syncEnquiryToGoogleSheet(enquiryRef, enquiryId);
    if (syncResult.state === "synced") {
