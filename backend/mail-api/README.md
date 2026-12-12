@@ -37,6 +37,14 @@ Store secrets only in cPanel environment variables. Never commit the Firebase se
 
 The public website continues to save the enquiry to Firestore first. The existing saved-enquiry confirmation request then triggers the private server-to-server Sheets sync. The server reads the saved record from Firestore; the browser never receives the spreadsheet ID or sync secret. The spreadsheet appends one row per enquiry and deduplicates by enquiry ID. A Sheets outage or configuration problem does not prevent the enquiry from being saved or the customer confirmation email from being sent. Sync outcome is recorded on the Firestore enquiry as `googleSheetsSyncStatus`.
 
+### Compact clickable image links
+The `backend/google-sheets/Code.gs` script writes attachments as short clickable labels such as **الصورة 1 · الصورة 2**, instead of displaying long URLs. The image column stays on one line, and new enquiry rows are kept at a fixed compact height.
+
+After updating the Apps Script source:
+1. In the Apps Script editor, select `formatExistingAttachmentLinks` from the function dropdown and click **Run** once. Authorize it when Google asks. This converts image URLs in existing rows in the `الطلبات` tab.
+2. Open **Deploy → Manage deployments**, edit the active Web App deployment, choose **New version**, and click **Deploy**. The existing `/exec` URL and cPanel secrets remain unchanged.
+3. Future enquiries will automatically use the clickable labels. No cPanel Node app update is needed for this display change.
+
 The spreadsheet contains names, contact details, enquiry descriptions and any uploaded image URLs. Share it only with staff who are authorized to view customer enquiries.
 
 All /api routes verify a Firebase ID token server-side, including revocation checks. The public POST /public/enquiry-confirmation route is deliberately separate: it accepts only a saved website enquiry ID, looks up the recipient and language from Firestore, sends one acknowledgement per enquiry, and is rate-limited. It cannot be used to submit an arbitrary recipient or message. Confirmation delivery status is recorded on the enquiry document. IMAP/SMTP use TLS. The admin mail reader continues to expose message bodies as plain text only. Do not change MX, SPF, DKIM, or DMARC records.
