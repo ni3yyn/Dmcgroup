@@ -17,7 +17,7 @@ export const content = {
     },
     home: {
       eyebrow: "DMC GROUP · خدمات المباني والعقارات",
-      titleA: "نهتم بما يحتاجه المبنى،", titleB: "من التنظيف إلى التهيئة والصيانة.",
+      titleA: "نقل الأثاث،", titleB: "الصيانة، البناء.";
       description: "تنظيف المباني، وأعمال التهيئة، والصيانة التقنية، وخدمات للمشاريع العقارية؛ يحدد نطاق كل عمل بحسب الموقع وما يحتاجه.",
       trust: "نحدد الأعمال المطلوبة قبل البدء، وفق طبيعة الموقع ونطاق الاتفاق.",
       servicesEyebrow: "ماذا نقدم", servicesTitle: "أعمال المباني، من الداخل إلى المرافق",
@@ -75,7 +75,7 @@ export const content = {
     },
     home: {
       eyebrow: "DMC GROUP · Services aux bâtiments et à l'immobilier",
-      titleA: "Nettoyage, travaux", titleB: "maintenance et immobilier.",
+      titleA: "Déménagement,", titleB: "maintenance, construction.",
       description: "Nettoyage, travaux de construction et d'aménagement, maintenance technique et services immobiliers : le périmètre est défini selon le site et la demande.",
       trust: "Les travaux sont définis avec le client avant l'intervention, selon le site et le périmètre convenu.",
       servicesEyebrow: "Nos domaines", servicesTitle: "Des interventions pour les bâtiments et leurs équipements",
