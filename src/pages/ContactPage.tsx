@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { content } from "../content";
 import { useSiteLanguage } from "../contexts/LanguageContext";
 import { contactInfo } from "../config/contactInfo";
@@ -12,6 +13,7 @@ import {
   uploadEnquiryImage,
 } from "../lib/cloudinary";
 import { isFirebaseConfigured } from "../lib/firebase";
+import "./contact-page.css";
 
 const MAX_ATTACHMENTS = 3;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"].join(",");
@@ -41,10 +43,26 @@ export default function ContactPage() {
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const attachmentRef = useRef(attachments);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const successPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => {
     attachmentRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
   }, []);
+
+  useEffect(() => {
+    if (status !== "sent") return;
+    const frame = window.requestAnimationFrame(() => {
+      successPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [status]);
+
+  useEffect(() => {
+    if (status !== "sending") return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [status]);
 
   function updateAttachments(updater: (current: ContactAttachment[]) => ContactAttachment[]) {
     const next = updater(attachmentRef.current);
@@ -379,7 +397,7 @@ export default function ContactPage() {
             </button>
           </div>
           {status === "sent" && (
-            <div className="form-success-panel" role="status" aria-live="polite">
+            <div ref={successPanelRef} className="form-success-panel" role="status" aria-live="polite" tabIndex={-1}>
               <span className="form-success-mark" aria-hidden="true">
                 <svg viewBox="0 0 48 48" focusable="false">
                   <circle cx="24" cy="24" r="21" />
@@ -396,5 +414,22 @@ export default function ContactPage() {
         </form>
       </div>
     </section>
+    {status === "sending" && createPortal(
+      <div className="contact-submission-overlay" role="status" aria-live="assertive" aria-busy="true" dir={lang === "ar" ? "rtl" : "ltr"}>
+        <div className="contact-submission-content">
+          <div className="contact-submission-logo-frame" aria-hidden="true">
+            <span className="contact-submission-orbit" />
+            <img
+              className="contact-submission-logo"
+              src={`${import.meta.env.BASE_URL}assets/dmc-logo-horizontal-white.svg`}
+              alt=""
+            />
+          </div>
+          <p className="contact-submission-message">{t.common.sending}</p>
+          <div className="contact-submission-progress" aria-hidden="true"><span /></div>
+        </div>
+      </div>,
+      document.body
+    )}
   </>;
 }

@@ -1,0 +1,122 @@
+/* Full-viewport enquiry submission state.
+   Rendered through a portal so no form/page stacking context can clip it. */
+.contact-submission-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  width: 100%;
+  height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  overflow: hidden;
+  padding: 28px;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(43, 62, 83, .98) 0%, rgba(20, 39, 61, .99) 43%, #0b1728 100%);
+  color: #fff;
+  pointer-events: all;
+}
+.contact-submission-overlay::before,
+.contact-submission-overlay::after {
+  position: absolute;
+  inset: -35%;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+}
+.contact-submission-overlay::before {
+  background: repeating-linear-gradient(
+    132deg,
+    transparent 0,
+    transparent 112px,
+    rgba(201, 170, 115, .035) 113px,
+    rgba(201, 170, 115, .035) 114px
+  );
+  transform: translate3d(0, 0, 0);
+}
+.contact-submission-overlay::after {
+  background: radial-gradient(circle at center, transparent 0 22%, rgba(4, 13, 24, .24) 72%);
+}
+.contact-submission-content {
+  display: grid;
+  justify-items: center;
+  width: min(440px, 100%);
+  gap: 24px;
+  text-align: center;
+}
+.contact-submission-logo-frame {
+  position: relative;
+  display: grid;
+  width: min(390px, 86vw);
+  min-height: 174px;
+  place-items: center;
+}
+.contact-submission-orbit {
+  position: absolute;
+  width: 188px;
+  height: 134px;
+  border: 1px solid rgba(220, 195, 145, .35);
+  border-inline-start-color: rgba(220, 195, 145, .9);
+  border-radius: 50%;
+  transform: rotate(-24deg);
+  animation: dmc-submit-orbit 5.5s linear infinite;
+}
+.contact-submission-logo {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(330px, 80vw);
+  max-height: 118px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 30px rgba(0, 0, 0, .2));
+  animation: dmc-submit-logo 2.5s ease-in-out infinite;
+}
+.contact-submission-message {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(17px, 2vw, 20px);
+  font-weight: 600;
+  line-height: 1.8;
+  letter-spacing: .01em;
+}
+.contact-submission-progress {
+  position: relative;
+  width: min(220px, 65vw);
+  height: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .18);
+}
+.contact-submission-progress span {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -42%;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, #d9bf8e, #fff0cc);
+  animation: dmc-submit-progress 1.55s cubic-bezier(.65, 0, .35, 1) infinite;
+}
+@keyframes dmc-submit-logo {
+  0%, 100% { transform: translateY(0) scale(.985); opacity: .88; }
+  50% { transform: translateY(-7px) scale(1); opacity: 1; }
+}
+@keyframes dmc-submit-orbit {
+  from { transform: rotate(-24deg); }
+  to { transform: rotate(336deg); }
+}
+@keyframes dmc-submit-progress {
+  from { inset-inline-start: -42%; }
+  to { inset-inline-start: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-submission-logo,
+  .contact-submission-orbit,
+  .contact-submission-progress span {
+    animation: none;
+  }
+  .contact-submission-progress span {
+    inset-inline-start: 0;
+    width: 100%;
+    opacity: .7;
+  }
+}
