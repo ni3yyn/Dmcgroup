@@ -65,6 +65,7 @@ export default function EnquiriesPage() {
   const [page, setPage] = useState(1);
   const [demoBusy, setDemoBusy] = useState(false);
   const [sheetsSyncBusy, setSheetsSyncBusy] = useState(false);
+  const [sheetsSyncDone, setSheetsSyncDone] = useState(false);
   const [demoSeeded, setDemoSeeded] = useState(false);
 
   useEffect(() => {
@@ -293,6 +294,7 @@ export default function EnquiriesPage() {
   async function syncAllEnquiriesToSheet() {
     if (!auth?.currentUser || sheetsSyncBusy) return;
     setSheetsSyncBusy(true);
+    setSheetsSyncDone(false);
     setMessage("");
     try {
       const token = await auth.currentUser.getIdToken();
@@ -306,12 +308,7 @@ export default function EnquiriesPage() {
       if (!response.ok || result?.ok !== true) {
         throw new Error(typeof result.error === "string" ? result.error : "تعذرت مزامنة الطلبات.");
       }
-      setMessage(
-        "اكتملت المزامنة: " + Number(result.total || 0).toLocaleString("ar-DZ") +
-        " طلبًا تاريخيًا. أُضيف " + Number(result.inserted || 0).toLocaleString("ar-DZ") +
-        "، وحُدّث " + Number(result.updated || 0).toLocaleString("ar-DZ") + "."
-      );
-      setMessageTone("success");
+      setSheetsSyncDone(true);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "تعذرت مزامنة الطلبات. تحقق من اتصال الخدمة وحاول مجددًا.");
       setMessageTone("error");
@@ -397,9 +394,10 @@ export default function EnquiriesPage() {
         loading={demoBusy} loadingText={demoSeeded ? "جارٍ الحذف..." : "جارٍ تجهيز البيانات..."} icon={demoSeeded ? "×" : "+"}>
         {demoSeeded ? "حذف الاستفسارات التجريبية" : "إضافة 15 استفسارًا تجريبيًا"}
       </AdminButton>
-      <AdminButton variant="outline" onClick={syncAllEnquiriesToSheet} loading={sheetsSyncBusy}
-        loadingText="جارٍ مزامنة جميع الطلبات..." disabled={loading || !auth?.currentUser} icon="↻">
-        مزامنة كل الطلبات مع Google Sheets
+      <AdminButton variant={sheetsSyncDone ? "primary" : "outline"} onClick={syncAllEnquiriesToSheet}
+        loading={sheetsSyncBusy} loadingText="جارٍ المزامنة..." disabled={loading || !auth?.currentUser}
+        icon={sheetsSyncDone ? "✓" : "↻"}>
+        {sheetsSyncDone ? "تمت المزامنة" : "مزامنة الطلبات"}
       </AdminButton>
       <AdminButton variant="outline" onClick={exportCsv} disabled={loading || !filtered.length} icon="↓">تصدير الطلبات</AdminButton>
     </AdminPageHeading>
