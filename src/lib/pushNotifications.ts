@@ -14,6 +14,16 @@ export async function hasActiveBrowserPushSubscription() {
   return Boolean(await registration.pushManager.getSubscription());
 }
 
+export async function restoreBrowserPushSubscription(getAuthToken: () => Promise<string>) {
+  if (!supportsBrowserPush() || Notification.permission !== "granted" || !WEB_PUSH_PUBLIC_KEY) return false;
+  const registration = await navigator.serviceWorker.getRegistration("/");
+  const subscription = await registration?.pushManager.getSubscription();
+  if (!subscription) return false;
+  const token = await getAuthToken();
+  await pushApiRequest(token, "POST", { subscription: subscription.toJSON() });
+  return true;
+}
+
 function decodeApplicationServerKey(value: string): Uint8Array {
   const padded = value + "=".repeat((4 - value.length % 4) % 4);
   const binary = window.atob(padded.replace(/-/g, "+").replace(/_/g, "/"));
