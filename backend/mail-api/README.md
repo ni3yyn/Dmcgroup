@@ -1,6 +1,6 @@
 # DMC Mail API
 
-Node.js 24 / cPanel Passenger service for the DMC admin email client.
+Node.js 24 / cPanel Passenger service for the DMC admin email client and website enquiry integrations.
 
 ## Deploy
 1. Upload the contents of this folder to /home/CPANEL_USER/mail-api.
@@ -19,8 +19,25 @@ Node.js 24 / cPanel Passenger service for the DMC admin email client.
 - SMTP_HOST=mail.dmcgroupe.com
 - SMTP_PORT=465
 - MAIL_FROM_NAME=DMC GROUP
+- GOOGLE_SHEETS_WEB_APP_URL=deployed Google Apps Script Web App URL ending in /exec
+- GOOGLE_SHEETS_SYNC_SECRET=private random secret shared with the Apps Script project properties
 
-Store secrets only in cPanel environment variables. Never commit the Firebase service-account JSON or mailbox password. Do not put them in Vite variables, Firestore, GitHub, or chat.
+Store secrets only in cPanel environment variables. Never commit the Firebase service-account JSON, mailbox password, or Google Sheets sync secret. Do not put secrets in Vite variables, Firestore, GitHub, or chat.
+
+## Google Sheets connection
+1. Create a Google spreadsheet named **DMC Group — Inquiries**.
+2. Open **Extensions → Apps Script** from that spreadsheet.
+3. Replace the editor contents with `backend/google-sheets/Code.gs` from this repository.
+4. In Apps Script **Project Settings → Script Properties**, add:
+   - `DMC_SPREADSHEET_ID`: the spreadsheet ID from its URL (the part between `/d/` and `/edit`).
+   - `DMC_SYNC_SECRET`: a long random value generated privately (for example, `openssl rand -hex 32`). Do not paste it into GitHub or ChatGPT.
+5. Deploy → New deployment → select **Web app**. Set **Execute as** to your account and **Who has access** to **Anyone**, then deploy and copy the Web App URL ending in `/exec`.
+6. Add that URL and the exact same secret to the cPanel environment variables above.
+7. Upload the updated `app.js` from this repository to the cPanel mail-api app root, then use **Save and Restart** in Setup Node.js App.
+
+The public website continues to save the enquiry to Firestore first. The existing saved-enquiry confirmation request then triggers the private server-to-server Sheets sync. The server reads the saved record from Firestore; the browser never receives the spreadsheet ID or sync secret. The spreadsheet appends one row per enquiry and deduplicates by enquiry ID. A Sheets outage or configuration problem does not prevent the enquiry from being saved or the customer confirmation email from being sent. Sync outcome is recorded on the Firestore enquiry as `googleSheetsSyncStatus`.
+
+The spreadsheet contains names, contact details, enquiry descriptions and any uploaded image URLs. Share it only with staff who are authorized to view customer enquiries.
 
 All /api routes verify a Firebase ID token server-side, including revocation checks. The public POST /public/enquiry-confirmation route is deliberately separate: it accepts only a saved website enquiry ID, looks up the recipient and language from Firestore, sends one acknowledgement per enquiry, and is rate-limited. It cannot be used to submit an arbitrary recipient or message. Confirmation delivery status is recorded on the enquiry document. IMAP/SMTP use TLS. The admin mail reader continues to expose message bodies as plain text only. Do not change MX, SPF, DKIM, or DMARC records.
 

@@ -193,6 +193,97 @@ const enquiryConfirmationLimiter = rateLimit({
  message: { error: "تم تجاوز عدد المحاولات. يرجى المحاولة لاحقًا." }
 });
 
+
+async function syncEnquiryToGoogleSheet(enquiryRef, enquiryId) {
+ const endpoint = String(process.env.GOOGLE_SHEETS_WEB_APP_URL || "").trim();
+ const secret = String(process.env.GOOGLE_SHEETS_SYNC_SECRET || "");
+ if (!endpoint && !secret) return { state: "disabled" };
+ if (!endpoint || !secret) throw new Error("Google Sheets sync configuration is incomplete.");
+
+ const parsedEndpoint = new URL(endpoint);
+ if (parsedEndpoint.protocol !== "https:" || parsedEndpoint.hostname !== "script.google.com") {
+  throw new Error("Google Sheets sync URL must be an HTTPS Google Apps Script web-app URL.");
+ }
+
+ const claim = await adminDb.runTransaction(async transaction => {
+  const snapshot = await transaction.get(enquiryRef);
+  if (!snapshot.exists) return { state: "missing" };
+  const data = snapshot.data() || {};
+  if (data.source !== "website") return { state: "invalid" };
+  if (data.googleSheetsSyncStatus === "synced") return { state: "synced" };
+
+  const lastAttempt = data.googleSheetsSyncAttemptedAt?.toMillis?.() || 0;
+  if (data.googleSheetsSyncStatus === "syncing" && Date.now() - lastAttempt < 5 * 60 * 1000) {
+   return { state: "syncing" };
+  }
+
+  transaction.update(enquiryRef, {
+   googleSheetsSyncStatus: "syncing",
+   googleSheetsSyncAttemptedAt: FieldValue.serverTimestamp(),
+   googleSheetsSyncAttempts: FieldValue.increment(1)
+  });
+
+  const asText = (value, maxLength) => typeof value === "string" ? value.trim().slice(0, maxLength) : "";
+  return {
+   state: "claimed",
+   row: {
+    enquiryId,
+    createdAt: data.createdAt?.toDate?.()?.toISOString?.() || "",
+    name: asText(data.name, 100),
+    company: asText(data.company, 120),
+    phone: asText(data.phone, 24),
+    email: asText(data.email, 160).toLowerCase(),
+    service: asText(data.service, 60),
+    location: asText(data.location, 180),
+    details: asText(data.details, 2000),
+    locale: data.locale === "ar" || data.locale === "fr" ? data.locale : "",
+    status: asText(data.status, 40),
+    attachments: Array.isArray(data.attachments)
+     ? data.attachments.filter(value => typeof value === "string").slice(0, 3)
+     : []
+   }
+  };
+ });
+
+ if (claim.state !== "claimed") return claim;
+
+ try {
+  const response = await fetch(endpoint, {
+   method: "POST",
+   headers: { "Content-Type": "application/json" },
+   body: JSON.stringify({ secret, ...claim.row }),
+   cache: "no-store",
+   signal: AbortSignal.timeout(20000)
+  });
+  const responseText = await response.text();
+  let result;
+  try { result = JSON.parse(responseText); }
+  catch { throw new Error("Google Sheets returned a non-JSON response (HTTP " + response.status + ")."); }
+  if (!response.ok || result?.ok !== true) {
+   throw new Error(String(result?.error || "Google Sheets rejected the enquiry sync.").slice(0, 300));
+  }
+
+  await enquiryRef.set({
+   googleSheetsSyncStatus: "synced",
+   googleSheetsSyncedAt: FieldValue.serverTimestamp(),
+   googleSheetsSyncRow: Number.isSafeInteger(result.rowNumber) ? result.rowNumber : null,
+   googleSheetsSyncFailureCode: FieldValue.delete()
+  }, { merge: true });
+  return { state: "synced", rowNumber: result.rowNumber || null };
+ } catch (error) {
+  await enquiryRef.set({
+   googleSheetsSyncStatus: "failed",
+   googleSheetsSyncFailedAt: FieldValue.serverTimestamp(),
+   googleSheetsSyncFailureCode: String(error?.message || "GOOGLE_SHEETS_SYNC_FAILED").slice(0, 120)
+  }, { merge: true }).catch(markError => {
+   console.error("[dmc-mail-api:google-sheets-status] " + JSON.stringify({
+    message: markError?.message || "Could not update Google Sheets sync status"
+   }));
+  });
+  throw error;
+ }
+}
+
 app.post("/public/enquiry-confirmation", enquiryConfirmationLimiter, async (req,res,next) => {
  let enquiryRef = null;
  try {
@@ -203,6 +294,19 @@ app.post("/public/enquiry-confirmation", enquiryConfirmationLimiter, async (req,
   }
 
   enquiryRef = adminDb.collection("enquiries").doc(enquiryId);
+  try {
+   const syncResult = await syncEnquiryToGoogleSheet(enquiryRef, enquiryId);
+   if (syncResult.state === "synced") {
+    console.log("[dmc-mail-api:google-sheets] " + JSON.stringify({ enquiryId, state: "synced", rowNumber: syncResult.rowNumber || null }));
+   }
+  } catch (syncError) {
+   // Sheet sync is a secondary destination; never block the saved enquiry or its confirmation email.
+   console.error("[dmc-mail-api:google-sheets] " + JSON.stringify({
+    enquiryId,
+    state: "failed",
+    message: syncError?.message || "Google Sheets sync failed"
+   }));
+  }
   const claim = await adminDb.runTransaction(async transaction => {
    const snapshot = await transaction.get(enquiryRef);
    if (!snapshot.exists) return { state: "missing" };
