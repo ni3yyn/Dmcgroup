@@ -19,6 +19,7 @@ jobs:
       VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN || 'dmcgroupp.firebaseapp.com' }}
       VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
       VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+      VITE_WEB_PUSH_PUBLIC_KEY: ${{ vars.VITE_WEB_PUSH_PUBLIC_KEY }}
       VITE_CLOUDINARY_CLOUD_NAME: ${{ vars.VITE_CLOUDINARY_CLOUD_NAME }}
       VITE_CLOUDINARY_UPLOAD_PRESET: ${{ vars.VITE_CLOUDINARY_UPLOAD_PRESET }}
       VITE_CLOUDINARY_ENQUIRY_UPLOAD_PRESET: ${{ vars.VITE_CLOUDINARY_ENQUIRY_UPLOAD_PRESET }}
@@ -44,7 +45,9 @@ jobs:
         with:
           node-version: 24.12.0
       - name: Check mail API syntax
-        run: node --check backend/mail-api/app.js
+        run: |
+          node --check backend/mail-api/app.js
+          node --check backend/mail-api/push.js
       - name: Cache npm downloads
         uses: actions/cache@v5
         with:
@@ -129,6 +132,7 @@ jobs:
           VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN || 'dmcgroupp.firebaseapp.com' }}
           VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_WEB_PUSH_PUBLIC_KEY: ${{ vars.VITE_WEB_PUSH_PUBLIC_KEY }}
           VITE_CLOUDINARY_CLOUD_NAME: ${{ vars.VITE_CLOUDINARY_CLOUD_NAME }}
           VITE_CLOUDINARY_UPLOAD_PRESET: ${{ vars.VITE_CLOUDINARY_UPLOAD_PRESET }}
           VITE_CLOUDINARY_ENQUIRY_UPLOAD_PRESET: ${{ vars.VITE_CLOUDINARY_ENQUIRY_UPLOAD_PRESET }}
