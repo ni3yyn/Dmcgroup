@@ -18,21 +18,19 @@ export default function HomeSectors() {
   return <section className="section section-sectors">
     <div className="container">
       <SectionHeading eyebrow={t.home.sectorsEyebrow} title={t.home.sectorsTitle} text={t.home.sectorsText} />
-      <div className="home-sector-grid">
-        {t.sectors.map((sector, index) => <article
-          className={`home-sector-card home-sector-card--${index + 1}`}
-          key={sector.title}
-          style={{ backgroundImage: `url("${sectorImages[index]}")` }}
-        >
-          <div className="home-sector-copy">
-            <span className="home-sector-index">0{index + 1}</span>
-            <h3>{sector.title}</h3>
-            <p>{sector.text}</p>
-          </div>
-        </article>)}
-        <span className="home-sector-divider home-sector-divider--vertical" aria-hidden="true" />
-        <span className="home-sector-divider home-sector-divider--horizontal" aria-hidden="true" />
-      </div>
+    </div>
+    <div className="home-sector-grid">
+      {t.sectors.map((sector, index) => <article
+        className={`home-sector-card home-sector-card--${index + 1}`}
+        key={sector.title}
+        style={{ backgroundImage: `url("${sectorImages[index]}")` }}
+      >
+        <div className="home-sector-copy">
+          <span className="home-sector-index">0{index + 1}</span>
+          <h3>{sector.title}</h3>
+          <p>{sector.text}</p>
+        </div>
+      </article>)}
     </div>
   </section>;
 }
