@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEven
 import { useSearchParams } from "react-router-dom";
 import { arrayUnion, collection, doc, limit, onSnapshot, orderBy, query, serverTimestamp, updateDoc, where } from "firebase/firestore";
 import { auth, db } from "../../lib/firebase";
-import { hasActiveBrowserPushSubscription, enableBrowserPushNotifications, disableBrowserPushNotifications } from "../../lib/pushNotifications";
+import { restoreBrowserPushSubscription, enableBrowserPushNotifications, disableBrowserPushNotifications } from "../../lib/pushNotifications";
 import { logAdminActivity, formatAdminDate } from "../data";
 import { toDate } from "../types";
 import type { Enquiry, EnquiryStatus } from "../types";
@@ -73,7 +73,8 @@ export default function EnquiriesPage() {
 
   useEffect(() => {
     let active = true;
-    void hasActiveBrowserPushSubscription().then((enabled) => {
+    if (!auth?.currentUser) return;
+    void restoreBrowserPushSubscription(() => auth!.currentUser!.getIdToken()).then((enabled) => {
       if (active) setPushEnabled(enabled);
     }).catch(() => {
       if (active) setPushEnabled(false);
