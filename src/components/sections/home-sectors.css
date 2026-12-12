@@ -29,7 +29,7 @@
   border-inline-start: 1px solid rgba(226, 196, 151, .68);
 }
 
-/* Keep the photo on its own composited layer so the zoom animates smoothly. */
+/* Separate photo layer keeps the zoom smooth and independent from the text. */
 .home-sector-image {
   position: absolute;
   z-index: -1;
@@ -42,6 +42,22 @@
   transition: transform 900ms cubic-bezier(.22, .61, .36, 1);
 }
 
+/* A translucent navy wash rises from the bottom; the upper photo stays clear. */
+.home-sector-card::before {
+  position: absolute;
+  z-index: 0;
+  inset: 24% 0 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 31, 53, 0) 0%,
+    rgba(16, 31, 53, .12) 28%,
+    rgba(16, 31, 53, .42) 62%,
+    rgba(16, 31, 53, .76) 100%
+  );
+}
+
 .home-sector-card:hover .home-sector-image {
   transform: scale(1.075);
 }
@@ -51,11 +67,10 @@
   z-index: 1;
   width: 100%;
   max-width: 430px;
-  padding: clamp(17px, 1.8vw, 23px);
-  border-inline-start: 3px solid var(--gold);
-  background: rgba(16, 31, 53, .96);
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: #fff;
-  box-shadow: 0 16px 36px rgba(7, 17, 29, .18);
 }
 
 .home-sector-index {
@@ -63,9 +78,10 @@
   align-items: center;
   gap: 10px;
   margin-bottom: 10px;
-  color: #e5c697;
+  color: #f0d6a8;
   font: 600 11px "DM Sans", sans-serif;
   letter-spacing: .16em;
+  text-shadow: 0 1px 10px rgba(7, 17, 29, .3);
 }
 
 .home-sector-index::after {
@@ -83,14 +99,16 @@
   font-weight: 600;
   line-height: 1.38;
   text-wrap: balance;
+  text-shadow: 0 2px 18px rgba(7, 17, 29, .46);
 }
 
 .home-sector-copy p {
   max-width: 390px;
   margin: 0;
-  color: rgba(255, 255, 255, .94);
+  color: rgba(255, 255, 255, .97);
   font-size: clamp(13px, .98vw, 15px);
   line-height: 1.72;
+  text-shadow: 0 1px 14px rgba(7, 17, 29, .52);
 }
 
 @media (max-width: 1040px) {
@@ -134,7 +152,6 @@
 
   .home-sector-copy {
     max-width: none;
-    padding: 18px 19px;
   }
 
   .home-sector-copy h3 {
