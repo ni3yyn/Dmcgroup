@@ -98,6 +98,8 @@ function doPost(event) {
       sheet.appendRow(row);
       const rowNumber = sheet.getLastRow();
       sheet.getRange(rowNumber, 1, 1, DMC_HEADERS.length)
+        .setFontFamily("Cairo")
+        .setFontSize(12)
         .setVerticalAlignment("middle")
         .setWrap(true);
       sheet.getRange(rowNumber, 2).setNumberFormat("yyyy-mm-dd hh:mm");
