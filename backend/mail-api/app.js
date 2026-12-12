@@ -138,7 +138,50 @@ function enquiryConfirmationContent(name, locale) {
  const note = isArabic ? "لا حاجة إلى إرسال الطلب مرة أخرى." : "Vous n’avez pas besoin de soumettre une nouvelle demande.";
  const signoff = isArabic ? "مع خالص التحية،<br>فريق DMC GROUP" : "Bien cordialement,<br>L’équipe DMC GROUP";
  const align = isArabic ? "right" : "left";
- const html = '<!doctype html><html lang="' + locale + '" dir="' + direction + '"><body style="margin:0;padding:32px 12px;background:#f3f4f5;font-family:Arial,Tahoma,sans-serif;color:#263446;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;margin:0 auto;background:#ffffff;border-collapse:collapse;"><tr><td style="padding:28px 32px;background:#1b3047;color:#ffffff;font-size:20px;font-weight:700;letter-spacing:1px;text-align:' + align + ';">DMC GROUP</td></tr><tr><td style="height:4px;background:#b68e61;font-size:0;line-height:0;">&nbsp;</td></tr><tr><td style="padding:36px 32px 12px;text-align:' + align + ';direction:' + direction + ';"><h1 style="margin:0 0 22px;color:#1b3047;font-size:24px;line-height:1.45;font-weight:700;">' + heading + '</h1><p style="margin:0 0 16px;font-size:16px;line-height:1.9;">' + greeting + '</p><p style="margin:0 0 16px;font-size:16px;line-height:1.9;">' + paragraph + '</p><p style="margin:0 0 28px;color:#596779;font-size:14px;line-height:1.8;">' + note + '</p><p style="margin:0 0 28px;font-size:15px;line-height:1.9;">' + signoff + '</p></td></tr><tr><td style="padding:18px 32px;border-top:1px solid #e7e9ec;color:#77808c;font-size:12px;line-height:1.7;text-align:' + align + ';">DMC GROUP · contact@dmcgroupe.com</td></tr></table></body></html>';
+ const logoUrl = "https://dmcgroupe.com/assets/dmc-logo-horizontal-navy.svg";
+ const atmosphereMarkUrl = "https://dmcgroupe.com/assets/dmc-logo-mark-atmosphere-gold.svg";
+ const preheader = isArabic
+  ? "تم استلام طلبك بنجاح. سنتواصل معك قريبًا."
+  : "Votre demande a bien été reçue. Nous vous contacterons prochainement.";
+ const atmosphereMarks = Array.from({ length: 7 }, () =>
+  '<td align="center" valign="middle" style="padding:0 9px;"><img src="' + atmosphereMarkUrl + '" width="25" height="23" alt="" style="display:block;width:25px;height:23px;border:0;opacity:.34;" /></td>'
+ ).join("");
+ const html =
+  '<!doctype html>' +
+  '<html lang="' + locale + '" dir="' + direction + '">' +
+  '<head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" /><title>' + subject + '</title></head>' +
+  '<body style="margin:0;padding:0;background:#f2f3f4;font-family:Arial,Tahoma,sans-serif;color:#263446;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">' +
+  '<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">' + preheader + '</div>' +
+  '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;border-collapse:collapse;background:#f2f3f4;">' +
+  '<tr><td align="center" style="padding:34px 14px 38px;">' +
+  '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;max-width:620px;border-collapse:collapse;background:#ffffff;">' +
+  '<tr><td style="height:5px;background:#b68e61;font-size:0;line-height:0;">&nbsp;</td></tr>' +
+  '<tr><td align="center" style="padding:27px 28px 25px;background:#ffffff;">' +
+  '<img src="' + logoUrl + '" width="178" alt="DMC GROUP" style="display:block;width:178px;max-width:72%;height:auto;margin:0 auto;border:0;outline:none;text-decoration:none;" />' +
+  '</td></tr>' +
+  '<tr><td style="height:1px;background:#ece8e1;font-size:0;line-height:0;">&nbsp;</td></tr>' +
+  '<tr><td align="' + align + '" dir="' + direction + '" style="padding:39px 42px 12px;text-align:' + align + ';direction:' + direction + ';">' +
+  '<p style="margin:0 0 13px;color:#a47d49;font-size:11px;line-height:1.6;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;">' + (isArabic ? "تأكيد الاستلام" : "CONFIRMATION DE RÉCEPTION") + '</p>' +
+  '<h1 style="margin:0 0 23px;color:#1b3047;font-size:27px;line-height:1.5;font-weight:700;">' + heading + '</h1>' +
+  '<div style="width:48px;height:2px;margin:0 0 25px;background:#b68e61;font-size:0;line-height:0;">&nbsp;</div>' +
+  '<p style="margin:0 0 15px;color:#263446;font-size:17px;line-height:1.9;font-weight:600;">' + greeting + '</p>' +
+  '<p style="margin:0 0 22px;color:#4b5868;font-size:16px;line-height:2;">' + paragraph + '</p>' +
+  '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;border-collapse:collapse;margin:0 0 27px;background:#f8f6f1;">' +
+  '<tr><td style="padding:15px 18px;border-' + (isArabic ? "right" : "left") + ':3px solid #b68e61;color:#687281;font-size:14px;line-height:1.85;text-align:' + align + ';">' + note + '</td></tr>' +
+  '</table>' +
+  '<p style="margin:0 0 30px;color:#465365;font-size:15px;line-height:1.9;">' + signoff + '</p>' +
+  '</td></tr>' +
+  '<tr><td style="padding:0 24px 0;background:#fbfaf7;">' +
+  '<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;border-collapse:collapse;"><tr>' + atmosphereMarks + '</tr></table>' +
+  '</td></tr>' +
+  '<tr><td align="center" style="padding:15px 22px 22px;background:#fbfaf7;color:#7a8490;font-size:12px;line-height:1.8;text-align:center;">' +
+  '<span style="color:#1b3047;font-weight:700;letter-spacing:1px;">DMC GROUP</span><br />' +
+  '<a href="mailto:contact@dmcgroupe.com" style="color:#7a8490;text-decoration:none;">contact@dmcgroupe.com</a>' +
+  '</td></tr>' +
+  '<tr><td style="height:4px;background:#1b3047;font-size:0;line-height:0;">&nbsp;</td></tr>' +
+  '</table>' +
+  '</td></tr></table>' +
+  '</body></html>';
  return { subject, text, html };
 }
 
