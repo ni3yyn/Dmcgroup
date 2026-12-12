@@ -430,7 +430,7 @@ export default function EnquiriesPage() {
       </AdminButton>
       <AdminButton variant={pushEnabled ? "primary" : "outline"} onClick={toggleBrowserPushNotifications}
         loading={pushBusy} loadingText={pushEnabled ? "جارٍ الإيقاف..." : "جارٍ التفعيل..."}
-        disabled={loading || !auth?.currentUser} icon={pushEnabled ? "✓" : "♧"}>
+        disabled={loading || !auth?.currentUser} icon={pushEnabled ? "✓" : "🔔"}>
         {pushEnabled ? "إيقاف الإشعارات" : "تفعيل الإشعارات"}
       </AdminButton>
       <AdminButton variant={sheetsSyncDone ? "primary" : "outline"} onClick={syncAllEnquiriesToSheet}
