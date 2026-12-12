@@ -309,12 +309,12 @@ export default function EnquiriesPage() {
     setPushBusy(true);
     setMessage("");
     try {
-      const token = await auth.currentUser.getIdToken();
       if (pushEnabled) {
+        const token = await auth.currentUser.getIdToken();
         await disableBrowserPushNotifications(token);
         setPushEnabled(false);
       } else {
-        await enableBrowserPushNotifications(token);
+        await enableBrowserPushNotifications(() => auth!.currentUser!.getIdToken());
         setPushEnabled(true);
       }
     } catch (error) {
