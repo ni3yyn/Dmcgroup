@@ -64,6 +64,7 @@ export default function EnquiriesPage() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [demoBusy, setDemoBusy] = useState(false);
+  const [sheetsSyncBusy, setSheetsSyncBusy] = useState(false);
   const [demoSeeded, setDemoSeeded] = useState(false);
 
   useEffect(() => {
@@ -289,6 +290,36 @@ export default function EnquiriesPage() {
     }
   }
 
+  async function syncAllEnquiriesToSheet() {
+    if (!auth?.currentUser || sheetsSyncBusy) return;
+    setSheetsSyncBusy(true);
+    setMessage("");
+    try {
+      const token = await auth.currentUser.getIdToken();
+      const response = await fetch("https://mail-api.dmcgroupe.com/api/google-sheets/sync-all", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+        cache: "no-store",
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result?.ok !== true) {
+        throw new Error(typeof result.error === "string" ? result.error : "تعذرت مزامنة الطلبات.");
+      }
+      setMessage(
+        "اكتملت المزامنة: " + Number(result.total || 0).toLocaleString("ar-DZ") +
+        " طلبًا تاريخيًا. أُضيف " + Number(result.inserted || 0).toLocaleString("ar-DZ") +
+        "، وحُدّث " + Number(result.updated || 0).toLocaleString("ar-DZ") + "."
+      );
+      setMessageTone("success");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "تعذرت مزامنة الطلبات. تحقق من اتصال الخدمة وحاول مجددًا.");
+      setMessageTone("error");
+    } finally {
+      setSheetsSyncBusy(false);
+    }
+  }
+
   async function changeStatus(status: EnquiryStatus) {
     if (!db || !selected || selected.status === status || busy) return;
     if (status === "archived" && !window.confirm("أرشفة هذا الطلب؟ سيبقى محفوظاً ويمكن عرضه مجدداً من تصفية الأرشيف.")) return;
@@ -365,6 +396,10 @@ export default function EnquiriesPage() {
       <AdminButton variant={demoSeeded ? "quiet" : "outline"} onClick={demoSeeded ? removeDemoEnquiries : addDemoEnquiries}
         loading={demoBusy} loadingText={demoSeeded ? "جارٍ الحذف..." : "جارٍ تجهيز البيانات..."} icon={demoSeeded ? "×" : "+"}>
         {demoSeeded ? "حذف الاستفسارات التجريبية" : "إضافة 15 استفسارًا تجريبيًا"}
+      </AdminButton>
+      <AdminButton variant="outline" onClick={syncAllEnquiriesToSheet} loading={sheetsSyncBusy}
+        loadingText="جارٍ مزامنة جميع الطلبات..." disabled={loading || !auth?.currentUser} icon="↻">
+        مزامنة كل الطلبات مع Google Sheets
       </AdminButton>
       <AdminButton variant="outline" onClick={exportCsv} disabled={loading || !filtered.length} icon="↓">تصدير الطلبات</AdminButton>
     </AdminPageHeading>
