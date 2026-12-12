@@ -41,6 +41,22 @@ function doPost(event) {
       return jsonResponse({ ok: false, error: "Unauthorized." });
     }
 
+    if (body.action === "syncBatch") {
+      if (!Array.isArray(body.enquiries) || body.enquiries.length > 40) {
+        return jsonResponse({ ok: false, error: "Invalid enquiry batch." });
+      }
+      const lock = LockService.getScriptLock();
+      lock.waitLock(15000);
+      try {
+        const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+        const sheet = spreadsheet.getSheetByName(DMC_SHEET_NAME) || spreadsheet.insertSheet(DMC_SHEET_NAME);
+        prepareSheet(sheet);
+        return jsonResponse({ ok: true, ...upsertEnquiryBatch(sheet, body.enquiries) });
+      } finally {
+        lock.releaseLock();
+      }
+    }
+
     const enquiryId = typeof body.enquiryId === "string" ? body.enquiryId.trim() : "";
     if (!/^[A-Za-z0-9]{20}$/.test(enquiryId)) {
       return jsonResponse({ ok: false, error: "Invalid enquiry ID." });
@@ -174,6 +190,78 @@ function formatExistingAttachmentLinks() {
   } finally {
     lock.releaseLock();
   }
+}
+
+function upsertEnquiryBatch(sheet, enquiries) {
+  const serviceNames = {
+    cleaning: "التنظيف / Nettoyage",
+    construction: "البناء والتهيئة / Construction et aménagement",
+    maintenance: "الصيانة التقنية / Maintenance technique",
+    "real-estate": "الخدمات العقارية / Services immobiliers"
+  };
+  const languageNames = { ar: "العربية", fr: "Français" };
+  const safeText = value => {
+    const text = value == null ? "" : String(value).trim();
+    return /^[\s]*[=+\-@]/.test(text) ? "'" + text : text;
+  };
+  const lastRow = sheet.getLastRow();
+  const existingIds = lastRow >= 2
+    ? sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues().flat()
+    : [];
+  const rowById = new Map();
+  existingIds.forEach((id, index) => { if (id) rowById.set(id, index + 2); });
+
+  let inserted = 0;
+  let updated = 0;
+  let unchanged = 0;
+  enquiries.forEach(item => {
+    const enquiryId = typeof item?.enquiryId === "string" ? item.enquiryId.trim() : "";
+    if (!/^[A-Za-z0-9]{20}$/.test(enquiryId)) {
+      throw new Error("A batch contains an invalid enquiry ID.");
+    }
+    const createdAt = item.createdAt ? new Date(item.createdAt) : new Date();
+    const receivedAt = isNaN(createdAt.getTime()) ? new Date() : createdAt;
+    const attachments = normalizeAttachmentUrls(item.attachments);
+    const row = [
+      enquiryId,
+      receivedAt,
+      safeText(item.name),
+      safeText(item.company),
+      safeText(item.phone),
+      safeText(item.email),
+      serviceNames[item.service] || safeText(item.service),
+      safeText(item.location),
+      safeText(item.details),
+      languageNames[item.locale] || safeText(item.locale),
+      safeText(item.status || "new"),
+      ""
+    ];
+    const existingRow = rowById.get(enquiryId);
+    const rowNumber = existingRow || sheet.getLastRow() + 1;
+    sheet.getRange(rowNumber, 1, 1, DMC_HEADERS.length).setValues([row]);
+    sheet.getRange(rowNumber, 1, 1, DMC_HEADERS.length)
+      .setFontFamily("Cairo")
+      .setFontSize(12)
+      .setVerticalAlignment("middle")
+      .setWrap(true);
+    sheet.getRange(rowNumber, 2).setNumberFormat("yyyy-mm-dd hh:mm");
+    sheet.getRange(rowNumber, 1).setNumberFormat("@");
+    sheet.getRange(rowNumber, 5, 1, 2).setNumberFormat("@");
+    const attachmentCell = sheet.getRange(rowNumber, 12);
+    if (attachments.length) {
+      attachmentCell.setRichTextValue(buildAttachmentRichText(attachments)).setWrap(false);
+    } else {
+      attachmentCell.clearContent();
+    }
+    sheet.setRowHeight(rowNumber, 44);
+    if (existingRow) {
+      updated += 1;
+    } else {
+      inserted += 1;
+      rowById.set(enquiryId, rowNumber);
+    }
+  });
+  return { processed: enquiries.length, inserted, updated, unchanged };
 }
 
 function normalizeAttachmentUrls(value) {
