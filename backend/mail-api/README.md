@@ -50,3 +50,16 @@ The spreadsheet contains names, contact details, enquiry descriptions and any up
 All /api routes verify a Firebase ID token server-side, including revocation checks. The public POST /public/enquiry-confirmation route is deliberately separate: it accepts only a saved website enquiry ID, looks up the recipient and language from Firestore, sends one acknowledgement per enquiry, and is rate-limited. It cannot be used to submit an arbitrary recipient or message. Confirmation delivery status is recorded on the enquiry document. IMAP/SMTP use TLS. The admin mail reader continues to expose message bodies as plain text only. Do not change MX, SPF, DKIM, or DMARC records.
 
 Backend updates are not deployed by the Firebase Hosting workflow. After changing this folder, upload the updated files to the cPanel app root and use **Save and Restart** in Setup Node.js App.
+
+
+### Restore and reconcile the complete enquiry history
+The admin **مزامنة كل الطلبات مع Google Sheets** action performs a server-side backfill from the complete Firestore `enquiries` collection. It includes every saved website enquiry, not just the latest 300 shown in the admin list. The API uses the signed-in Firebase ID token and reads Firestore with the server service account; the browser never receives the spreadsheet secret.
+
+The Apps Script `syncBatch` action inserts missing enquiry IDs and updates rows that already exist. It does not clear the sheet, delete rows, or create duplicate IDs, so the action can safely be run again whenever needed. This also restores rows that were manually deleted from the spreadsheet. New website enquiries continue to sync automatically as before.
+
+After pulling these changes:
+1. Replace the Apps Script editor contents with the latest `backend/google-sheets/Code.gs`, save, then open **Deploy → Manage deployments → Edit → New version → Deploy**. Keep the existing `/exec` URL and Script Properties.
+2. Upload the latest `backend/mail-api/app.js` to the cPanel mail-api app root and click **Save and Restart** in Setup Node.js App.
+3. Wait for the DMC website's GitHub Actions Hosting deployment to finish. Open Admin → الطلبات والاستفسارات and use **مزامنة كل الطلبات مع Google Sheets**.
+
+If a large backfill is interrupted, run the same button again. Existing rows are updated and missing rows are inserted without duplication.
