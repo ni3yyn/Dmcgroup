@@ -43,6 +43,8 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24.12.0
+      - name: Check mail API syntax
+        run: node --check backend/mail-api/app.js
       - name: Cache npm downloads
         uses: actions/cache@v5
         with:
