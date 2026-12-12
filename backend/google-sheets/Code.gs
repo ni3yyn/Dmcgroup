@@ -140,6 +140,7 @@ function formatExistingAttachmentLinks() {
     if (!sheet) throw new Error('The "' + DMC_SHEET_NAME + '" tab was not found.');
 
     const lastRow = sheet.getLastRow();
+    prepareSheet(sheet);
     if (lastRow < 2) return;
 
     sheet.getRange(1, 12).setValue("الصور");
@@ -198,7 +199,7 @@ function buildAttachmentRichText(urls) {
   const linkStyle = SpreadsheetApp.newTextStyle()
     .setForegroundColor("#1b3047")
     .setUnderline(true)
-    .setFontSize(10)
+    .setFontSize(12)
     .build();
 
   links.forEach(link => {
@@ -211,17 +212,21 @@ function buildAttachmentRichText(urls) {
 }
 
 function prepareSheet(sheet) {
-  if (sheet.getLastRow() > 0) return;
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, DMC_HEADERS.length).setValues([DMC_HEADERS]);
+    sheet.getRange(1, 1, 1, DMC_HEADERS.length).createFilter();
+  }
 
-  sheet.getRange(1, 1, 1, DMC_HEADERS.length).setValues([DMC_HEADERS]);
+  const usedRows = Math.max(sheet.getLastRow(), 1);
   sheet.setFrozenRows(1);
   sheet.setRightToLeft(true);
-  sheet.setRowHeight(1, 42);
+  sheet.setRowHeight(1, 46);
   sheet.getRange(1, 1, 1, DMC_HEADERS.length)
     .setBackground("#1b3047")
     .setFontColor("#ffffff")
     .setFontWeight("bold")
-    .setFontSize(11)
+    .setFontFamily("Cairo")
+    .setFontSize(14)
     .setVerticalAlignment("middle")
     .setWrap(true)
     .setBorder(false, false, true, false, false, false, "#b68e61", SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
@@ -238,9 +243,16 @@ function prepareSheet(sheet) {
   sheet.setColumnWidth(10, 95);
   sheet.setColumnWidth(11, 110);
   sheet.setColumnWidth(12, 280);
-  sheet.getRange(1, 1, sheet.getMaxRows(), DMC_HEADERS.length).setVerticalAlignment("top");
-  sheet.getRange(1, 1, sheet.getMaxRows(), DMC_HEADERS.length).setWrap(true);
-  sheet.getRange(1, 1, 1, DMC_HEADERS.length).createFilter();
+  sheet.getRange(1, 1, usedRows, DMC_HEADERS.length)
+    .setFontFamily("Cairo")
+    .setFontSize(12)
+    .setVerticalAlignment("middle")
+    .setWrap(true);
+  sheet.getRange(1, 1, 1, DMC_HEADERS.length)
+    .setFontFamily("Cairo")
+    .setFontSize(14)
+    .setFontWeight("bold")
+    .setVerticalAlignment("middle");
 }
 
 function jsonResponse(value) {
