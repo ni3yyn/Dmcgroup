@@ -25,7 +25,8 @@ function ensureWebPushConfigured() {
 }
 
 export function isWebPushConfigured() {
-  return Boolean(vapidConfiguration());
+  try { return ensureWebPushConfigured(); }
+  catch { return false; }
 }
 
 function normalizeSubscription(input) {
