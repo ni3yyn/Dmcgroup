@@ -30,7 +30,7 @@ export async function submitEnquiry(input: EnquiryInput): Promise<void> {
     throw new Error("Invalid enquiry attachments.");
   }
 
-  await addDoc(collection(db, "enquiries"), {
+  const savedEnquiry = await addDoc(collection(db, "enquiries"), {
     name: input.name.trim(),
     company: input.company.trim(),
     phone: input.phone.trim(),
@@ -45,4 +45,21 @@ export async function submitEnquiry(input: EnquiryInput): Promise<void> {
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
+
+  // The API sends only the acknowledgement for this saved enquiry. Delivery
+  // failure must not turn a successfully recorded enquiry into a failed form.
+  try {
+    const response = await fetch("https://mail-api.dmcgroupe.com/public/enquiry-confirmation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enquiryId: savedEnquiry.id }),
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      const result = await response.json().catch(() => ({}));
+      throw new Error(typeof result.error === "string" ? result.error : "Confirmation email request failed.");
+    }
+  } catch (error) {
+    console.error("[DMC] Inquiry saved, but its confirmation email could not be sent.", error);
+  }
 }
