@@ -82,12 +82,6 @@ function doPost(event) {
         }
       }
 
-      const serviceNames = {
-        cleaning: "التنظيف / Nettoyage",
-        construction: "البناء والتهيئة / Construction et aménagement",
-        maintenance: "الصيانة التقنية / Maintenance technique",
-        "real-estate": "الخدمات العقارية / Services immobiliers"
-      };
       const languageNames = { ar: "العربية", fr: "Français" };
       const createdAt = body.createdAt ? new Date(body.createdAt) : new Date();
       const receivedAt = isNaN(createdAt.getTime()) ? new Date() : createdAt;
@@ -103,7 +97,7 @@ function doPost(event) {
         safeText(body.company),
         safeText(body.phone),
         safeText(body.email),
-        serviceNames[body.service] || safeText(body.service),
+        normalizeServiceName(body.service),
         safeText(body.location),
         safeText(body.details),
         languageNames[body.locale] || safeText(body.locale),
@@ -193,12 +187,6 @@ function formatExistingAttachmentLinks() {
 }
 
 function upsertEnquiryBatch(sheet, enquiries) {
-  const serviceNames = {
-    cleaning: "التنظيف / Nettoyage",
-    construction: "البناء والتهيئة / Construction et aménagement",
-    maintenance: "الصيانة التقنية / Maintenance technique",
-    "real-estate": "الخدمات العقارية / Services immobiliers"
-  };
   const languageNames = { ar: "العربية", fr: "Français" };
   const safeText = value => {
     const text = value == null ? "" : String(value).trim();
@@ -228,7 +216,7 @@ function upsertEnquiryBatch(sheet, enquiries) {
       safeText(item.company),
       safeText(item.phone),
       safeText(item.email),
-      serviceNames[item.service] || safeText(item.service),
+      normalizeServiceName(item.service),
       safeText(item.location),
       safeText(item.details),
       languageNames[item.locale] || safeText(item.locale),
@@ -374,7 +362,7 @@ function migrateLegacySheetLayout(sheet) {
       old[3],
       old[4],
       old[5],
-      old[6],
+      normalizeServiceName(old[6]),
       old[7],
       old[8],
       old[9],
@@ -396,6 +384,25 @@ function migrateLegacySheetLayout(sheet) {
     }
   });
   sheet.getRange(1, 1, lastRow, DMC_HEADERS.length).createFilter();
+}
+
+function normalizeServiceName(value) {
+  const service = String(value == null ? "" : value).trim();
+  const labels = {
+    cleaning: "خدمات التنظيف",
+    construction: "البناء وأشغال التهيئة",
+    maintenance: "الصيانة والخدمات التقنية",
+    "real-estate": "الخدمات العقارية",
+    "التنظيف / Nettoyage": "خدمات التنظيف",
+    "البناء والتهيئة / Construction et aménagement": "البناء وأشغال التهيئة",
+    "الصيانة التقنية / Maintenance technique": "الصيانة والخدمات التقنية",
+    "الخدمات العقارية / Services immobiliers": "الخدمات العقارية",
+    "خدمات التنظيف": "خدمات التنظيف",
+    "البناء وأشغال التهيئة": "البناء وأشغال التهيئة",
+    "الصيانة والخدمات التقنية": "الصيانة والخدمات التقنية",
+    "الخدمات العقارية": "الخدمات العقارية"
+  };
+  return labels[service] || service;
 }
 
 function normalizeEnquiryStatus(value) {
