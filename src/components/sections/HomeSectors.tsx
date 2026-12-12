@@ -15,22 +15,36 @@ const sectorImages = [
 export default function HomeSectors() {
   const { lang } = useSiteLanguage();
   const t = content[lang];
-  return <section className="section section-sectors">
-    <div className="container">
-      <SectionHeading eyebrow={t.home.sectorsEyebrow} title={t.home.sectorsTitle} text={t.home.sectorsText} />
-    </div>
-    <div className="home-sector-grid">
-      {t.sectors.map((sector, index) => <article
-        className={`home-sector-card home-sector-card--${index + 1}`}
-        key={sector.title}
-        style={{ backgroundImage: `url("${sectorImages[index]}")` }}
-      >
-        <div className="home-sector-copy">
-          <span className="home-sector-index">0{index + 1}</span>
-          <h3>{sector.title}</h3>
-          <p>{sector.text}</p>
-        </div>
-      </article>)}
-    </div>
-  </section>;
+
+  return (
+    <section className="section section-sectors">
+      <div className="container">
+        <SectionHeading
+          eyebrow={t.home.sectorsEyebrow}
+          title={t.home.sectorsTitle}
+          text={t.home.sectorsText}
+        />
+      </div>
+
+      <div className="home-sector-grid">
+        {t.sectors.map((sector, index) => (
+          <article
+            className={`home-sector-card home-sector-card--${index + 1}`}
+            key={sector.title}
+          >
+            <div
+              className="home-sector-image"
+              aria-hidden="true"
+              style={{ backgroundImage: `url("${sectorImages[index]}")` }}
+            />
+            <div className="home-sector-copy">
+              <span className="home-sector-index">0{index + 1}</span>
+              <h3>{sector.title}</h3>
+              <p>{sector.text}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
 }
