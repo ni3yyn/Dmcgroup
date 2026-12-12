@@ -12,7 +12,6 @@
 
 const DMC_SHEET_NAME = "الطلبات";
 const DMC_HEADERS = [
-  "معرّف الطلب",
   "تاريخ الاستلام",
   "الاسم",
   "الشركة",
@@ -22,9 +21,11 @@ const DMC_HEADERS = [
   "موقع المشروع",
   "تفاصيل الطلب",
   "اللغة",
-  "الحالة",
+  "حالة الطلب",
   "الصور"
 ];
+const DMC_SYNC_KEY_COLUMN = 12;
+const DMC_SYNC_KEY_HEADER = "_sync_key";
 
 function doPost(event) {
   try {
@@ -71,7 +72,7 @@ function doPost(event) {
 
       const lastRow = sheet.getLastRow();
       if (lastRow >= 2) {
-        const existing = sheet.getRange(2, 1, lastRow - 1, 1)
+        const existing = sheet.getRange(2, DMC_SYNC_KEY_COLUMN, lastRow - 1, 1)
           .createTextFinder(enquiryId)
           .matchEntireCell(true)
           .matchCase(true)
@@ -97,7 +98,6 @@ function doPost(event) {
       const attachments = normalizeAttachmentUrls(body.attachments);
 
       const row = [
-        enquiryId,
         receivedAt,
         safeText(body.name),
         safeText(body.company),
@@ -107,8 +107,9 @@ function doPost(event) {
         safeText(body.location),
         safeText(body.details),
         languageNames[body.locale] || safeText(body.locale),
-        safeText(body.status || "new"),
-        ""
+        normalizeEnquiryStatus(body.status),
+        "",
+        enquiryId
       ];
 
       sheet.appendRow(row);
@@ -118,12 +119,11 @@ function doPost(event) {
         .setFontSize(12)
         .setVerticalAlignment("middle")
         .setWrap(true);
-      sheet.getRange(rowNumber, 2).setNumberFormat("yyyy-mm-dd hh:mm");
-      sheet.getRange(rowNumber, 1).setNumberFormat("@");
-      sheet.getRange(rowNumber, 5, 1, 2).setNumberFormat("@");
+      sheet.getRange(rowNumber, 1).setNumberFormat("yyyy-mm-dd hh:mm");
+      sheet.getRange(rowNumber, 4, 1, 2).setNumberFormat("@");
 
       if (attachments.length) {
-        sheet.getRange(rowNumber, 12)
+        sheet.getRange(rowNumber, 11)
           .setRichTextValue(buildAttachmentRichText(attachments))
           .setWrap(false)
           .setVerticalAlignment("middle");
@@ -157,14 +157,14 @@ function formatExistingAttachmentLinks() {
     const sheet = spreadsheet.getSheetByName(DMC_SHEET_NAME);
     if (!sheet) throw new Error('The "' + DMC_SHEET_NAME + '" tab was not found.');
 
-    const lastRow = sheet.getLastRow();
     prepareSheet(sheet);
+    const lastRow = sheet.getLastRow();
     if (lastRow < 2) return;
 
-    sheet.getRange(1, 12).setValue("الصور");
-    sheet.setColumnWidth(12, 280);
+    sheet.getRange(1, 11).setValue("الصور");
+    sheet.setColumnWidth(11, 280);
 
-    const attachmentRange = sheet.getRange(2, 12, lastRow - 1, 1);
+    const attachmentRange = sheet.getRange(2, 11, lastRow - 1, 1);
     const values = attachmentRange.getValues();
     let converted = 0;
 
@@ -202,11 +202,11 @@ function upsertEnquiryBatch(sheet, enquiries) {
   const languageNames = { ar: "العربية", fr: "Français" };
   const safeText = value => {
     const text = value == null ? "" : String(value).trim();
-    return /^[\s]*[=+\-@]/.test(text) ? "'" + text : text;
+    return /^[\\s]*[=+\\-@]/.test(text) ? "'" + text : text;
   };
   const lastRow = sheet.getLastRow();
   const existingIds = lastRow >= 2
-    ? sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues().flat()
+    ? sheet.getRange(2, DMC_SYNC_KEY_COLUMN, lastRow - 1, 1).getDisplayValues().flat()
     : [];
   const rowById = new Map();
   existingIds.forEach((id, index) => { if (id) rowById.set(id, index + 2); });
@@ -223,7 +223,6 @@ function upsertEnquiryBatch(sheet, enquiries) {
     const receivedAt = isNaN(createdAt.getTime()) ? new Date() : createdAt;
     const attachments = normalizeAttachmentUrls(item.attachments);
     const row = [
-      enquiryId,
       receivedAt,
       safeText(item.name),
       safeText(item.company),
@@ -233,21 +232,21 @@ function upsertEnquiryBatch(sheet, enquiries) {
       safeText(item.location),
       safeText(item.details),
       languageNames[item.locale] || safeText(item.locale),
-      safeText(item.status || "new"),
-      ""
+      normalizeEnquiryStatus(item.status),
+      "",
+      enquiryId
     ];
     const existingRow = rowById.get(enquiryId);
     const rowNumber = existingRow || sheet.getLastRow() + 1;
-    sheet.getRange(rowNumber, 1, 1, DMC_HEADERS.length).setValues([row]);
+    sheet.getRange(rowNumber, 1, 1, DMC_SYNC_KEY_COLUMN).setValues([row]);
     sheet.getRange(rowNumber, 1, 1, DMC_HEADERS.length)
       .setFontFamily("Cairo")
       .setFontSize(12)
       .setVerticalAlignment("middle")
       .setWrap(true);
-    sheet.getRange(rowNumber, 2).setNumberFormat("yyyy-mm-dd hh:mm");
-    sheet.getRange(rowNumber, 1).setNumberFormat("@");
-    sheet.getRange(rowNumber, 5, 1, 2).setNumberFormat("@");
-    const attachmentCell = sheet.getRange(rowNumber, 12);
+    sheet.getRange(rowNumber, 1).setNumberFormat("yyyy-mm-dd hh:mm");
+    sheet.getRange(rowNumber, 4, 1, 2).setNumberFormat("@");
+    const attachmentCell = sheet.getRange(rowNumber, 11);
     if (attachments.length) {
       attachmentCell.setRichTextValue(buildAttachmentRichText(attachments)).setWrap(false);
     } else {
@@ -303,14 +302,23 @@ function buildAttachmentRichText(urls) {
 
 function prepareSheet(sheet) {
   if (sheet.getLastRow() === 0) {
-    sheet.getRange(1, 1, 1, DMC_HEADERS.length).setValues([DMC_HEADERS]);
-    sheet.getRange(1, 1, 1, DMC_HEADERS.length).createFilter();
+    sheet.getRange(1, 1, 1, DMC_SYNC_KEY_COLUMN)
+      .setValues([DMC_HEADERS.concat([DMC_SYNC_KEY_HEADER])]);
+  } else {
+    migrateLegacySheetLayout(sheet);
   }
 
   const usedRows = Math.max(sheet.getLastRow(), 1);
+  sheet.getRange(1, 1, 1, DMC_SYNC_KEY_COLUMN)
+    .setValues([DMC_HEADERS.concat([DMC_SYNC_KEY_HEADER])]);
   sheet.setFrozenRows(1);
   sheet.setRightToLeft(true);
   sheet.setRowHeight(1, 46);
+
+  if (!sheet.getFilter()) {
+    sheet.getRange(1, 1, usedRows, DMC_HEADERS.length).createFilter();
+  }
+
   sheet.getRange(1, 1, 1, DMC_HEADERS.length)
     .setBackground("#1b3047")
     .setFontColor("#ffffff")
@@ -321,18 +329,18 @@ function prepareSheet(sheet) {
     .setWrap(true)
     .setBorder(false, false, true, false, false, false, "#b68e61", SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
 
-  sheet.setColumnWidth(1, 190);
-  sheet.setColumnWidth(2, 155);
+  sheet.setColumnWidth(1, 155);
+  sheet.setColumnWidth(2, 170);
   sheet.setColumnWidth(3, 170);
-  sheet.setColumnWidth(4, 170);
-  sheet.setColumnWidth(5, 145);
+  sheet.setColumnWidth(4, 145);
+  sheet.setColumnWidth(5, 220);
   sheet.setColumnWidth(6, 220);
-  sheet.setColumnWidth(7, 220);
-  sheet.setColumnWidth(8, 200);
-  sheet.setColumnWidth(9, 380);
-  sheet.setColumnWidth(10, 95);
-  sheet.setColumnWidth(11, 110);
-  sheet.setColumnWidth(12, 280);
+  sheet.setColumnWidth(7, 200);
+  sheet.setColumnWidth(8, 380);
+  sheet.setColumnWidth(9, 95);
+  sheet.setColumnWidth(10, 135);
+  sheet.setColumnWidth(11, 280);
+  sheet.setColumnWidth(DMC_SYNC_KEY_COLUMN, 30);
   sheet.getRange(1, 1, usedRows, DMC_HEADERS.length)
     .setFontFamily("Cairo")
     .setFontSize(12)
@@ -343,8 +351,71 @@ function prepareSheet(sheet) {
     .setFontSize(14)
     .setFontWeight("bold")
     .setVerticalAlignment("middle");
+  sheet.hideColumns(DMC_SYNC_KEY_COLUMN);
 }
 
+function migrateLegacySheetLayout(sheet) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 1) return;
+  const currentHeaders = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), DMC_SYNC_KEY_COLUMN)).getDisplayValues()[0];
+  if (currentHeaders[0] !== "معرّف الطلب") return;
+
+  const oldValues = sheet.getRange(1, 1, lastRow, DMC_SYNC_KEY_COLUMN).getValues();
+  const oldAttachmentRichText = lastRow >= 2
+    ? sheet.getRange(2, 12, lastRow - 1, 1).getRichTextValues()
+    : [];
+  const migrated = [DMC_HEADERS.concat([DMC_SYNC_KEY_HEADER])];
+
+  for (let index = 1; index < oldValues.length; index += 1) {
+    const old = oldValues[index];
+    migrated.push([
+      old[1],
+      old[2],
+      old[3],
+      old[4],
+      old[5],
+      old[6],
+      old[7],
+      old[8],
+      old[9],
+      normalizeEnquiryStatus(old[10]),
+      old[11] || "",
+      old[0] || ""
+    ]);
+  }
+
+  const existingFilter = sheet.getFilter();
+  if (existingFilter) existingFilter.remove();
+  sheet.getRange(1, 1, lastRow, DMC_SYNC_KEY_COLUMN).clearContent();
+  sheet.getRange(1, 1, migrated.length, DMC_SYNC_KEY_COLUMN).setValues(migrated);
+
+  oldAttachmentRichText.forEach((row, index) => {
+    const richText = row[0];
+    if (richText && richText.getText()) {
+      sheet.getRange(index + 2, 11).setRichTextValue(richText);
+    }
+  });
+  sheet.getRange(1, 1, lastRow, DMC_HEADERS.length).createFilter();
+}
+
+function normalizeEnquiryStatus(value) {
+  const status = String(value == null ? "" : value).trim();
+  const labels = {
+    new: "جديد",
+    in_progress: "قيد المتابعة",
+    quoted: "تم التسعير",
+    won: "مكتمل",
+    lost: "غير متابع",
+    archived: "مؤرشف",
+    "جديد": "جديد",
+    "قيد المتابعة": "قيد المتابعة",
+    "تم التسعير": "تم التسعير",
+    "مكتمل": "مكتمل",
+    "غير متابع": "غير متابع",
+    "مؤرشف": "مؤرشف"
+  };
+  return labels[status] || status;
+}
 function jsonResponse(value) {
   return ContentService
     .createTextOutput(JSON.stringify(value))
