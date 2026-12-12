@@ -63,3 +63,11 @@ After pulling these changes:
 3. Wait for the DMC website's GitHub Actions Hosting deployment to finish. Open Admin → الطلبات والاستفسارات and use **مزامنة كل الطلبات مع Google Sheets**.
 
 If a large backfill is interrupted, run the same button again. Existing rows are updated and missing rows are inserted without duplication.
+
+
+### Cleaner enquiry sheet columns
+The latest `backend/google-sheets/Code.gs` removes the enquiry ID from the visible columns and displays Arabic status labels: جديد، قيد المتابعة، تم التسعير، مكتمل، غير متابع، and مؤرشف. The old sheet layout is migrated automatically on the first new enquiry sync or the next full-history sync. Existing attachment links are preserved.
+
+The enquiry ID remains only in a hidden `_sync_key` column at the far right. This is a technical deduplication key; it is hidden from the normal sheet view so the full-history sync can still update existing rows and restore deleted ones without duplicates. No cPanel change is required for this sheet-layout update.
+
+To apply it, replace the Apps Script editor contents with the latest `backend/google-sheets/Code.gs`, save, then open **Deploy → Manage deployments → Edit → New version → Deploy**. After deployment, use the admin full-history sync button once to migrate and refresh all rows.
